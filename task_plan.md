@@ -79,3 +79,16 @@
   - Confirmed $P_1$ PRR = 100.0% and $P_3$ PRR = 66.67%.
   - Analyzed 8B LLM context truncation bottleneck on 10–15 tool mesh tasks.
 - [x] Synchronized code and experiment records across local repo and college GPU server (`10.18.1.16`).
+
+## Phase 9: Multi-Model Scaling (Qwen 2.5 14B & 32B on 200 Tasks across C3 and C4) (Completed)
+- [x] Reconfigured college server Ollama service (`OLLAMA_NUM_PARALLEL=1`, `OLLAMA_FLASH_ATTENTION=1`) to achieve 100% GPU VRAM residency (0% CPU offload) on NVIDIA TITAN RTX 24GB:
+  - `qwen2.5:32b` inference surged from 1.5 tok/s to **25.62 tok/s** (17× speedup).
+  - `qwen2.5:14b` inference measured at **~45 tok/s**.
+- [x] Built and deployed master 4-stage sequential orchestrator `ToolMaze/evaluation/scripts/run_50_c3_c4_both.py` (commit `8eee1389`).
+- [x] Completed full execution of **200 benchmark tasks** (164.2 minutes wall-clock time) on college server GPU:
+  - Stage 1: `qwen14b_care_c3_50` (50 tasks: P0–P4) — **72.0% TSR** (36/50), **67.5% PRR** (27/40)
+  - Stage 2: `qwen14b_care_c4_50` (50 tasks: P0–P4) — **44.0% TSR** (22/50), **35.0% PRR** (14/40)
+  - Stage 3: `qwen32b_care_c3_50` (50 tasks: P0–P4) — **66.0% TSR** (33/50), **62.5% PRR** (25/40)
+  - Stage 4: `qwen32b_care_c4_50` (50 tasks: P0–P4) — **60.0% TSR** (30/50), **55.0% PRR** (22/40)
+- [x] Extracted consolidated metrics (`master_50_c3_c4_comparison.json`) and synchronized all run records locally.
+- [x] Collate final comparative publication tables (8B vs 14B vs 32B across $\mathcal{C}_3$ and $\mathcal{C}_4$).
