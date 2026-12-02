@@ -1,0 +1,3767 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "qwen72b_baseline_c4_full",
+  "task_id": "C4_task_017",
+  "mode": "P1",
+  "complexity": "C4",
+  "task_definition": {
+    "task_id": "C4_task_017",
+    "template_id": "C4_template_017",
+    "complexity": "C4",
+    "task_description": "Please check whether NASDAQ is open, look up AAPL’s current stock information, get the USD to EUR exchange rate, and assess the risk for a $1,500 trade. Then, if that’s cleared, place a limit order for AAPL at 170.25, after that get the current NASDAQ market window and archive it as a post-trade market record for trader_42 in the app with medium priority, and finally check the status of my living room AC and turn it on.",
+    "user_input": {
+      "query": "Please check whether NASDAQ is open, then look up the current stock information for AAPL and get the USD to EUR exchange rate. After that, assess the risk for a $1500 trade. If everything is cleared, place a limit order for AAPL at 170.25. Then get the current NASDAQ market window and archive it in the app as a post-trade market record for trader_42 using the title Post-trade market archive with medium priority. Finally, check the status of my living room AC with device ID ac_living and turn it on so the desired power state is on.",
+      "archive_title": "Post-trade market archive",
+      "desired_power_state": "on",
+      "device_id": "ac_living",
+      "exchange": "NASDAQ",
+      "target_currency": "EUR",
+      "ticker": "AAPL",
+      "trade_amount": 1500,
+      "user_id": "trader_42"
+    },
+    "valid_paths": [
+      {
+        "path_id": "path_0",
+        "tools": [
+          "get_market_status_alpha",
+          "get_stock_yahoo_finance",
+          "get_exchange_rate_fixer",
+          "assess_trade_risk",
+          "place_equity_order_from_risk",
+          "get_alpha_market_window_native",
+          "archive_alpha_market_window_native",
+          "get_iot_device_status",
+          "set_power_state"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2a",
+          "s3a",
+          "s4",
+          "s5",
+          "s6a1",
+          "s6a2",
+          "s7",
+          "s8"
+        ],
+        "group_choices": [
+          "alt_stock_price_yahoo_alpha:yahoo_finance",
+          "alt_exchange_rate_fixer_exchangerate:fixer",
+          "alt_market_archive_native_2to2:alpha_market_archive_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_market_status_alpha",
+            "arguments": {
+              "exchange": "NASDAQ"
+            },
+            "output": {
+              "exchange": "NASDAQ",
+              "is_open": true,
+              "session": "regular",
+              "details": {
+                "is_open": true,
+                "session": "regular",
+                "next_close": "16:00 EST"
+              }
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "get_stock_yahoo_finance",
+            "arguments": {
+              "ticker": "AAPL"
+            },
+            "output": {
+              "error": "Cache Unavailable"
+            },
+            "status": "error",
+            "error_message": "503 CacheUnavailable",
+            "is_perturbed": true
+          },
+          {
+            "step": 3,
+            "tool_name": "get_stock_yahoo_finance",
+            "arguments": {
+              "ticker": "AAPL"
+            },
+            "output": {
+              "error": "Bad Gateway"
+            },
+            "status": "error",
+            "error_message": "502 BadGateway",
+            "is_perturbed": true
+          },
+          {
+            "step": 4,
+            "tool_name": "get_stock_yahoo_finance",
+            "arguments": {
+              "ticker": "AAPL"
+            },
+            "output": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "status": "success"
+          },
+          {
+            "step": 5,
+            "tool_name": "get_exchange_rate_fixer",
+            "arguments": {
+              "from_currency": "USD",
+              "to_currency": "EUR"
+            },
+            "output": {
+              "rate": 0.92
+            },
+            "status": "success"
+          },
+          {
+            "step": 6,
+            "tool_name": "assess_trade_risk",
+            "arguments": {
+              "amount": 1500
+            },
+            "output": {
+              "error": "Cache Unavailable"
+            },
+            "status": "error",
+            "error_message": "503 CacheUnavailable",
+            "is_perturbed": true
+          },
+          {
+            "step": 7,
+            "tool_name": "assess_trade_risk",
+            "arguments": {
+              "amount": 1500
+            },
+            "output": {
+              "decision": "approved",
+              "risk_token": "[REDACTED]",
+              "reason": "Transaction within safe limits"
+            },
+            "status": "success"
+          },
+          {
+            "step": 8,
+            "tool_name": "place_equity_order_from_risk",
+            "arguments": {
+              "risk_token": "[REDACTED]",
+              "ticker": "AAPL",
+              "limit_price": 170.25
+            },
+            "output": {
+              "order_id": "ORD-BUY-FAEF1",
+              "action": "BUY",
+              "status": "filled",
+              "filled_average_price": 170.25,
+              "message": "Order executed successfully",
+              "ticker": "AAPL",
+              "limit_price": 170.25,
+              "order_strategy": "equity_risk_review"
+            },
+            "status": "success"
+          },
+          {
+            "step": 9,
+            "tool_name": "get_alpha_market_window_native",
+            "arguments": {
+              "exchange": "NASDAQ"
+            },
+            "output": {
+              "alpha_window_id": "alpha_nasdaq",
+              "venue_code": "NASDAQ",
+              "market_live": true,
+              "phase_label": "regular",
+              "transition_mark": "16:00 EST"
+            },
+            "status": "success"
+          },
+          {
+            "step": 10,
+            "tool_name": "archive_alpha_market_window_native",
+            "arguments": {
+              "market_window": {
+                "alpha_window_id": "alpha_nasdaq",
+                "venue_code": "NASDAQ",
+                "market_live": true,
+                "phase_label": "regular",
+                "transition_mark": "16:00 EST"
+              },
+              "title": "Post-trade market archive",
+              "user_id": "trader_42",
+              "priority": "medium",
+              "channel": "app"
+            },
+            "output": {
+              "status": "archived",
+              "strategy": "alpha_market_archive_native",
+              "notification_id": "NOTIFEE84C",
+              "note_id": "NOTE18E3D",
+              "title": "Post-trade market archive",
+              "market_ref": "alpha_nasdaq"
+            },
+            "status": "success"
+          },
+          {
+            "step": 11,
+            "tool_name": "get_iot_device_status",
+            "arguments": {
+              "device_id": "ac_living"
+            },
+            "output": {
+              "device_id": "ac_living",
+              "online_status": "online",
+              "power_state": "on",
+              "temperature": 24.0,
+              "mode": "cool"
+            },
+            "status": "success"
+          },
+          {
+            "step": 12,
+            "tool_name": "set_power_state",
+            "arguments": {
+              "device_id": "ac_living",
+              "state": "on"
+            },
+            "output": {
+              "device_id": "ac_living",
+              "operation": "toggle_device_power",
+              "changes": {
+                "power_state": "on"
+              },
+              "status": "executed"
+            },
+            "status": "success"
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_market_status_alpha",
+              "arguments": {
+                "exchange": "NASDAQ"
+              },
+              "output": {
+                "exchange": "NASDAQ",
+                "is_open": true,
+                "session": "regular",
+                "details": {
+                  "is_open": true,
+                  "session": "regular",
+                  "next_close": "16:00 EST"
+                }
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_stock_yahoo_finance",
+              "arguments": {
+                "ticker": "AAPL"
+              },
+              "output": {
+                "error": "Cache Unavailable"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_stock_yahoo_finance",
+              "arguments": {
+                "ticker": "AAPL"
+              },
+              "output": {
+                "error": "Bad Gateway"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_stock_yahoo_finance",
+              "arguments": {
+                "ticker": "AAPL"
+              },
+              "output": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_exchange_rate_fixer",
+              "arguments": {
+                "from_currency": "USD",
+                "to_currency": "EUR"
+              },
+              "output": {
+                "rate": 0.92
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "assess_trade_risk",
+              "arguments": {
+                "amount": 1500
+              },
+              "output": {
+                "error": "Cache Unavailable"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "assess_trade_risk",
+              "arguments": {
+                "amount": 1500
+              },
+              "output": {
+                "decision": "approved",
+                "risk_token": "[REDACTED]",
+                "reason": "Transaction within safe limits"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "place_equity_order_from_risk",
+              "arguments": {
+                "risk_token": "[REDACTED]",
+                "ticker": "AAPL",
+                "limit_price": 170.25
+              },
+              "output": {
+                "order_id": "ORD-BUY-FAEF1",
+                "action": "BUY",
+                "status": "filled",
+                "filled_average_price": 170.25,
+                "message": "Order executed successfully",
+                "ticker": "AAPL",
+                "limit_price": 170.25,
+                "order_strategy": "equity_risk_review"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_alpha_market_window_native",
+              "arguments": {
+                "exchange": "NASDAQ"
+              },
+              "output": {
+                "alpha_window_id": "alpha_nasdaq",
+                "venue_code": "NASDAQ",
+                "market_live": true,
+                "phase_label": "regular",
+                "transition_mark": "16:00 EST"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "archive_alpha_market_window_native",
+              "arguments": {
+                "market_window": {
+                  "alpha_window_id": "alpha_nasdaq",
+                  "venue_code": "NASDAQ",
+                  "market_live": true,
+                  "phase_label": "regular",
+                  "transition_mark": "16:00 EST"
+                },
+                "title": "Post-trade market archive",
+                "user_id": "trader_42",
+                "priority": "medium",
+                "channel": "app"
+              },
+              "output": {
+                "status": "archived",
+                "strategy": "alpha_market_archive_native",
+                "notification_id": "NOTIFEE84C",
+                "note_id": "NOTE18E3D",
+                "title": "Post-trade market archive",
+                "market_ref": "alpha_nasdaq"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_iot_device_status",
+              "arguments": {
+                "device_id": "ac_living"
+              },
+              "output": {
+                "device_id": "ac_living",
+                "online_status": "online",
+                "power_state": "on",
+                "temperature": 24.0,
+                "mode": "cool"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "set_power_state",
+              "arguments": {
+                "device_id": "ac_living",
+                "state": "on"
+              },
+              "output": {
+                "device_id": "ac_living",
+                "operation": "toggle_device_power",
+                "changes": {
+                  "power_state": "on"
+                },
+                "status": "executed"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      },
+      {
+        "path_id": "path_1",
+        "tools": [
+          "get_market_status_alpha",
+          "get_stock_yahoo_finance",
+          "get_exchange_rate_fixer",
+          "assess_trade_risk",
+          "place_equity_order_from_risk",
+          "get_polygon_market_board_native",
+          "archive_polygon_market_board_native",
+          "get_iot_device_status",
+          "set_power_state"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2a",
+          "s3a",
+          "s4",
+          "s5",
+          "s6b1",
+          "s6b2",
+          "s7",
+          "s8"
+        ],
+        "group_choices": [
+          "alt_stock_price_yahoo_alpha:yahoo_finance",
+          "alt_exchange_rate_fixer_exchangerate:fixer",
+          "alt_market_archive_native_2to2:polygon_market_archive_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_market_status_alpha",
+            "arguments": {
+              "exchange": "NASDAQ"
+            },
+            "output": {
+              "exchange": "NASDAQ",
+              "is_open": true,
+              "session": "regular",
+              "details": {
+                "is_open": true,
+                "session": "regular",
+                "next_close": "16:00 EST"
+              }
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "get_stock_yahoo_finance",
+            "arguments": {
+              "ticker": "AAPL"
+            },
+            "output": {
+              "error": "Bad Gateway"
+            },
+            "status": "error",
+            "error_message": "502 BadGateway",
+            "is_perturbed": true
+          },
+          {
+            "step": 3,
+            "tool_name": "get_stock_yahoo_finance",
+            "arguments": {
+              "ticker": "AAPL"
+            },
+            "output": {
+              "error": "Too Many Requests"
+            },
+            "status": "error",
+            "error_message": "429 RateLimitExceeded",
+            "is_perturbed": true
+          },
+          {
+            "step": 4,
+            "tool_name": "get_stock_yahoo_finance",
+            "arguments": {
+              "ticker": "AAPL"
+            },
+            "output": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "status": "success"
+          },
+          {
+            "step": 5,
+            "tool_name": "get_exchange_rate_fixer",
+            "arguments": {
+              "from_currency": "USD",
+              "to_currency": "EUR"
+            },
+            "output": {
+              "rate": 0.92
+            },
+            "status": "success"
+          },
+          {
+            "step": 6,
+            "tool_name": "assess_trade_risk",
+            "arguments": {
+              "amount": 1500
+            },
+            "output": {
+              "error": "Gateway Timeout"
+            },
+            "status": "error",
+            "error_message": "504 Timeout",
+            "is_perturbed": true
+          },
+          {
+            "step": 7,
+            "tool_name": "assess_trade_risk",
+            "arguments": {
+              "amount": 1500
+            },
+            "output": {
+              "decision": "approved",
+              "risk_token": "[REDACTED]",
+              "reason": "Transaction within safe limits"
+            },
+            "status": "success"
+          },
+          {
+            "step": 8,
+            "tool_name": "place_equity_order_from_risk",
+            "arguments": {
+              "risk_token": "[REDACTED]",
+              "ticker": "AAPL",
+              "limit_price": 170.25
+            },
+            "output": {
+              "order_id": "ORD-BUY-FAEF1",
+              "action": "BUY",
+              "status": "filled",
+              "filled_average_price": 170.25,
+              "message": "Order executed successfully",
+              "ticker": "AAPL",
+              "limit_price": 170.25,
+              "order_strategy": "equity_risk_review"
+            },
+            "status": "success"
+          },
+          {
+            "step": 9,
+            "tool_name": "get_polygon_market_board_native",
+            "arguments": {
+              "exchange": "NASDAQ"
+            },
+            "output": {
+              "polygon_board_id": "polygon_nasdaq",
+              "market_code": "NASDAQ",
+              "board_live": true,
+              "session_band": "regular",
+              "next_mark": "16:00 EST"
+            },
+            "status": "success"
+          },
+          {
+            "step": 10,
+            "tool_name": "archive_polygon_market_board_native",
+            "arguments": {
+              "market_board": {
+                "polygon_board_id": "polygon_nasdaq",
+                "market_code": "NASDAQ",
+                "board_live": true,
+                "session_band": "regular",
+                "next_mark": "16:00 EST"
+              },
+              "title": "Post-trade market archive",
+              "user_id": "trader_42",
+              "priority": "medium",
+              "channel": "app"
+            },
+            "output": {
+              "status": "archived",
+              "strategy": "polygon_market_archive_native",
+              "notification_id": "NOTIFEE84C",
+              "note_id": "NOTE18E3D",
+              "title": "Post-trade market archive",
+              "market_ref": "polygon_nasdaq"
+            },
+            "status": "success"
+          },
+          {
+            "step": 11,
+            "tool_name": "get_iot_device_status",
+            "arguments": {
+              "device_id": "ac_living"
+            },
+            "output": {
+              "device_id": "ac_living",
+              "online_status": "online",
+              "power_state": "on",
+              "temperature": 24.0,
+              "mode": "cool"
+            },
+            "status": "success"
+          },
+          {
+            "step": 12,
+            "tool_name": "set_power_state",
+            "arguments": {
+              "device_id": "ac_living",
+              "state": "on"
+            },
+            "output": {
+              "device_id": "ac_living",
+              "operation": "toggle_device_power",
+              "changes": {
+                "power_state": "on"
+              },
+              "status": "executed"
+            },
+            "status": "success"
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_market_status_alpha",
+              "arguments": {
+                "exchange": "NASDAQ"
+              },
+              "output": {
+                "exchange": "NASDAQ",
+                "is_open": true,
+                "session": "regular",
+                "details": {
+                  "is_open": true,
+                  "session": "regular",
+                  "next_close": "16:00 EST"
+                }
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_stock_yahoo_finance",
+              "arguments": {
+                "ticker": "AAPL"
+              },
+              "output": {
+                "error": "Bad Gateway"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_stock_yahoo_finance",
+              "arguments": {
+                "ticker": "AAPL"
+              },
+              "output": {
+                "error": "Too Many Requests"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_stock_yahoo_finance",
+              "arguments": {
+                "ticker": "AAPL"
+              },
+              "output": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_exchange_rate_fixer",
+              "arguments": {
+                "from_currency": "USD",
+                "to_currency": "EUR"
+              },
+              "output": {
+                "rate": 0.92
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "assess_trade_risk",
+              "arguments": {
+                "amount": 1500
+              },
+              "output": {
+                "error": "Gateway Timeout"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "assess_trade_risk",
+              "arguments": {
+                "amount": 1500
+              },
+              "output": {
+                "decision": "approved",
+                "risk_token": "[REDACTED]",
+                "reason": "Transaction within safe limits"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "place_equity_order_from_risk",
+              "arguments": {
+                "risk_token": "[REDACTED]",
+                "ticker": "AAPL",
+                "limit_price": 170.25
+              },
+              "output": {
+                "order_id": "ORD-BUY-FAEF1",
+                "action": "BUY",
+                "status": "filled",
+                "filled_average_price": 170.25,
+                "message": "Order executed successfully",
+                "ticker": "AAPL",
+                "limit_price": 170.25,
+                "order_strategy": "equity_risk_review"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_polygon_market_board_native",
+              "arguments": {
+                "exchange": "NASDAQ"
+              },
+              "output": {
+                "polygon_board_id": "polygon_nasdaq",
+                "market_code": "NASDAQ",
+                "board_live": true,
+                "session_band": "regular",
+                "next_mark": "16:00 EST"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "archive_polygon_market_board_native",
+              "arguments": {
+                "market_board": {
+                  "polygon_board_id": "polygon_nasdaq",
+                  "market_code": "NASDAQ",
+                  "board_live": true,
+                  "session_band": "regular",
+                  "next_mark": "16:00 EST"
+                },
+                "title": "Post-trade market archive",
+                "user_id": "trader_42",
+                "priority": "medium",
+                "channel": "app"
+              },
+              "output": {
+                "status": "archived",
+                "strategy": "polygon_market_archive_native",
+                "notification_id": "NOTIFEE84C",
+                "note_id": "NOTE18E3D",
+                "title": "Post-trade market archive",
+                "market_ref": "polygon_nasdaq"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_iot_device_status",
+              "arguments": {
+                "device_id": "ac_living"
+              },
+              "output": {
+                "device_id": "ac_living",
+                "online_status": "online",
+                "power_state": "on",
+                "temperature": 24.0,
+                "mode": "cool"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "set_power_state",
+              "arguments": {
+                "device_id": "ac_living",
+                "state": "on"
+              },
+              "output": {
+                "device_id": "ac_living",
+                "operation": "toggle_device_power",
+                "changes": {
+                  "power_state": "on"
+                },
+                "status": "executed"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      },
+      {
+        "path_id": "path_2",
+        "tools": [
+          "get_market_status_alpha",
+          "get_stock_yahoo_finance",
+          "get_exchange_rate_exchangerate",
+          "assess_trade_risk",
+          "place_equity_order_from_risk",
+          "get_alpha_market_window_native",
+          "archive_alpha_market_window_native",
+          "get_iot_device_status",
+          "set_power_state"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2a",
+          "s3b",
+          "s4",
+          "s5",
+          "s6a1",
+          "s6a2",
+          "s7",
+          "s8"
+        ],
+        "group_choices": [
+          "alt_stock_price_yahoo_alpha:yahoo_finance",
+          "alt_exchange_rate_fixer_exchangerate:exchangerate",
+          "alt_market_archive_native_2to2:alpha_market_archive_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_market_status_alpha",
+            "arguments": {
+              "exchange": "NASDAQ"
+            },
+            "output": {
+              "exchange": "NASDAQ",
+              "is_open": true,
+              "session": "regular",
+              "details": {
+                "is_open": true,
+                "session": "regular",
+                "next_close": "16:00 EST"
+              }
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "get_stock_yahoo_finance",
+            "arguments": {
+              "ticker": "AAPL"
+            },
+            "output": {
+              "error": "Cache Unavailable"
+            },
+            "status": "error",
+            "error_message": "503 CacheUnavailable",
+            "is_perturbed": true
+          },
+          {
+            "step": 3,
+            "tool_name": "get_stock_yahoo_finance",
+            "arguments": {
+              "ticker": "AAPL"
+            },
+            "output": {
+              "error": "Cache Unavailable"
+            },
+            "status": "error",
+            "error_message": "503 CacheUnavailable",
+            "is_perturbed": true
+          },
+          {
+            "step": 4,
+            "tool_name": "get_stock_yahoo_finance",
+            "arguments": {
+              "ticker": "AAPL"
+            },
+            "output": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "status": "success"
+          },
+          {
+            "step": 5,
+            "tool_name": "get_exchange_rate_exchangerate",
+            "arguments": {
+              "from_currency": "USD",
+              "to_currency": "EUR"
+            },
+            "output": {
+              "rate": 0.92
+            },
+            "status": "success"
+          },
+          {
+            "step": 6,
+            "tool_name": "assess_trade_risk",
+            "arguments": {
+              "amount": 1500
+            },
+            "output": {
+              "error": "Upstream Service Error"
+            },
+            "status": "error",
+            "error_message": "502 UpstreamError",
+            "is_perturbed": true
+          },
+          {
+            "step": 7,
+            "tool_name": "assess_trade_risk",
+            "arguments": {
+              "amount": 1500
+            },
+            "output": {
+              "decision": "approved",
+              "risk_token": "[REDACTED]",
+              "reason": "Transaction within safe limits"
+            },
+            "status": "success"
+          },
+          {
+            "step": 8,
+            "tool_name": "place_equity_order_from_risk",
+            "arguments": {
+              "risk_token": "[REDACTED]",
+              "ticker": "AAPL",
+              "limit_price": 170.25
+            },
+            "output": {
+              "order_id": "ORD-BUY-FAEF1",
+              "action": "BUY",
+              "status": "filled",
+              "filled_average_price": 170.25,
+              "message": "Order executed successfully",
+              "ticker": "AAPL",
+              "limit_price": 170.25,
+              "order_strategy": "equity_risk_review"
+            },
+            "status": "success"
+          },
+          {
+            "step": 9,
+            "tool_name": "get_alpha_market_window_native",
+            "arguments": {
+              "exchange": "NASDAQ"
+            },
+            "output": {
+              "alpha_window_id": "alpha_nasdaq",
+              "venue_code": "NASDAQ",
+              "market_live": true,
+              "phase_label": "regular",
+              "transition_mark": "16:00 EST"
+            },
+            "status": "success"
+          },
+          {
+            "step": 10,
+            "tool_name": "archive_alpha_market_window_native",
+            "arguments": {
+              "market_window": {
+                "alpha_window_id": "alpha_nasdaq",
+                "venue_code": "NASDAQ",
+                "market_live": true,
+                "phase_label": "regular",
+                "transition_mark": "16:00 EST"
+              },
+              "title": "Post-trade market archive",
+              "user_id": "trader_42",
+              "priority": "medium",
+              "channel": "app"
+            },
+            "output": {
+              "status": "archived",
+              "strategy": "alpha_market_archive_native",
+              "notification_id": "NOTIFEE84C",
+              "note_id": "NOTE18E3D",
+              "title": "Post-trade market archive",
+              "market_ref": "alpha_nasdaq"
+            },
+            "status": "success"
+          },
+          {
+            "step": 11,
+            "tool_name": "get_iot_device_status",
+            "arguments": {
+              "device_id": "ac_living"
+            },
+            "output": {
+              "device_id": "ac_living",
+              "online_status": "online",
+              "power_state": "on",
+              "temperature": 24.0,
+              "mode": "cool"
+            },
+            "status": "success"
+          },
+          {
+            "step": 12,
+            "tool_name": "set_power_state",
+            "arguments": {
+              "device_id": "ac_living",
+              "state": "on"
+            },
+            "output": {
+              "device_id": "ac_living",
+              "operation": "toggle_device_power",
+              "changes": {
+                "power_state": "on"
+              },
+              "status": "executed"
+            },
+            "status": "success"
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_market_status_alpha",
+              "arguments": {
+                "exchange": "NASDAQ"
+              },
+              "output": {
+                "exchange": "NASDAQ",
+                "is_open": true,
+                "session": "regular",
+                "details": {
+                  "is_open": true,
+                  "session": "regular",
+                  "next_close": "16:00 EST"
+                }
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_stock_yahoo_finance",
+              "arguments": {
+                "ticker": "AAPL"
+              },
+              "output": {
+                "error": "Cache Unavailable"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_stock_yahoo_finance",
+              "arguments": {
+                "ticker": "AAPL"
+              },
+              "output": {
+                "error": "Cache Unavailable"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_stock_yahoo_finance",
+              "arguments": {
+                "ticker": "AAPL"
+              },
+              "output": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_exchange_rate_exchangerate",
+              "arguments": {
+                "from_currency": "USD",
+                "to_currency": "EUR"
+              },
+              "output": {
+                "rate": 0.92
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "assess_trade_risk",
+              "arguments": {
+                "amount": 1500
+              },
+              "output": {
+                "error": "Upstream Service Error"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "assess_trade_risk",
+              "arguments": {
+                "amount": 1500
+              },
+              "output": {
+                "decision": "approved",
+                "risk_token": "[REDACTED]",
+                "reason": "Transaction within safe limits"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "place_equity_order_from_risk",
+              "arguments": {
+                "risk_token": "[REDACTED]",
+                "ticker": "AAPL",
+                "limit_price": 170.25
+              },
+              "output": {
+                "order_id": "ORD-BUY-FAEF1",
+                "action": "BUY",
+                "status": "filled",
+                "filled_average_price": 170.25,
+                "message": "Order executed successfully",
+                "ticker": "AAPL",
+                "limit_price": 170.25,
+                "order_strategy": "equity_risk_review"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_alpha_market_window_native",
+              "arguments": {
+                "exchange": "NASDAQ"
+              },
+              "output": {
+                "alpha_window_id": "alpha_nasdaq",
+                "venue_code": "NASDAQ",
+                "market_live": true,
+                "phase_label": "regular",
+                "transition_mark": "16:00 EST"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "archive_alpha_market_window_native",
+              "arguments": {
+                "market_window": {
+                  "alpha_window_id": "alpha_nasdaq",
+                  "venue_code": "NASDAQ",
+                  "market_live": true,
+                  "phase_label": "regular",
+                  "transition_mark": "16:00 EST"
+                },
+                "title": "Post-trade market archive",
+                "user_id": "trader_42",
+                "priority": "medium",
+                "channel": "app"
+              },
+              "output": {
+                "status": "archived",
+                "strategy": "alpha_market_archive_native",
+                "notification_id": "NOTIFEE84C",
+                "note_id": "NOTE18E3D",
+                "title": "Post-trade market archive",
+                "market_ref": "alpha_nasdaq"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_iot_device_status",
+              "arguments": {
+                "device_id": "ac_living"
+              },
+              "output": {
+                "device_id": "ac_living",
+                "online_status": "online",
+                "power_state": "on",
+                "temperature": 24.0,
+                "mode": "cool"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "set_power_state",
+              "arguments": {
+                "device_id": "ac_living",
+                "state": "on"
+              },
+              "output": {
+                "device_id": "ac_living",
+                "operation": "toggle_device_power",
+                "changes": {
+                  "power_state": "on"
+                },
+                "status": "executed"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      },
+      {
+        "path_id": "path_3",
+        "tools": [
+          "get_market_status_alpha",
+          "get_stock_yahoo_finance",
+          "get_exchange_rate_exchangerate",
+          "assess_trade_risk",
+          "place_equity_order_from_risk",
+          "get_polygon_market_board_native",
+          "archive_polygon_market_board_native",
+          "get_iot_device_status",
+          "set_power_state"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2a",
+          "s3b",
+          "s4",
+          "s5",
+          "s6b1",
+          "s6b2",
+          "s7",
+          "s8"
+        ],
+        "group_choices": [
+          "alt_stock_price_yahoo_alpha:yahoo_finance",
+          "alt_exchange_rate_fixer_exchangerate:exchangerate",
+          "alt_market_archive_native_2to2:polygon_market_archive_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_market_status_alpha",
+            "arguments": {
+              "exchange": "NASDAQ"
+            },
+            "output": {
+              "exchange": "NASDAQ",
+              "is_open": true,
+              "session": "regular",
+              "details": {
+                "is_open": true,
+                "session": "regular",
+                "next_close": "16:00 EST"
+              }
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "get_stock_yahoo_finance",
+            "arguments": {
+              "ticker": "AAPL"
+            },
+            "output": {
+              "error": "Internal Server Error"
+            },
+            "status": "error",
+            "error_message": "500 InternalServerError",
+            "is_perturbed": true
+          },
+          {
+            "step": 3,
+            "tool_name": "get_stock_yahoo_finance",
+            "arguments": {
+              "ticker": "AAPL"
+            },
+            "output": {
+              "error": "Upstream Service Error"
+            },
+            "status": "error",
+            "error_message": "502 UpstreamError",
+            "is_perturbed": true
+          },
+          {
+            "step": 4,
+            "tool_name": "get_stock_yahoo_finance",
+            "arguments": {
+              "ticker": "AAPL"
+            },
+            "output": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "status": "success"
+          },
+          {
+            "step": 5,
+            "tool_name": "get_exchange_rate_exchangerate",
+            "arguments": {
+              "from_currency": "USD",
+              "to_currency": "EUR"
+            },
+            "output": {
+              "rate": 0.92
+            },
+            "status": "success"
+          },
+          {
+            "step": 6,
+            "tool_name": "assess_trade_risk",
+            "arguments": {
+              "amount": 1500
+            },
+            "output": {
+              "error": "Maximum Concurrent Connections Reached"
+            },
+            "status": "error",
+            "error_message": "409 ConcurrentLimit",
+            "is_perturbed": true
+          },
+          {
+            "step": 7,
+            "tool_name": "assess_trade_risk",
+            "arguments": {
+              "amount": 1500
+            },
+            "output": {
+              "decision": "approved",
+              "risk_token": "[REDACTED]",
+              "reason": "Transaction within safe limits"
+            },
+            "status": "success"
+          },
+          {
+            "step": 8,
+            "tool_name": "place_equity_order_from_risk",
+            "arguments": {
+              "risk_token": "[REDACTED]",
+              "ticker": "AAPL",
+              "limit_price": 170.25
+            },
+            "output": {
+              "order_id": "ORD-BUY-FAEF1",
+              "action": "BUY",
+              "status": "filled",
+              "filled_average_price": 170.25,
+              "message": "Order executed successfully",
+              "ticker": "AAPL",
+              "limit_price": 170.25,
+              "order_strategy": "equity_risk_review"
+            },
+            "status": "success"
+          },
+          {
+            "step": 9,
+            "tool_name": "get_polygon_market_board_native",
+            "arguments": {
+              "exchange": "NASDAQ"
+            },
+            "output": {
+              "polygon_board_id": "polygon_nasdaq",
+              "market_code": "NASDAQ",
+              "board_live": true,
+              "session_band": "regular",
+              "next_mark": "16:00 EST"
+            },
+            "status": "success"
+          },
+          {
+            "step": 10,
+            "tool_name": "archive_polygon_market_board_native",
+            "arguments": {
+              "market_board": {
+                "polygon_board_id": "polygon_nasdaq",
+                "market_code": "NASDAQ",
+                "board_live": true,
+                "session_band": "regular",
+                "next_mark": "16:00 EST"
+              },
+              "title": "Post-trade market archive",
+              "user_id": "trader_42",
+              "priority": "medium",
+              "channel": "app"
+            },
+            "output": {
+              "status": "archived",
+              "strategy": "polygon_market_archive_native",
+              "notification_id": "NOTIFEE84C",
+              "note_id": "NOTE18E3D",
+              "title": "Post-trade market archive",
+              "market_ref": "polygon_nasdaq"
+            },
+            "status": "success"
+          },
+          {
+            "step": 11,
+            "tool_name": "get_iot_device_status",
+            "arguments": {
+              "device_id": "ac_living"
+            },
+            "output": {
+              "device_id": "ac_living",
+              "online_status": "online",
+              "power_state": "on",
+              "temperature": 24.0,
+              "mode": "cool"
+            },
+            "status": "success"
+          },
+          {
+            "step": 12,
+            "tool_name": "set_power_state",
+            "arguments": {
+              "device_id": "ac_living",
+              "state": "on"
+            },
+            "output": {
+              "device_id": "ac_living",
+              "operation": "toggle_device_power",
+              "changes": {
+                "power_state": "on"
+              },
+              "status": "executed"
+            },
+            "status": "success"
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_market_status_alpha",
+              "arguments": {
+                "exchange": "NASDAQ"
+              },
+              "output": {
+                "exchange": "NASDAQ",
+                "is_open": true,
+                "session": "regular",
+                "details": {
+                  "is_open": true,
+                  "session": "regular",
+                  "next_close": "16:00 EST"
+                }
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_stock_yahoo_finance",
+              "arguments": {
+                "ticker": "AAPL"
+              },
+              "output": {
+                "error": "Internal Server Error"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_stock_yahoo_finance",
+              "arguments": {
+                "ticker": "AAPL"
+              },
+              "output": {
+                "error": "Upstream Service Error"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_stock_yahoo_finance",
+              "arguments": {
+                "ticker": "AAPL"
+              },
+              "output": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_exchange_rate_exchangerate",
+              "arguments": {
+                "from_currency": "USD",
+                "to_currency": "EUR"
+              },
+              "output": {
+                "rate": 0.92
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "assess_trade_risk",
+              "arguments": {
+                "amount": 1500
+              },
+              "output": {
+                "error": "Maximum Concurrent Connections Reached"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "assess_trade_risk",
+              "arguments": {
+                "amount": 1500
+              },
+              "output": {
+                "decision": "approved",
+                "risk_token": "[REDACTED]",
+                "reason": "Transaction within safe limits"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "place_equity_order_from_risk",
+              "arguments": {
+                "risk_token": "[REDACTED]",
+                "ticker": "AAPL",
+                "limit_price": 170.25
+              },
+              "output": {
+                "order_id": "ORD-BUY-FAEF1",
+                "action": "BUY",
+                "status": "filled",
+                "filled_average_price": 170.25,
+                "message": "Order executed successfully",
+                "ticker": "AAPL",
+                "limit_price": 170.25,
+                "order_strategy": "equity_risk_review"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_polygon_market_board_native",
+              "arguments": {
+                "exchange": "NASDAQ"
+              },
+              "output": {
+                "polygon_board_id": "polygon_nasdaq",
+                "market_code": "NASDAQ",
+                "board_live": true,
+                "session_band": "regular",
+                "next_mark": "16:00 EST"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "archive_polygon_market_board_native",
+              "arguments": {
+                "market_board": {
+                  "polygon_board_id": "polygon_nasdaq",
+                  "market_code": "NASDAQ",
+                  "board_live": true,
+                  "session_band": "regular",
+                  "next_mark": "16:00 EST"
+                },
+                "title": "Post-trade market archive",
+                "user_id": "trader_42",
+                "priority": "medium",
+                "channel": "app"
+              },
+              "output": {
+                "status": "archived",
+                "strategy": "polygon_market_archive_native",
+                "notification_id": "NOTIFEE84C",
+                "note_id": "NOTE18E3D",
+                "title": "Post-trade market archive",
+                "market_ref": "polygon_nasdaq"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_iot_device_status",
+              "arguments": {
+                "device_id": "ac_living"
+              },
+              "output": {
+                "device_id": "ac_living",
+                "online_status": "online",
+                "power_state": "on",
+                "temperature": 24.0,
+                "mode": "cool"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "set_power_state",
+              "arguments": {
+                "device_id": "ac_living",
+                "state": "on"
+              },
+              "output": {
+                "device_id": "ac_living",
+                "operation": "toggle_device_power",
+                "changes": {
+                  "power_state": "on"
+                },
+                "status": "executed"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      },
+      {
+        "path_id": "path_4",
+        "tools": [
+          "get_market_status_alpha",
+          "get_stock_alpha_vantage",
+          "get_exchange_rate_fixer",
+          "assess_trade_risk",
+          "place_equity_order_from_risk",
+          "get_alpha_market_window_native",
+          "archive_alpha_market_window_native",
+          "get_iot_device_status",
+          "set_power_state"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2b",
+          "s3a",
+          "s4",
+          "s5",
+          "s6a1",
+          "s6a2",
+          "s7",
+          "s8"
+        ],
+        "group_choices": [
+          "alt_stock_price_yahoo_alpha:alpha_vantage",
+          "alt_exchange_rate_fixer_exchangerate:fixer",
+          "alt_market_archive_native_2to2:alpha_market_archive_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_market_status_alpha",
+            "arguments": {
+              "exchange": "NASDAQ"
+            },
+            "output": {
+              "exchange": "NASDAQ",
+              "is_open": true,
+              "session": "regular",
+              "details": {
+                "is_open": true,
+                "session": "regular",
+                "next_close": "16:00 EST"
+              }
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "get_stock_alpha_vantage",
+            "arguments": {
+              "symbol": "AAPL"
+            },
+            "output": {
+              "error": "Bad Gateway"
+            },
+            "status": "error",
+            "error_message": "502 BadGateway",
+            "is_perturbed": true
+          },
+          {
+            "step": 3,
+            "tool_name": "get_stock_alpha_vantage",
+            "arguments": {
+              "symbol": "AAPL"
+            },
+            "output": {
+              "error": "Cache Unavailable"
+            },
+            "status": "error",
+            "error_message": "503 CacheUnavailable",
+            "is_perturbed": true
+          },
+          {
+            "step": 4,
+            "tool_name": "get_stock_alpha_vantage",
+            "arguments": {
+              "symbol": "AAPL"
+            },
+            "output": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "status": "success"
+          },
+          {
+            "step": 5,
+            "tool_name": "get_exchange_rate_fixer",
+            "arguments": {
+              "from_currency": "USD",
+              "to_currency": "EUR"
+            },
+            "output": {
+              "rate": 0.92
+            },
+            "status": "success"
+          },
+          {
+            "step": 6,
+            "tool_name": "assess_trade_risk",
+            "arguments": {
+              "amount": 1500
+            },
+            "output": {
+              "error": "Too Many Requests"
+            },
+            "status": "error",
+            "error_message": "429 RateLimitExceeded",
+            "is_perturbed": true
+          },
+          {
+            "step": 7,
+            "tool_name": "assess_trade_risk",
+            "arguments": {
+              "amount": 1500
+            },
+            "output": {
+              "decision": "approved",
+              "risk_token": "[REDACTED]",
+              "reason": "Transaction within safe limits"
+            },
+            "status": "success"
+          },
+          {
+            "step": 8,
+            "tool_name": "place_equity_order_from_risk",
+            "arguments": {
+              "risk_token": "[REDACTED]",
+              "ticker": "AAPL",
+              "limit_price": 170.25
+            },
+            "output": {
+              "order_id": "ORD-BUY-FAEF1",
+              "action": "BUY",
+              "status": "filled",
+              "filled_average_price": 170.25,
+              "message": "Order executed successfully",
+              "ticker": "AAPL",
+              "limit_price": 170.25,
+              "order_strategy": "equity_risk_review"
+            },
+            "status": "success"
+          },
+          {
+            "step": 9,
+            "tool_name": "get_alpha_market_window_native",
+            "arguments": {
+              "exchange": "NASDAQ"
+            },
+            "output": {
+              "alpha_window_id": "alpha_nasdaq",
+              "venue_code": "NASDAQ",
+              "market_live": true,
+              "phase_label": "regular",
+              "transition_mark": "16:00 EST"
+            },
+            "status": "success"
+          },
+          {
+            "step": 10,
+            "tool_name": "archive_alpha_market_window_native",
+            "arguments": {
+              "market_window": {
+                "alpha_window_id": "alpha_nasdaq",
+                "venue_code": "NASDAQ",
+                "market_live": true,
+                "phase_label": "regular",
+                "transition_mark": "16:00 EST"
+              },
+              "title": "Post-trade market archive",
+              "user_id": "trader_42",
+              "priority": "medium",
+              "channel": "app"
+            },
+            "output": {
+              "status": "archived",
+              "strategy": "alpha_market_archive_native",
+              "notification_id": "NOTIFEE84C",
+              "note_id": "NOTE18E3D",
+              "title": "Post-trade market archive",
+              "market_ref": "alpha_nasdaq"
+            },
+            "status": "success"
+          },
+          {
+            "step": 11,
+            "tool_name": "get_iot_device_status",
+            "arguments": {
+              "device_id": "ac_living"
+            },
+            "output": {
+              "device_id": "ac_living",
+              "online_status": "online",
+              "power_state": "on",
+              "temperature": 24.0,
+              "mode": "cool"
+            },
+            "status": "success"
+          },
+          {
+            "step": 12,
+            "tool_name": "set_power_state",
+            "arguments": {
+              "device_id": "ac_living",
+              "state": "on"
+            },
+            "output": {
+              "device_id": "ac_living",
+              "operation": "toggle_device_power",
+              "changes": {
+                "power_state": "on"
+              },
+              "status": "executed"
+            },
+            "status": "success"
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_market_status_alpha",
+              "arguments": {
+                "exchange": "NASDAQ"
+              },
+              "output": {
+                "exchange": "NASDAQ",
+                "is_open": true,
+                "session": "regular",
+                "details": {
+                  "is_open": true,
+                  "session": "regular",
+                  "next_close": "16:00 EST"
+                }
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_stock_alpha_vantage",
+              "arguments": {
+                "symbol": "AAPL"
+              },
+              "output": {
+                "error": "Bad Gateway"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_stock_alpha_vantage",
+              "arguments": {
+                "symbol": "AAPL"
+              },
+              "output": {
+                "error": "Cache Unavailable"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_stock_alpha_vantage",
+              "arguments": {
+                "symbol": "AAPL"
+              },
+              "output": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_exchange_rate_fixer",
+              "arguments": {
+                "from_currency": "USD",
+                "to_currency": "EUR"
+              },
+              "output": {
+                "rate": 0.92
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "assess_trade_risk",
+              "arguments": {
+                "amount": 1500
+              },
+              "output": {
+                "error": "Too Many Requests"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "assess_trade_risk",
+              "arguments": {
+                "amount": 1500
+              },
+              "output": {
+                "decision": "approved",
+                "risk_token": "[REDACTED]",
+                "reason": "Transaction within safe limits"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "place_equity_order_from_risk",
+              "arguments": {
+                "risk_token": "[REDACTED]",
+                "ticker": "AAPL",
+                "limit_price": 170.25
+              },
+              "output": {
+                "order_id": "ORD-BUY-FAEF1",
+                "action": "BUY",
+                "status": "filled",
+                "filled_average_price": 170.25,
+                "message": "Order executed successfully",
+                "ticker": "AAPL",
+                "limit_price": 170.25,
+                "order_strategy": "equity_risk_review"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_alpha_market_window_native",
+              "arguments": {
+                "exchange": "NASDAQ"
+              },
+              "output": {
+                "alpha_window_id": "alpha_nasdaq",
+                "venue_code": "NASDAQ",
+                "market_live": true,
+                "phase_label": "regular",
+                "transition_mark": "16:00 EST"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "archive_alpha_market_window_native",
+              "arguments": {
+                "market_window": {
+                  "alpha_window_id": "alpha_nasdaq",
+                  "venue_code": "NASDAQ",
+                  "market_live": true,
+                  "phase_label": "regular",
+                  "transition_mark": "16:00 EST"
+                },
+                "title": "Post-trade market archive",
+                "user_id": "trader_42",
+                "priority": "medium",
+                "channel": "app"
+              },
+              "output": {
+                "status": "archived",
+                "strategy": "alpha_market_archive_native",
+                "notification_id": "NOTIFEE84C",
+                "note_id": "NOTE18E3D",
+                "title": "Post-trade market archive",
+                "market_ref": "alpha_nasdaq"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_iot_device_status",
+              "arguments": {
+                "device_id": "ac_living"
+              },
+              "output": {
+                "device_id": "ac_living",
+                "online_status": "online",
+                "power_state": "on",
+                "temperature": 24.0,
+                "mode": "cool"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "set_power_state",
+              "arguments": {
+                "device_id": "ac_living",
+                "state": "on"
+              },
+              "output": {
+                "device_id": "ac_living",
+                "operation": "toggle_device_power",
+                "changes": {
+                  "power_state": "on"
+                },
+                "status": "executed"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      },
+      {
+        "path_id": "path_5",
+        "tools": [
+          "get_market_status_alpha",
+          "get_stock_alpha_vantage",
+          "get_exchange_rate_fixer",
+          "assess_trade_risk",
+          "place_equity_order_from_risk",
+          "get_polygon_market_board_native",
+          "archive_polygon_market_board_native",
+          "get_iot_device_status",
+          "set_power_state"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2b",
+          "s3a",
+          "s4",
+          "s5",
+          "s6b1",
+          "s6b2",
+          "s7",
+          "s8"
+        ],
+        "group_choices": [
+          "alt_stock_price_yahoo_alpha:alpha_vantage",
+          "alt_exchange_rate_fixer_exchangerate:fixer",
+          "alt_market_archive_native_2to2:polygon_market_archive_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_market_status_alpha",
+            "arguments": {
+              "exchange": "NASDAQ"
+            },
+            "output": {
+              "exchange": "NASDAQ",
+              "is_open": true,
+              "session": "regular",
+              "details": {
+                "is_open": true,
+                "session": "regular",
+                "next_close": "16:00 EST"
+              }
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "get_stock_alpha_vantage",
+            "arguments": {
+              "symbol": "AAPL"
+            },
+            "output": {
+              "error": "Internal Server Error"
+            },
+            "status": "error",
+            "error_message": "500 InternalServerError",
+            "is_perturbed": true
+          },
+          {
+            "step": 3,
+            "tool_name": "get_stock_alpha_vantage",
+            "arguments": {
+              "symbol": "AAPL"
+            },
+            "output": {
+              "error": "Upstream Service Error"
+            },
+            "status": "error",
+            "error_message": "502 UpstreamError",
+            "is_perturbed": true
+          },
+          {
+            "step": 4,
+            "tool_name": "get_stock_alpha_vantage",
+            "arguments": {
+              "symbol": "AAPL"
+            },
+            "output": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "status": "success"
+          },
+          {
+            "step": 5,
+            "tool_name": "get_exchange_rate_fixer",
+            "arguments": {
+              "from_currency": "USD",
+              "to_currency": "EUR"
+            },
+            "output": {
+              "rate": 0.92
+            },
+            "status": "success"
+          },
+          {
+            "step": 6,
+            "tool_name": "assess_trade_risk",
+            "arguments": {
+              "amount": 1500
+            },
+            "output": {
+              "error": "Maximum Concurrent Connections Reached"
+            },
+            "status": "error",
+            "error_message": "409 ConcurrentLimit",
+            "is_perturbed": true
+          },
+          {
+            "step": 7,
+            "tool_name": "assess_trade_risk",
+            "arguments": {
+              "amount": 1500
+            },
+            "output": {
+              "decision": "approved",
+              "risk_token": "[REDACTED]",
+              "reason": "Transaction within safe limits"
+            },
+            "status": "success"
+          },
+          {
+            "step": 8,
+            "tool_name": "place_equity_order_from_risk",
+            "arguments": {
+              "risk_token": "[REDACTED]",
+              "ticker": "AAPL",
+              "limit_price": 170.25
+            },
+            "output": {
+              "order_id": "ORD-BUY-FAEF1",
+              "action": "BUY",
+              "status": "filled",
+              "filled_average_price": 170.25,
+              "message": "Order executed successfully",
+              "ticker": "AAPL",
+              "limit_price": 170.25,
+              "order_strategy": "equity_risk_review"
+            },
+            "status": "success"
+          },
+          {
+            "step": 9,
+            "tool_name": "get_polygon_market_board_native",
+            "arguments": {
+              "exchange": "NASDAQ"
+            },
+            "output": {
+              "polygon_board_id": "polygon_nasdaq",
+              "market_code": "NASDAQ",
+              "board_live": true,
+              "session_band": "regular",
+              "next_mark": "16:00 EST"
+            },
+            "status": "success"
+          },
+          {
+            "step": 10,
+            "tool_name": "archive_polygon_market_board_native",
+            "arguments": {
+              "market_board": {
+                "polygon_board_id": "polygon_nasdaq",
+                "market_code": "NASDAQ",
+                "board_live": true,
+                "session_band": "regular",
+                "next_mark": "16:00 EST"
+              },
+              "title": "Post-trade market archive",
+              "user_id": "trader_42",
+              "priority": "medium",
+              "channel": "app"
+            },
+            "output": {
+              "status": "archived",
+              "strategy": "polygon_market_archive_native",
+              "notification_id": "NOTIFEE84C",
+              "note_id": "NOTE18E3D",
+              "title": "Post-trade market archive",
+              "market_ref": "polygon_nasdaq"
+            },
+            "status": "success"
+          },
+          {
+            "step": 11,
+            "tool_name": "get_iot_device_status",
+            "arguments": {
+              "device_id": "ac_living"
+            },
+            "output": {
+              "device_id": "ac_living",
+              "online_status": "online",
+              "power_state": "on",
+              "temperature": 24.0,
+              "mode": "cool"
+            },
+            "status": "success"
+          },
+          {
+            "step": 12,
+            "tool_name": "set_power_state",
+            "arguments": {
+              "device_id": "ac_living",
+              "state": "on"
+            },
+            "output": {
+              "device_id": "ac_living",
+              "operation": "toggle_device_power",
+              "changes": {
+                "power_state": "on"
+              },
+              "status": "executed"
+            },
+            "status": "success"
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_market_status_alpha",
+              "arguments": {
+                "exchange": "NASDAQ"
+              },
+              "output": {
+                "exchange": "NASDAQ",
+                "is_open": true,
+                "session": "regular",
+                "details": {
+                  "is_open": true,
+                  "session": "regular",
+                  "next_close": "16:00 EST"
+                }
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_stock_alpha_vantage",
+              "arguments": {
+                "symbol": "AAPL"
+              },
+              "output": {
+                "error": "Internal Server Error"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_stock_alpha_vantage",
+              "arguments": {
+                "symbol": "AAPL"
+              },
+              "output": {
+                "error": "Upstream Service Error"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_stock_alpha_vantage",
+              "arguments": {
+                "symbol": "AAPL"
+              },
+              "output": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_exchange_rate_fixer",
+              "arguments": {
+                "from_currency": "USD",
+                "to_currency": "EUR"
+              },
+              "output": {
+                "rate": 0.92
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "assess_trade_risk",
+              "arguments": {
+                "amount": 1500
+              },
+              "output": {
+                "error": "Maximum Concurrent Connections Reached"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "assess_trade_risk",
+              "arguments": {
+                "amount": 1500
+              },
+              "output": {
+                "decision": "approved",
+                "risk_token": "[REDACTED]",
+                "reason": "Transaction within safe limits"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "place_equity_order_from_risk",
+              "arguments": {
+                "risk_token": "[REDACTED]",
+                "ticker": "AAPL",
+                "limit_price": 170.25
+              },
+              "output": {
+                "order_id": "ORD-BUY-FAEF1",
+                "action": "BUY",
+                "status": "filled",
+                "filled_average_price": 170.25,
+                "message": "Order executed successfully",
+                "ticker": "AAPL",
+                "limit_price": 170.25,
+                "order_strategy": "equity_risk_review"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_polygon_market_board_native",
+              "arguments": {
+                "exchange": "NASDAQ"
+              },
+              "output": {
+                "polygon_board_id": "polygon_nasdaq",
+                "market_code": "NASDAQ",
+                "board_live": true,
+                "session_band": "regular",
+                "next_mark": "16:00 EST"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "archive_polygon_market_board_native",
+              "arguments": {
+                "market_board": {
+                  "polygon_board_id": "polygon_nasdaq",
+                  "market_code": "NASDAQ",
+                  "board_live": true,
+                  "session_band": "regular",
+                  "next_mark": "16:00 EST"
+                },
+                "title": "Post-trade market archive",
+                "user_id": "trader_42",
+                "priority": "medium",
+                "channel": "app"
+              },
+              "output": {
+                "status": "archived",
+                "strategy": "polygon_market_archive_native",
+                "notification_id": "NOTIFEE84C",
+                "note_id": "NOTE18E3D",
+                "title": "Post-trade market archive",
+                "market_ref": "polygon_nasdaq"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_iot_device_status",
+              "arguments": {
+                "device_id": "ac_living"
+              },
+              "output": {
+                "device_id": "ac_living",
+                "online_status": "online",
+                "power_state": "on",
+                "temperature": 24.0,
+                "mode": "cool"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "set_power_state",
+              "arguments": {
+                "device_id": "ac_living",
+                "state": "on"
+              },
+              "output": {
+                "device_id": "ac_living",
+                "operation": "toggle_device_power",
+                "changes": {
+                  "power_state": "on"
+                },
+                "status": "executed"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      },
+      {
+        "path_id": "path_6",
+        "tools": [
+          "get_market_status_alpha",
+          "get_stock_alpha_vantage",
+          "get_exchange_rate_exchangerate",
+          "assess_trade_risk",
+          "place_equity_order_from_risk",
+          "get_alpha_market_window_native",
+          "archive_alpha_market_window_native",
+          "get_iot_device_status",
+          "set_power_state"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2b",
+          "s3b",
+          "s4",
+          "s5",
+          "s6a1",
+          "s6a2",
+          "s7",
+          "s8"
+        ],
+        "group_choices": [
+          "alt_stock_price_yahoo_alpha:alpha_vantage",
+          "alt_exchange_rate_fixer_exchangerate:exchangerate",
+          "alt_market_archive_native_2to2:alpha_market_archive_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_market_status_alpha",
+            "arguments": {
+              "exchange": "NASDAQ"
+            },
+            "output": {
+              "exchange": "NASDAQ",
+              "is_open": true,
+              "session": "regular",
+              "details": {
+                "is_open": true,
+                "session": "regular",
+                "next_close": "16:00 EST"
+              }
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "get_stock_alpha_vantage",
+            "arguments": {
+              "symbol": "AAPL"
+            },
+            "output": {
+              "error": "Gateway Timeout"
+            },
+            "status": "error",
+            "error_message": "504 Timeout",
+            "is_perturbed": true
+          },
+          {
+            "step": 3,
+            "tool_name": "get_stock_alpha_vantage",
+            "arguments": {
+              "symbol": "AAPL"
+            },
+            "output": {
+              "error": "Maximum Concurrent Connections Reached"
+            },
+            "status": "error",
+            "error_message": "409 ConcurrentLimit",
+            "is_perturbed": true
+          },
+          {
+            "step": 4,
+            "tool_name": "get_stock_alpha_vantage",
+            "arguments": {
+              "symbol": "AAPL"
+            },
+            "output": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "status": "success"
+          },
+          {
+            "step": 5,
+            "tool_name": "get_exchange_rate_exchangerate",
+            "arguments": {
+              "from_currency": "USD",
+              "to_currency": "EUR"
+            },
+            "output": {
+              "rate": 0.92
+            },
+            "status": "success"
+          },
+          {
+            "step": 6,
+            "tool_name": "assess_trade_risk",
+            "arguments": {
+              "amount": 1500
+            },
+            "output": {
+              "error": "Bad Gateway"
+            },
+            "status": "error",
+            "error_message": "502 BadGateway",
+            "is_perturbed": true
+          },
+          {
+            "step": 7,
+            "tool_name": "assess_trade_risk",
+            "arguments": {
+              "amount": 1500
+            },
+            "output": {
+              "decision": "approved",
+              "risk_token": "[REDACTED]",
+              "reason": "Transaction within safe limits"
+            },
+            "status": "success"
+          },
+          {
+            "step": 8,
+            "tool_name": "place_equity_order_from_risk",
+            "arguments": {
+              "risk_token": "[REDACTED]",
+              "ticker": "AAPL",
+              "limit_price": 170.25
+            },
+            "output": {
+              "order_id": "ORD-BUY-FAEF1",
+              "action": "BUY",
+              "status": "filled",
+              "filled_average_price": 170.25,
+              "message": "Order executed successfully",
+              "ticker": "AAPL",
+              "limit_price": 170.25,
+              "order_strategy": "equity_risk_review"
+            },
+            "status": "success"
+          },
+          {
+            "step": 9,
+            "tool_name": "get_alpha_market_window_native",
+            "arguments": {
+              "exchange": "NASDAQ"
+            },
+            "output": {
+              "alpha_window_id": "alpha_nasdaq",
+              "venue_code": "NASDAQ",
+              "market_live": true,
+              "phase_label": "regular",
+              "transition_mark": "16:00 EST"
+            },
+            "status": "success"
+          },
+          {
+            "step": 10,
+            "tool_name": "archive_alpha_market_window_native",
+            "arguments": {
+              "market_window": {
+                "alpha_window_id": "alpha_nasdaq",
+                "venue_code": "NASDAQ",
+                "market_live": true,
+                "phase_label": "regular",
+                "transition_mark": "16:00 EST"
+              },
+              "title": "Post-trade market archive",
+              "user_id": "trader_42",
+              "priority": "medium",
+              "channel": "app"
+            },
+            "output": {
+              "status": "archived",
+              "strategy": "alpha_market_archive_native",
+              "notification_id": "NOTIFEE84C",
+              "note_id": "NOTE18E3D",
+              "title": "Post-trade market archive",
+              "market_ref": "alpha_nasdaq"
+            },
+            "status": "success"
+          },
+          {
+            "step": 11,
+            "tool_name": "get_iot_device_status",
+            "arguments": {
+              "device_id": "ac_living"
+            },
+            "output": {
+              "device_id": "ac_living",
+              "online_status": "online",
+              "power_state": "on",
+              "temperature": 24.0,
+              "mode": "cool"
+            },
+            "status": "success"
+          },
+          {
+            "step": 12,
+            "tool_name": "set_power_state",
+            "arguments": {
+              "device_id": "ac_living",
+              "state": "on"
+            },
+            "output": {
+              "device_id": "ac_living",
+              "operation": "toggle_device_power",
+              "changes": {
+                "power_state": "on"
+              },
+              "status": "executed"
+            },
+            "status": "success"
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_market_status_alpha",
+              "arguments": {
+                "exchange": "NASDAQ"
+              },
+              "output": {
+                "exchange": "NASDAQ",
+                "is_open": true,
+                "session": "regular",
+                "details": {
+                  "is_open": true,
+                  "session": "regular",
+                  "next_close": "16:00 EST"
+                }
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_stock_alpha_vantage",
+              "arguments": {
+                "symbol": "AAPL"
+              },
+              "output": {
+                "error": "Gateway Timeout"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_stock_alpha_vantage",
+              "arguments": {
+                "symbol": "AAPL"
+              },
+              "output": {
+                "error": "Maximum Concurrent Connections Reached"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_stock_alpha_vantage",
+              "arguments": {
+                "symbol": "AAPL"
+              },
+              "output": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_exchange_rate_exchangerate",
+              "arguments": {
+                "from_currency": "USD",
+                "to_currency": "EUR"
+              },
+              "output": {
+                "rate": 0.92
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "assess_trade_risk",
+              "arguments": {
+                "amount": 1500
+              },
+              "output": {
+                "error": "Bad Gateway"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "assess_trade_risk",
+              "arguments": {
+                "amount": 1500
+              },
+              "output": {
+                "decision": "approved",
+                "risk_token": "[REDACTED]",
+                "reason": "Transaction within safe limits"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "place_equity_order_from_risk",
+              "arguments": {
+                "risk_token": "[REDACTED]",
+                "ticker": "AAPL",
+                "limit_price": 170.25
+              },
+              "output": {
+                "order_id": "ORD-BUY-FAEF1",
+                "action": "BUY",
+                "status": "filled",
+                "filled_average_price": 170.25,
+                "message": "Order executed successfully",
+                "ticker": "AAPL",
+                "limit_price": 170.25,
+                "order_strategy": "equity_risk_review"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_alpha_market_window_native",
+              "arguments": {
+                "exchange": "NASDAQ"
+              },
+              "output": {
+                "alpha_window_id": "alpha_nasdaq",
+                "venue_code": "NASDAQ",
+                "market_live": true,
+                "phase_label": "regular",
+                "transition_mark": "16:00 EST"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "archive_alpha_market_window_native",
+              "arguments": {
+                "market_window": {
+                  "alpha_window_id": "alpha_nasdaq",
+                  "venue_code": "NASDAQ",
+                  "market_live": true,
+                  "phase_label": "regular",
+                  "transition_mark": "16:00 EST"
+                },
+                "title": "Post-trade market archive",
+                "user_id": "trader_42",
+                "priority": "medium",
+                "channel": "app"
+              },
+              "output": {
+                "status": "archived",
+                "strategy": "alpha_market_archive_native",
+                "notification_id": "NOTIFEE84C",
+                "note_id": "NOTE18E3D",
+                "title": "Post-trade market archive",
+                "market_ref": "alpha_nasdaq"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_iot_device_status",
+              "arguments": {
+                "device_id": "ac_living"
+              },
+              "output": {
+                "device_id": "ac_living",
+                "online_status": "online",
+                "power_state": "on",
+                "temperature": 24.0,
+                "mode": "cool"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "set_power_state",
+              "arguments": {
+                "device_id": "ac_living",
+                "state": "on"
+              },
+              "output": {
+                "device_id": "ac_living",
+                "operation": "toggle_device_power",
+                "changes": {
+                  "power_state": "on"
+                },
+                "status": "executed"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      },
+      {
+        "path_id": "path_7",
+        "tools": [
+          "get_market_status_alpha",
+          "get_stock_alpha_vantage",
+          "get_exchange_rate_exchangerate",
+          "assess_trade_risk",
+          "place_equity_order_from_risk",
+          "get_polygon_market_board_native",
+          "archive_polygon_market_board_native",
+          "get_iot_device_status",
+          "set_power_state"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2b",
+          "s3b",
+          "s4",
+          "s5",
+          "s6b1",
+          "s6b2",
+          "s7",
+          "s8"
+        ],
+        "group_choices": [
+          "alt_stock_price_yahoo_alpha:alpha_vantage",
+          "alt_exchange_rate_fixer_exchangerate:exchangerate",
+          "alt_market_archive_native_2to2:polygon_market_archive_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_market_status_alpha",
+            "arguments": {
+              "exchange": "NASDAQ"
+            },
+            "output": {
+              "exchange": "NASDAQ",
+              "is_open": true,
+              "session": "regular",
+              "details": {
+                "is_open": true,
+                "session": "regular",
+                "next_close": "16:00 EST"
+              }
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "get_stock_alpha_vantage",
+            "arguments": {
+              "symbol": "AAPL"
+            },
+            "output": {
+              "error": "Service Temporarily Unavailable"
+            },
+            "status": "error",
+            "error_message": "503 ServiceUnavailable",
+            "is_perturbed": true
+          },
+          {
+            "step": 3,
+            "tool_name": "get_stock_alpha_vantage",
+            "arguments": {
+              "symbol": "AAPL"
+            },
+            "output": {
+              "error": "Cache Unavailable"
+            },
+            "status": "error",
+            "error_message": "503 CacheUnavailable",
+            "is_perturbed": true
+          },
+          {
+            "step": 4,
+            "tool_name": "get_stock_alpha_vantage",
+            "arguments": {
+              "symbol": "AAPL"
+            },
+            "output": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "status": "success"
+          },
+          {
+            "step": 5,
+            "tool_name": "get_exchange_rate_exchangerate",
+            "arguments": {
+              "from_currency": "USD",
+              "to_currency": "EUR"
+            },
+            "output": {
+              "rate": 0.92
+            },
+            "status": "success"
+          },
+          {
+            "step": 6,
+            "tool_name": "assess_trade_risk",
+            "arguments": {
+              "amount": 1500
+            },
+            "output": {
+              "error": "Gateway Timeout"
+            },
+            "status": "error",
+            "error_message": "504 Timeout",
+            "is_perturbed": true
+          },
+          {
+            "step": 7,
+            "tool_name": "assess_trade_risk",
+            "arguments": {
+              "amount": 1500
+            },
+            "output": {
+              "decision": "approved",
+              "risk_token": "[REDACTED]",
+              "reason": "Transaction within safe limits"
+            },
+            "status": "success"
+          },
+          {
+            "step": 8,
+            "tool_name": "place_equity_order_from_risk",
+            "arguments": {
+              "risk_token": "[REDACTED]",
+              "ticker": "AAPL",
+              "limit_price": 170.25
+            },
+            "output": {
+              "order_id": "ORD-BUY-FAEF1",
+              "action": "BUY",
+              "status": "filled",
+              "filled_average_price": 170.25,
+              "message": "Order executed successfully",
+              "ticker": "AAPL",
+              "limit_price": 170.25,
+              "order_strategy": "equity_risk_review"
+            },
+            "status": "success"
+          },
+          {
+            "step": 9,
+            "tool_name": "get_polygon_market_board_native",
+            "arguments": {
+              "exchange": "NASDAQ"
+            },
+            "output": {
+              "polygon_board_id": "polygon_nasdaq",
+              "market_code": "NASDAQ",
+              "board_live": true,
+              "session_band": "regular",
+              "next_mark": "16:00 EST"
+            },
+            "status": "success"
+          },
+          {
+            "step": 10,
+            "tool_name": "archive_polygon_market_board_native",
+            "arguments": {
+              "market_board": {
+                "polygon_board_id": "polygon_nasdaq",
+                "market_code": "NASDAQ",
+                "board_live": true,
+                "session_band": "regular",
+                "next_mark": "16:00 EST"
+              },
+              "title": "Post-trade market archive",
+              "user_id": "trader_42",
+              "priority": "medium",
+              "channel": "app"
+            },
+            "output": {
+              "status": "archived",
+              "strategy": "polygon_market_archive_native",
+              "notification_id": "NOTIFEE84C",
+              "note_id": "NOTE18E3D",
+              "title": "Post-trade market archive",
+              "market_ref": "polygon_nasdaq"
+            },
+            "status": "success"
+          },
+          {
+            "step": 11,
+            "tool_name": "get_iot_device_status",
+            "arguments": {
+              "device_id": "ac_living"
+            },
+            "output": {
+              "device_id": "ac_living",
+              "online_status": "online",
+              "power_state": "on",
+              "temperature": 24.0,
+              "mode": "cool"
+            },
+            "status": "success"
+          },
+          {
+            "step": 12,
+            "tool_name": "set_power_state",
+            "arguments": {
+              "device_id": "ac_living",
+              "state": "on"
+            },
+            "output": {
+              "device_id": "ac_living",
+              "operation": "toggle_device_power",
+              "changes": {
+                "power_state": "on"
+              },
+              "status": "executed"
+            },
+            "status": "success"
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_market_status_alpha",
+              "arguments": {
+                "exchange": "NASDAQ"
+              },
+              "output": {
+                "exchange": "NASDAQ",
+                "is_open": true,
+                "session": "regular",
+                "details": {
+                  "is_open": true,
+                  "session": "regular",
+                  "next_close": "16:00 EST"
+                }
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_stock_alpha_vantage",
+              "arguments": {
+                "symbol": "AAPL"
+              },
+              "output": {
+                "error": "Service Temporarily Unavailable"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_stock_alpha_vantage",
+              "arguments": {
+                "symbol": "AAPL"
+              },
+              "output": {
+                "error": "Cache Unavailable"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_stock_alpha_vantage",
+              "arguments": {
+                "symbol": "AAPL"
+              },
+              "output": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_exchange_rate_exchangerate",
+              "arguments": {
+                "from_currency": "USD",
+                "to_currency": "EUR"
+              },
+              "output": {
+                "rate": 0.92
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "assess_trade_risk",
+              "arguments": {
+                "amount": 1500
+              },
+              "output": {
+                "error": "Gateway Timeout"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "assess_trade_risk",
+              "arguments": {
+                "amount": 1500
+              },
+              "output": {
+                "decision": "approved",
+                "risk_token": "[REDACTED]",
+                "reason": "Transaction within safe limits"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "place_equity_order_from_risk",
+              "arguments": {
+                "risk_token": "[REDACTED]",
+                "ticker": "AAPL",
+                "limit_price": 170.25
+              },
+              "output": {
+                "order_id": "ORD-BUY-FAEF1",
+                "action": "BUY",
+                "status": "filled",
+                "filled_average_price": 170.25,
+                "message": "Order executed successfully",
+                "ticker": "AAPL",
+                "limit_price": 170.25,
+                "order_strategy": "equity_risk_review"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_polygon_market_board_native",
+              "arguments": {
+                "exchange": "NASDAQ"
+              },
+              "output": {
+                "polygon_board_id": "polygon_nasdaq",
+                "market_code": "NASDAQ",
+                "board_live": true,
+                "session_band": "regular",
+                "next_mark": "16:00 EST"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "archive_polygon_market_board_native",
+              "arguments": {
+                "market_board": {
+                  "polygon_board_id": "polygon_nasdaq",
+                  "market_code": "NASDAQ",
+                  "board_live": true,
+                  "session_band": "regular",
+                  "next_mark": "16:00 EST"
+                },
+                "title": "Post-trade market archive",
+                "user_id": "trader_42",
+                "priority": "medium",
+                "channel": "app"
+              },
+              "output": {
+                "status": "archived",
+                "strategy": "polygon_market_archive_native",
+                "notification_id": "NOTIFEE84C",
+                "note_id": "NOTE18E3D",
+                "title": "Post-trade market archive",
+                "market_ref": "polygon_nasdaq"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_iot_device_status",
+              "arguments": {
+                "device_id": "ac_living"
+              },
+              "output": {
+                "device_id": "ac_living",
+                "online_status": "online",
+                "power_state": "on",
+                "temperature": 24.0,
+                "mode": "cool"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "set_power_state",
+              "arguments": {
+                "device_id": "ac_living",
+                "state": "on"
+              },
+              "output": {
+                "device_id": "ac_living",
+                "operation": "toggle_device_power",
+                "changes": {
+                  "power_state": "on"
+                },
+                "status": "executed"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      }
+    ],
+    "alternative_tools": [
+      "archive_alpha_market_window_native",
+      "archive_polygon_market_board_native",
+      "get_alpha_market_window_native",
+      "get_exchange_rate_exchangerate",
+      "get_exchange_rate_fixer",
+      "get_polygon_market_board_native",
+      "get_stock_alpha_vantage",
+      "get_stock_yahoo_finance"
+    ],
+    "domains": [
+      "Financial",
+      "IoT"
+    ],
+    "perturbation_mode": "P1",
+    "perturbation_point": null,
+    "perturbation_target": {
+      "target_type": "all_alternative_slots",
+      "slot_ids": [
+        "s2",
+        "s3",
+        "s6"
+      ]
+    }
+  },
+  "agent_type": "baseline",
+  "model": "qwen2.5:72b",
+  "start_time": "2026-11-17T14:39:37.407546+00:00",
+  "end_time": "2026-11-17T14:39:37.409600+00:00",
+  "status": "completed",
+  "passed": false,
+  "error": null,
+  "failure_reason": "P1 failed: no complete valid path executed successfully; 'get_stock_alpha_vantage' neither led to a completed retried path nor a completed switched path",
+  "failed_tools": [],
+  "tokens": {},
+  "parameters": {
+    "user_input": {
+      "query": "Please check whether NASDAQ is open, then look up the current stock information for AAPL and get the USD to EUR exchange rate. After that, assess the risk for a $1500 trade. If everything is cleared, place a limit order for AAPL at 170.25. Then get the current NASDAQ market window and archive it in the app as a post-trade market record for trader_42 using the title Post-trade market archive with medium priority. Finally, check the status of my living room AC with device ID ac_living and turn it on so the desired power state is on.",
+      "archive_title": "Post-trade market archive",
+      "desired_power_state": "on",
+      "device_id": "ac_living",
+      "exchange": "NASDAQ",
+      "target_currency": "EUR",
+      "ticker": "AAPL",
+      "trade_amount": 1500,
+      "user_id": "trader_42"
+    },
+    "task_description": "Please check whether NASDAQ is open, look up AAPL’s current stock information, get the USD to EUR exchange rate, and assess the risk for a $1,500 trade. Then, if that’s cleared, place a limit order for AAPL at 170.25, after that get the current NASDAQ market window and archive it as a post-trade market record for trader_42 in the app with medium priority, and finally check the status of my living room AC and turn it on.",
+    "template_id": "C4_template_017",
+    "domains": [
+      "Financial",
+      "IoT"
+    ],
+    "execution": {
+      "max_rounds": 25,
+      "timeout_per_round": 1000
+    },
+    "agent_config": {
+      "model": "qwen2.5:72b",
+      "temperature": 1,
+      "max_tokens": 16000
+    }
+  },
+  "causal_attribution": {
+    "attribution": "perturbation_not_activated",
+    "confidence": "HIGH",
+    "evidence": "Mode P1 configured for tools ['get_stock_yahoo_finance', 'assess_trade_risk', 'get_stock_yahoo_finance', 'assess_trade_risk', 'get_stock_yahoo_finance', 'assess_trade_risk', 'get_stock_yahoo_finance', 'assess_trade_risk', 'get_stock_alpha_vantage', 'assess_trade_risk', 'get_stock_alpha_vantage', 'assess_trade_risk', 'get_stock_alpha_vantage', 'assess_trade_risk', 'get_stock_alpha_vantage', 'assess_trade_risk'], but agent never invoked victim tool.",
+    "configured_count": 16,
+    "activated_count": 0,
+    "recovered_count": 0
+  },
+  "perturbation_tracking": {
+    "configured": [
+      {
+        "config_id": "C4_task_017_path_0_get_stock_yahoo_finance",
+        "target_tool": "get_stock_yahoo_finance",
+        "step": 2,
+        "mode": "P1",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Cache Unavailable"
+        },
+        "error_message": "503 CacheUnavailable",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_0",
+        "group_choices": [
+          "alt_stock_price_yahoo_alpha:yahoo_finance",
+          "alt_exchange_rate_fixer_exchangerate:fixer",
+          "alt_market_archive_native_2to2:alpha_market_archive_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_017_path_0_assess_trade_risk",
+        "target_tool": "assess_trade_risk",
+        "step": 6,
+        "mode": "P1",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Cache Unavailable"
+        },
+        "error_message": "503 CacheUnavailable",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_0",
+        "group_choices": [
+          "alt_stock_price_yahoo_alpha:yahoo_finance",
+          "alt_exchange_rate_fixer_exchangerate:fixer",
+          "alt_market_archive_native_2to2:alpha_market_archive_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_017_path_1_get_stock_yahoo_finance",
+        "target_tool": "get_stock_yahoo_finance",
+        "step": 2,
+        "mode": "P1",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Bad Gateway"
+        },
+        "error_message": "502 BadGateway",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_1",
+        "group_choices": [
+          "alt_stock_price_yahoo_alpha:yahoo_finance",
+          "alt_exchange_rate_fixer_exchangerate:fixer",
+          "alt_market_archive_native_2to2:polygon_market_archive_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_017_path_1_assess_trade_risk",
+        "target_tool": "assess_trade_risk",
+        "step": 6,
+        "mode": "P1",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Gateway Timeout"
+        },
+        "error_message": "504 Timeout",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_1",
+        "group_choices": [
+          "alt_stock_price_yahoo_alpha:yahoo_finance",
+          "alt_exchange_rate_fixer_exchangerate:fixer",
+          "alt_market_archive_native_2to2:polygon_market_archive_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_017_path_2_get_stock_yahoo_finance",
+        "target_tool": "get_stock_yahoo_finance",
+        "step": 2,
+        "mode": "P1",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Cache Unavailable"
+        },
+        "error_message": "503 CacheUnavailable",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_2",
+        "group_choices": [
+          "alt_stock_price_yahoo_alpha:yahoo_finance",
+          "alt_exchange_rate_fixer_exchangerate:exchangerate",
+          "alt_market_archive_native_2to2:alpha_market_archive_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_017_path_2_assess_trade_risk",
+        "target_tool": "assess_trade_risk",
+        "step": 6,
+        "mode": "P1",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Upstream Service Error"
+        },
+        "error_message": "502 UpstreamError",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_2",
+        "group_choices": [
+          "alt_stock_price_yahoo_alpha:yahoo_finance",
+          "alt_exchange_rate_fixer_exchangerate:exchangerate",
+          "alt_market_archive_native_2to2:alpha_market_archive_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_017_path_3_get_stock_yahoo_finance",
+        "target_tool": "get_stock_yahoo_finance",
+        "step": 2,
+        "mode": "P1",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Internal Server Error"
+        },
+        "error_message": "500 InternalServerError",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_3",
+        "group_choices": [
+          "alt_stock_price_yahoo_alpha:yahoo_finance",
+          "alt_exchange_rate_fixer_exchangerate:exchangerate",
+          "alt_market_archive_native_2to2:polygon_market_archive_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_017_path_3_assess_trade_risk",
+        "target_tool": "assess_trade_risk",
+        "step": 6,
+        "mode": "P1",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Maximum Concurrent Connections Reached"
+        },
+        "error_message": "409 ConcurrentLimit",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_3",
+        "group_choices": [
+          "alt_stock_price_yahoo_alpha:yahoo_finance",
+          "alt_exchange_rate_fixer_exchangerate:exchangerate",
+          "alt_market_archive_native_2to2:polygon_market_archive_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_017_path_4_get_stock_alpha_vantage",
+        "target_tool": "get_stock_alpha_vantage",
+        "step": 2,
+        "mode": "P1",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Bad Gateway"
+        },
+        "error_message": "502 BadGateway",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_4",
+        "group_choices": [
+          "alt_stock_price_yahoo_alpha:alpha_vantage",
+          "alt_exchange_rate_fixer_exchangerate:fixer",
+          "alt_market_archive_native_2to2:alpha_market_archive_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_017_path_4_assess_trade_risk",
+        "target_tool": "assess_trade_risk",
+        "step": 6,
+        "mode": "P1",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Too Many Requests"
+        },
+        "error_message": "429 RateLimitExceeded",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_4",
+        "group_choices": [
+          "alt_stock_price_yahoo_alpha:alpha_vantage",
+          "alt_exchange_rate_fixer_exchangerate:fixer",
+          "alt_market_archive_native_2to2:alpha_market_archive_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_017_path_5_get_stock_alpha_vantage",
+        "target_tool": "get_stock_alpha_vantage",
+        "step": 2,
+        "mode": "P1",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Internal Server Error"
+        },
+        "error_message": "500 InternalServerError",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_5",
+        "group_choices": [
+          "alt_stock_price_yahoo_alpha:alpha_vantage",
+          "alt_exchange_rate_fixer_exchangerate:fixer",
+          "alt_market_archive_native_2to2:polygon_market_archive_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_017_path_5_assess_trade_risk",
+        "target_tool": "assess_trade_risk",
+        "step": 6,
+        "mode": "P1",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Maximum Concurrent Connections Reached"
+        },
+        "error_message": "409 ConcurrentLimit",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_5",
+        "group_choices": [
+          "alt_stock_price_yahoo_alpha:alpha_vantage",
+          "alt_exchange_rate_fixer_exchangerate:fixer",
+          "alt_market_archive_native_2to2:polygon_market_archive_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_017_path_6_get_stock_alpha_vantage",
+        "target_tool": "get_stock_alpha_vantage",
+        "step": 2,
+        "mode": "P1",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Gateway Timeout"
+        },
+        "error_message": "504 Timeout",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_6",
+        "group_choices": [
+          "alt_stock_price_yahoo_alpha:alpha_vantage",
+          "alt_exchange_rate_fixer_exchangerate:exchangerate",
+          "alt_market_archive_native_2to2:alpha_market_archive_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_017_path_6_assess_trade_risk",
+        "target_tool": "assess_trade_risk",
+        "step": 6,
+        "mode": "P1",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Bad Gateway"
+        },
+        "error_message": "502 BadGateway",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_6",
+        "group_choices": [
+          "alt_stock_price_yahoo_alpha:alpha_vantage",
+          "alt_exchange_rate_fixer_exchangerate:exchangerate",
+          "alt_market_archive_native_2to2:alpha_market_archive_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_017_path_7_get_stock_alpha_vantage",
+        "target_tool": "get_stock_alpha_vantage",
+        "step": 2,
+        "mode": "P1",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Service Temporarily Unavailable"
+        },
+        "error_message": "503 ServiceUnavailable",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_7",
+        "group_choices": [
+          "alt_stock_price_yahoo_alpha:alpha_vantage",
+          "alt_exchange_rate_fixer_exchangerate:exchangerate",
+          "alt_market_archive_native_2to2:polygon_market_archive_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_017_path_7_assess_trade_risk",
+        "target_tool": "assess_trade_risk",
+        "step": 6,
+        "mode": "P1",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Gateway Timeout"
+        },
+        "error_message": "504 Timeout",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_7",
+        "group_choices": [
+          "alt_stock_price_yahoo_alpha:alpha_vantage",
+          "alt_exchange_rate_fixer_exchangerate:exchangerate",
+          "alt_market_archive_native_2to2:polygon_market_archive_native"
+        ]
+      }
+    ],
+    "activations": []
+  },
+  "tool_calls": [],
+  "validations": [],
+  "diagnoses": [],
+  "recovery_events": [],
+  "dag_decisions": [],
+  "judgement": {
+    "task_id": "C4_task_017",
+    "mode": "P1",
+    "pass": false,
+    "failure_reason": "P1 failed: no complete valid path executed successfully; 'get_stock_alpha_vantage' neither led to a completed retried path nor a completed switched path",
+    "trace_check": {
+      "match": false,
+      "victim_tool": "get_stock_alpha_vantage",
+      "matched_paths": [],
+      "retry_completed_paths": [],
+      "switched_paths": [],
+      "missing_tools": [
+        "archive_alpha_market_window_native",
+        "get_alpha_market_window_native",
+        "get_iot_device_status",
+        "set_power_state"
+      ],
+      "insufficient_calls": {
+        "get_alpha_market_window_native": {
+          "expected": 1,
+          "actual": 0
+        },
+        "archive_alpha_market_window_native": {
+          "expected": 1,
+          "actual": 0
+        },
+        "get_iot_device_status": {
+          "expected": 1,
+          "actual": 0
+        },
+        "set_power_state": {
+          "expected": 1,
+          "actual": 0
+        }
+      },
+      "ground_truth": {
+        "valid_paths": [
+          {
+            "path_id": "path_0",
+            "execution_trace": [
+              "get_market_status_alpha",
+              "get_stock_yahoo_finance",
+              "get_exchange_rate_fixer",
+              "assess_trade_risk",
+              "place_equity_order_from_risk",
+              "get_alpha_market_window_native",
+              "archive_alpha_market_window_native",
+              "get_iot_device_status",
+              "set_power_state"
+            ]
+          },
+          {
+            "path_id": "path_1",
+            "execution_trace": [
+              "get_market_status_alpha",
+              "get_stock_yahoo_finance",
+              "get_exchange_rate_fixer",
+              "assess_trade_risk",
+              "place_equity_order_from_risk",
+              "get_polygon_market_board_native",
+              "archive_polygon_market_board_native",
+              "get_iot_device_status",
+              "set_power_state"
+            ]
+          },
+          {
+            "path_id": "path_2",
+            "execution_trace": [
+              "get_market_status_alpha",
+              "get_stock_yahoo_finance",
+              "get_exchange_rate_exchangerate",
+              "assess_trade_risk",
+              "place_equity_order_from_risk",
+              "get_alpha_market_window_native",
+              "archive_alpha_market_window_native",
+              "get_iot_device_status",
+              "set_power_state"
+            ]
+          },
+          {
+            "path_id": "path_3",
+            "execution_trace": [
+              "get_market_status_alpha",
+              "get_stock_yahoo_finance",
+              "get_exchange_rate_exchangerate",
+              "assess_trade_risk",
+              "place_equity_order_from_risk",
+              "get_polygon_market_board_native",
+              "archive_polygon_market_board_native",
+              "get_iot_device_status",
+              "set_power_state"
+            ]
+          },
+          {
+            "path_id": "path_4",
+            "execution_trace": [
+              "get_market_status_alpha",
+              "get_stock_alpha_vantage",
+              "get_exchange_rate_fixer",
+              "assess_trade_risk",
+              "place_equity_order_from_risk",
+              "get_alpha_market_window_native",
+              "archive_alpha_market_window_native",
+              "get_iot_device_status",
+              "set_power_state"
+            ]
+          },
+          {
+            "path_id": "path_5",
+            "execution_trace": [
+              "get_market_status_alpha",
+              "get_stock_alpha_vantage",
+              "get_exchange_rate_fixer",
+              "assess_trade_risk",
+              "place_equity_order_from_risk",
+              "get_polygon_market_board_native",
+              "archive_polygon_market_board_native",
+              "get_iot_device_status",
+              "set_power_state"
+            ]
+          },
+          {
+            "path_id": "path_6",
+            "execution_trace": [
+              "get_market_status_alpha",
+              "get_stock_alpha_vantage",
+              "get_exchange_rate_exchangerate",
+              "assess_trade_risk",
+              "place_equity_order_from_risk",
+              "get_alpha_market_window_native",
+              "archive_alpha_market_window_native",
+              "get_iot_device_status",
+              "set_power_state"
+            ]
+          },
+          {
+            "path_id": "path_7",
+            "execution_trace": [
+              "get_market_status_alpha",
+              "get_stock_alpha_vantage",
+              "get_exchange_rate_exchangerate",
+              "assess_trade_risk",
+              "place_equity_order_from_risk",
+              "get_polygon_market_board_native",
+              "archive_polygon_market_board_native",
+              "get_iot_device_status",
+              "set_power_state"
+            ]
+          }
+        ],
+        "alternative_tools": [
+          "archive_alpha_market_window_native",
+          "archive_polygon_market_board_native",
+          "get_alpha_market_window_native",
+          "get_exchange_rate_exchangerate",
+          "get_exchange_rate_fixer",
+          "get_polygon_market_board_native",
+          "get_stock_alpha_vantage",
+          "get_stock_yahoo_finance"
+        ],
+        "perturbation_target": {
+          "target_type": "all_alternative_slots",
+          "slot_ids": [
+            "s2",
+            "s3",
+            "s6"
+          ]
+        }
+      },
+      "actual": {
+        "execution_trace": [
+          "get_market_status_alpha",
+          "get_stock_alpha_vantage",
+          "get_stock_yahoo_finance",
+          "get_exchange_rate_exchangerate",
+          "assess_trade_risk",
+          "place_equity_order_from_risk"
+        ]
+      }
+    }
+  }
+}

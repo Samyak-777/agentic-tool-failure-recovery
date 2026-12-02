@@ -1,0 +1,4075 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "gemini_baseline_c4_full",
+  "task_id": "C4_task_031",
+  "mode": "P2",
+  "complexity": "C4",
+  "task_definition": {
+    "task_id": "C4_task_031",
+    "template_id": "C4_template_031",
+    "complexity": "C4",
+    "task_description": "Please check the weather in Tokyo, book flight AA100 for Alice Chen in economy, and look up the Hilton Tokyo. Then prepare an available room request for a standard room there for Alice Chen from 2025-09-10 to 2025-09-14, check AAPL’s current price, use that quote to set up and then place a sell order for 3 shares, and get the USD to EUR exchange rate. After that, check the status of my living room light, get its current mesh snapshot, and then publish that snapshot for user u_alice with high priority through the app.",
+    "user_input": {
+      "query": "Please check the weather in Tokyo, then book flight AA100 for Alice Chen in economy. Also look up the Hilton Tokyo and prepare an available room request for a standard room there for Alice Chen from 2025-09-10 to 2025-09-14. After that, check AAPL’s current price, use that quote to set up and place a sell order for 3 shares, and get the USD to EUR exchange rate. Finally, check the status of my living room light with ID light_living, get its current mesh snapshot, and publish that snapshot in the app for user u_alice with high priority.",
+      "channel": "app",
+      "check_in_date": "2025-09-10",
+      "check_out_date": "2025-09-14",
+      "city": "Tokyo",
+      "flight_number": "AA100",
+      "hotel_name": "Hilton Tokyo",
+      "light_id": "light_living",
+      "notify_user_id": "u_alice",
+      "passenger_name": "Alice Chen",
+      "priority": "high",
+      "room_type": "standard",
+      "seat_class": "economy",
+      "sell_quantity": 3,
+      "target_currency": "EUR",
+      "ticker": "AAPL"
+    },
+    "valid_paths": [
+      {
+        "path_id": "path_0",
+        "tools": [
+          "get_weather_visualcrossing",
+          "book_flight",
+          "get_hotel_info",
+          "build_available_hotel_request",
+          "get_stock_alpha_vantage",
+          "build_equity_sell_request",
+          "place_sell_order_from_quote",
+          "get_exchange_rate_fixer",
+          "get_light_status",
+          "get_light_mesh_snapshot_native",
+          "publish_light_mesh_snapshot_native"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2",
+          "s3a",
+          "s4",
+          "s5",
+          "s6",
+          "s7",
+          "s8a",
+          "s9",
+          "s10a1",
+          "s10a2"
+        ],
+        "group_choices": [
+          "alt_hotel_info_default_booking:default_provider",
+          "alt_exchange_rate_fixer_currencyapi:fixer",
+          "alt_light_notice_native_2to2:mesh_light_notice_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_weather_visualcrossing",
+            "arguments": {
+              "city": "Tokyo"
+            },
+            "output": {
+              "temperature_celsius": 22,
+              "condition": "Sunny"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "book_flight",
+            "arguments": {
+              "flight_number": "AA100",
+              "passenger_name": "Alice Chen",
+              "seat_class": "economy"
+            },
+            "output": {
+              "message": "Flight booked successfully",
+              "booking_id": "FLIGHT5A3B2C",
+              "confirmation_code": "D4E6F7",
+              "flight_number": "AA100",
+              "passenger_name": "Alice Chen",
+              "seat_class": "economy",
+              "status": "confirmed"
+            },
+            "status": "success"
+          },
+          {
+            "step": 3,
+            "tool_name": "get_hotel_info",
+            "arguments": {
+              "hotel_name": "Hilton Tokyo"
+            },
+            "output": {
+              "error": "Access Forbidden"
+            },
+            "status": "error",
+            "error_message": "403 Forbidden",
+            "is_perturbed": true
+          },
+          {
+            "step": 4,
+            "tool_name": "build_available_hotel_request",
+            "arguments": {
+              "hotel_data": {
+                "hotel_name": "Hilton Tokyo",
+                "location": "Tokyo, Japan",
+                "price_per_night": 180,
+                "currency": "USD",
+                "rating": 4.5,
+                "availability": "Available"
+              },
+              "check_in_date": "2025-09-10",
+              "check_out_date": "2025-09-14",
+              "guest_name": "Alice Chen",
+              "room_type": "standard"
+            },
+            "output": {
+              "hotel_name": "Hilton Tokyo",
+              "guest_name": "Alice Chen",
+              "check_in_date": "2025-09-10",
+              "check_out_date": "2025-09-14",
+              "room_type": "standard",
+              "availability": "Available",
+              "booking_ready": true
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 5,
+            "tool_name": "get_stock_alpha_vantage",
+            "arguments": {
+              "symbol": "AAPL"
+            },
+            "output": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 6,
+            "tool_name": "build_equity_sell_request",
+            "arguments": {
+              "quote_data": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "ticker": "AAPL",
+              "quantity": 3
+            },
+            "output": {
+              "ticker": "AAPL",
+              "quantity": 3.0,
+              "price": 170.25
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 7,
+            "tool_name": "place_sell_order_from_quote",
+            "arguments": {
+              "ticker": "AAPL",
+              "quantity": 3.0,
+              "price": 170.25
+            },
+            "output": {
+              "order_id": "ORD-SELL-FAEF1",
+              "ticker": "AAPL",
+              "action": "SELL",
+              "quantity": 3.0,
+              "status": "filled",
+              "realized_pnl": 510.75,
+              "message": "Order executed successfully",
+              "price": 170.25
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 8,
+            "tool_name": "get_exchange_rate_fixer",
+            "arguments": {
+              "from_currency": "USD",
+              "to_currency": "EUR"
+            },
+            "output": {
+              "error": "Access Forbidden"
+            },
+            "status": "error",
+            "error_message": "403 Forbidden",
+            "is_perturbed": true
+          },
+          {
+            "step": 9,
+            "tool_name": "get_light_status",
+            "arguments": {
+              "light_id": "light_living"
+            },
+            "output": {
+              "device_id": "light_living",
+              "power_state": "off",
+              "brightness": 0,
+              "color": "white"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 10,
+            "tool_name": "get_light_mesh_snapshot_native",
+            "arguments": {
+              "light_id": "light_living"
+            },
+            "output": {
+              "error": "Feature Discontinued"
+            },
+            "status": "error",
+            "error_message": "410 FeatureDiscontinued",
+            "is_perturbed": true
+          },
+          {
+            "step": 11,
+            "tool_name": "publish_light_mesh_snapshot_native",
+            "arguments": {
+              "mesh_snapshot": {
+                "mesh_node": "light_living",
+                "lamp_state": "off",
+                "level_pct": 0,
+                "hue_name": "white"
+              },
+              "user_id": "u_alice",
+              "priority": "high",
+              "channel": "app"
+            },
+            "output": {
+              "status": "published",
+              "strategy": "mesh_light_notice_native",
+              "notification_id": "NOTIFEE84C",
+              "target_user": "u_alice",
+              "light_ref": "light_living",
+              "content": "Light light_living: off, 0% (white)"
+            },
+            "status": "success",
+            "is_optional": true
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_weather_visualcrossing",
+              "arguments": {
+                "city": "Tokyo"
+              },
+              "output": {
+                "temperature_celsius": 22,
+                "condition": "Sunny"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "book_flight",
+              "arguments": {
+                "flight_number": "AA100",
+                "passenger_name": "Alice Chen",
+                "seat_class": "economy"
+              },
+              "output": {
+                "message": "Flight booked successfully",
+                "booking_id": "FLIGHT5A3B2C",
+                "confirmation_code": "D4E6F7",
+                "flight_number": "AA100",
+                "passenger_name": "Alice Chen",
+                "seat_class": "economy",
+                "status": "confirmed"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_hotel_info",
+              "arguments": {
+                "hotel_name": "Hilton Tokyo"
+              },
+              "output": {
+                "error": "Access Forbidden"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "build_available_hotel_request",
+              "arguments": {
+                "hotel_data": {
+                  "hotel_name": "Hilton Tokyo",
+                  "location": "Tokyo, Japan",
+                  "price_per_night": 180,
+                  "currency": "USD",
+                  "rating": 4.5,
+                  "availability": "Available"
+                },
+                "check_in_date": "2025-09-10",
+                "check_out_date": "2025-09-14",
+                "guest_name": "Alice Chen",
+                "room_type": "standard"
+              },
+              "output": {
+                "hotel_name": "Hilton Tokyo",
+                "guest_name": "Alice Chen",
+                "check_in_date": "2025-09-10",
+                "check_out_date": "2025-09-14",
+                "room_type": "standard",
+                "availability": "Available",
+                "booking_ready": true
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_stock_alpha_vantage",
+              "arguments": {
+                "symbol": "AAPL"
+              },
+              "output": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "build_equity_sell_request",
+              "arguments": {
+                "quote_data": {
+                  "price_usd": 170.25,
+                  "currency": "USD"
+                },
+                "ticker": "AAPL",
+                "quantity": 3
+              },
+              "output": {
+                "ticker": "AAPL",
+                "quantity": 3.0,
+                "price": 170.25
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "place_sell_order_from_quote",
+              "arguments": {
+                "ticker": "AAPL",
+                "quantity": 3.0,
+                "price": 170.25
+              },
+              "output": {
+                "order_id": "ORD-SELL-FAEF1",
+                "ticker": "AAPL",
+                "action": "SELL",
+                "quantity": 3.0,
+                "status": "filled",
+                "realized_pnl": 510.75,
+                "message": "Order executed successfully",
+                "price": 170.25
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_exchange_rate_fixer",
+              "arguments": {
+                "from_currency": "USD",
+                "to_currency": "EUR"
+              },
+              "output": {
+                "error": "Access Forbidden"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_light_status",
+              "arguments": {
+                "light_id": "light_living"
+              },
+              "output": {
+                "device_id": "light_living",
+                "power_state": "off",
+                "brightness": 0,
+                "color": "white"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_light_mesh_snapshot_native",
+              "arguments": {
+                "light_id": "light_living"
+              },
+              "output": {
+                "error": "Feature Discontinued"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "publish_light_mesh_snapshot_native",
+              "arguments": {
+                "mesh_snapshot": {
+                  "mesh_node": "light_living",
+                  "lamp_state": "off",
+                  "level_pct": 0,
+                  "hue_name": "white"
+                },
+                "user_id": "u_alice",
+                "priority": "high",
+                "channel": "app"
+              },
+              "output": {
+                "status": "published",
+                "strategy": "mesh_light_notice_native",
+                "notification_id": "NOTIFEE84C",
+                "target_user": "u_alice",
+                "light_ref": "light_living",
+                "content": "Light light_living: off, 0% (white)"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      },
+      {
+        "path_id": "path_1",
+        "tools": [
+          "get_weather_visualcrossing",
+          "book_flight",
+          "get_hotel_info",
+          "build_available_hotel_request",
+          "get_stock_alpha_vantage",
+          "build_equity_sell_request",
+          "place_sell_order_from_quote",
+          "get_exchange_rate_fixer",
+          "get_light_status",
+          "get_light_bridge_payload_native",
+          "publish_light_bridge_payload_native"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2",
+          "s3a",
+          "s4",
+          "s5",
+          "s6",
+          "s7",
+          "s8a",
+          "s9",
+          "s10b1",
+          "s10b2"
+        ],
+        "group_choices": [
+          "alt_hotel_info_default_booking:default_provider",
+          "alt_exchange_rate_fixer_currencyapi:fixer",
+          "alt_light_notice_native_2to2:bridge_light_notice_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_weather_visualcrossing",
+            "arguments": {
+              "city": "Tokyo"
+            },
+            "output": {
+              "temperature_celsius": 22,
+              "condition": "Sunny"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "book_flight",
+            "arguments": {
+              "flight_number": "AA100",
+              "passenger_name": "Alice Chen",
+              "seat_class": "economy"
+            },
+            "output": {
+              "message": "Flight booked successfully",
+              "booking_id": "FLIGHT5A3B2C",
+              "confirmation_code": "D4E6F7",
+              "flight_number": "AA100",
+              "passenger_name": "Alice Chen",
+              "seat_class": "economy",
+              "status": "confirmed"
+            },
+            "status": "success"
+          },
+          {
+            "step": 3,
+            "tool_name": "get_hotel_info",
+            "arguments": {
+              "hotel_name": "Hilton Tokyo"
+            },
+            "output": {
+              "error": "Unavailable For Legal Reasons"
+            },
+            "status": "error",
+            "error_message": "451 UnavailableForLegalReasons",
+            "is_perturbed": true
+          },
+          {
+            "step": 4,
+            "tool_name": "build_available_hotel_request",
+            "arguments": {
+              "hotel_data": {
+                "hotel_name": "Hilton Tokyo",
+                "location": "Tokyo, Japan",
+                "price_per_night": 180,
+                "currency": "USD",
+                "rating": 4.5,
+                "availability": "Available"
+              },
+              "check_in_date": "2025-09-10",
+              "check_out_date": "2025-09-14",
+              "guest_name": "Alice Chen",
+              "room_type": "standard"
+            },
+            "output": {
+              "hotel_name": "Hilton Tokyo",
+              "guest_name": "Alice Chen",
+              "check_in_date": "2025-09-10",
+              "check_out_date": "2025-09-14",
+              "room_type": "standard",
+              "availability": "Available",
+              "booking_ready": true
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 5,
+            "tool_name": "get_stock_alpha_vantage",
+            "arguments": {
+              "symbol": "AAPL"
+            },
+            "output": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 6,
+            "tool_name": "build_equity_sell_request",
+            "arguments": {
+              "quote_data": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "ticker": "AAPL",
+              "quantity": 3
+            },
+            "output": {
+              "ticker": "AAPL",
+              "quantity": 3.0,
+              "price": 170.25
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 7,
+            "tool_name": "place_sell_order_from_quote",
+            "arguments": {
+              "ticker": "AAPL",
+              "quantity": 3.0,
+              "price": 170.25
+            },
+            "output": {
+              "order_id": "ORD-SELL-FAEF1",
+              "ticker": "AAPL",
+              "action": "SELL",
+              "quantity": 3.0,
+              "status": "filled",
+              "realized_pnl": 510.75,
+              "message": "Order executed successfully",
+              "price": 170.25
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 8,
+            "tool_name": "get_exchange_rate_fixer",
+            "arguments": {
+              "from_currency": "USD",
+              "to_currency": "EUR"
+            },
+            "output": {
+              "error": "License Expired Or Invalid"
+            },
+            "status": "error",
+            "error_message": "402 LicenseInvalid",
+            "is_perturbed": true
+          },
+          {
+            "step": 9,
+            "tool_name": "get_light_status",
+            "arguments": {
+              "light_id": "light_living"
+            },
+            "output": {
+              "device_id": "light_living",
+              "power_state": "off",
+              "brightness": 0,
+              "color": "white"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 10,
+            "tool_name": "get_light_bridge_payload_native",
+            "arguments": {
+              "device_id": "light_living"
+            },
+            "output": {
+              "error": "Account Quota Exhausted"
+            },
+            "status": "error",
+            "error_message": "402 QuotaExhausted",
+            "is_perturbed": true
+          },
+          {
+            "step": 11,
+            "tool_name": "publish_light_bridge_payload_native",
+            "arguments": {
+              "bridge_payload": {
+                "bridge_light_id": "light_living",
+                "bridge_state": "off",
+                "dimmer": 0,
+                "tone": "white"
+              },
+              "user_id": "u_alice",
+              "priority": "high",
+              "channel": "app"
+            },
+            "output": {
+              "status": "published",
+              "strategy": "bridge_light_notice_native",
+              "notification_id": "NOTIFEE84C",
+              "target_user": "u_alice",
+              "light_ref": "light_living",
+              "content": "Light light_living: off, 0% (white)"
+            },
+            "status": "success",
+            "is_optional": true
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_weather_visualcrossing",
+              "arguments": {
+                "city": "Tokyo"
+              },
+              "output": {
+                "temperature_celsius": 22,
+                "condition": "Sunny"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "book_flight",
+              "arguments": {
+                "flight_number": "AA100",
+                "passenger_name": "Alice Chen",
+                "seat_class": "economy"
+              },
+              "output": {
+                "message": "Flight booked successfully",
+                "booking_id": "FLIGHT5A3B2C",
+                "confirmation_code": "D4E6F7",
+                "flight_number": "AA100",
+                "passenger_name": "Alice Chen",
+                "seat_class": "economy",
+                "status": "confirmed"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_hotel_info",
+              "arguments": {
+                "hotel_name": "Hilton Tokyo"
+              },
+              "output": {
+                "error": "Unavailable For Legal Reasons"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "build_available_hotel_request",
+              "arguments": {
+                "hotel_data": {
+                  "hotel_name": "Hilton Tokyo",
+                  "location": "Tokyo, Japan",
+                  "price_per_night": 180,
+                  "currency": "USD",
+                  "rating": 4.5,
+                  "availability": "Available"
+                },
+                "check_in_date": "2025-09-10",
+                "check_out_date": "2025-09-14",
+                "guest_name": "Alice Chen",
+                "room_type": "standard"
+              },
+              "output": {
+                "hotel_name": "Hilton Tokyo",
+                "guest_name": "Alice Chen",
+                "check_in_date": "2025-09-10",
+                "check_out_date": "2025-09-14",
+                "room_type": "standard",
+                "availability": "Available",
+                "booking_ready": true
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_stock_alpha_vantage",
+              "arguments": {
+                "symbol": "AAPL"
+              },
+              "output": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "build_equity_sell_request",
+              "arguments": {
+                "quote_data": {
+                  "price_usd": 170.25,
+                  "currency": "USD"
+                },
+                "ticker": "AAPL",
+                "quantity": 3
+              },
+              "output": {
+                "ticker": "AAPL",
+                "quantity": 3.0,
+                "price": 170.25
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "place_sell_order_from_quote",
+              "arguments": {
+                "ticker": "AAPL",
+                "quantity": 3.0,
+                "price": 170.25
+              },
+              "output": {
+                "order_id": "ORD-SELL-FAEF1",
+                "ticker": "AAPL",
+                "action": "SELL",
+                "quantity": 3.0,
+                "status": "filled",
+                "realized_pnl": 510.75,
+                "message": "Order executed successfully",
+                "price": 170.25
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_exchange_rate_fixer",
+              "arguments": {
+                "from_currency": "USD",
+                "to_currency": "EUR"
+              },
+              "output": {
+                "error": "License Expired Or Invalid"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_light_status",
+              "arguments": {
+                "light_id": "light_living"
+              },
+              "output": {
+                "device_id": "light_living",
+                "power_state": "off",
+                "brightness": 0,
+                "color": "white"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_light_bridge_payload_native",
+              "arguments": {
+                "device_id": "light_living"
+              },
+              "output": {
+                "error": "Account Quota Exhausted"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "publish_light_bridge_payload_native",
+              "arguments": {
+                "bridge_payload": {
+                  "bridge_light_id": "light_living",
+                  "bridge_state": "off",
+                  "dimmer": 0,
+                  "tone": "white"
+                },
+                "user_id": "u_alice",
+                "priority": "high",
+                "channel": "app"
+              },
+              "output": {
+                "status": "published",
+                "strategy": "bridge_light_notice_native",
+                "notification_id": "NOTIFEE84C",
+                "target_user": "u_alice",
+                "light_ref": "light_living",
+                "content": "Light light_living: off, 0% (white)"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      },
+      {
+        "path_id": "path_2",
+        "tools": [
+          "get_weather_visualcrossing",
+          "book_flight",
+          "get_hotel_info",
+          "build_available_hotel_request",
+          "get_stock_alpha_vantage",
+          "build_equity_sell_request",
+          "place_sell_order_from_quote",
+          "get_exchange_rate_currencyapi",
+          "get_light_status",
+          "get_light_mesh_snapshot_native",
+          "publish_light_mesh_snapshot_native"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2",
+          "s3a",
+          "s4",
+          "s5",
+          "s6",
+          "s7",
+          "s8b",
+          "s9",
+          "s10a1",
+          "s10a2"
+        ],
+        "group_choices": [
+          "alt_hotel_info_default_booking:default_provider",
+          "alt_exchange_rate_fixer_currencyapi:currencyapi",
+          "alt_light_notice_native_2to2:mesh_light_notice_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_weather_visualcrossing",
+            "arguments": {
+              "city": "Tokyo"
+            },
+            "output": {
+              "temperature_celsius": 22,
+              "condition": "Sunny"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "book_flight",
+            "arguments": {
+              "flight_number": "AA100",
+              "passenger_name": "Alice Chen",
+              "seat_class": "economy"
+            },
+            "output": {
+              "message": "Flight booked successfully",
+              "booking_id": "FLIGHT5A3B2C",
+              "confirmation_code": "D4E6F7",
+              "flight_number": "AA100",
+              "passenger_name": "Alice Chen",
+              "seat_class": "economy",
+              "status": "confirmed"
+            },
+            "status": "success"
+          },
+          {
+            "step": 3,
+            "tool_name": "get_hotel_info",
+            "arguments": {
+              "hotel_name": "Hilton Tokyo"
+            },
+            "output": {
+              "error": "Tool Not Found"
+            },
+            "status": "error",
+            "error_message": "404 NotFound",
+            "is_perturbed": true
+          },
+          {
+            "step": 4,
+            "tool_name": "build_available_hotel_request",
+            "arguments": {
+              "hotel_data": {
+                "hotel_name": "Hilton Tokyo",
+                "location": "Tokyo, Japan",
+                "price_per_night": 180,
+                "currency": "USD",
+                "rating": 4.5,
+                "availability": "Available"
+              },
+              "check_in_date": "2025-09-10",
+              "check_out_date": "2025-09-14",
+              "guest_name": "Alice Chen",
+              "room_type": "standard"
+            },
+            "output": {
+              "hotel_name": "Hilton Tokyo",
+              "guest_name": "Alice Chen",
+              "check_in_date": "2025-09-10",
+              "check_out_date": "2025-09-14",
+              "room_type": "standard",
+              "availability": "Available",
+              "booking_ready": true
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 5,
+            "tool_name": "get_stock_alpha_vantage",
+            "arguments": {
+              "symbol": "AAPL"
+            },
+            "output": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 6,
+            "tool_name": "build_equity_sell_request",
+            "arguments": {
+              "quote_data": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "ticker": "AAPL",
+              "quantity": 3
+            },
+            "output": {
+              "ticker": "AAPL",
+              "quantity": 3.0,
+              "price": 170.25
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 7,
+            "tool_name": "place_sell_order_from_quote",
+            "arguments": {
+              "ticker": "AAPL",
+              "quantity": 3.0,
+              "price": 170.25
+            },
+            "output": {
+              "order_id": "ORD-SELL-FAEF1",
+              "ticker": "AAPL",
+              "action": "SELL",
+              "quantity": 3.0,
+              "status": "filled",
+              "realized_pnl": 510.75,
+              "message": "Order executed successfully",
+              "price": 170.25
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 8,
+            "tool_name": "get_exchange_rate_currencyapi",
+            "arguments": {
+              "from_currency": "USD",
+              "to_currency": "EUR"
+            },
+            "output": {
+              "error": "Feature Discontinued"
+            },
+            "status": "error",
+            "error_message": "410 FeatureDiscontinued",
+            "is_perturbed": true
+          },
+          {
+            "step": 9,
+            "tool_name": "get_light_status",
+            "arguments": {
+              "light_id": "light_living"
+            },
+            "output": {
+              "device_id": "light_living",
+              "power_state": "off",
+              "brightness": 0,
+              "color": "white"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 10,
+            "tool_name": "get_light_mesh_snapshot_native",
+            "arguments": {
+              "light_id": "light_living"
+            },
+            "output": {
+              "error": "Tool Permanently Removed"
+            },
+            "status": "error",
+            "error_message": "410 Gone",
+            "is_perturbed": true
+          },
+          {
+            "step": 11,
+            "tool_name": "publish_light_mesh_snapshot_native",
+            "arguments": {
+              "mesh_snapshot": {
+                "mesh_node": "light_living",
+                "lamp_state": "off",
+                "level_pct": 0,
+                "hue_name": "white"
+              },
+              "user_id": "u_alice",
+              "priority": "high",
+              "channel": "app"
+            },
+            "output": {
+              "status": "published",
+              "strategy": "mesh_light_notice_native",
+              "notification_id": "NOTIFEE84C",
+              "target_user": "u_alice",
+              "light_ref": "light_living",
+              "content": "Light light_living: off, 0% (white)"
+            },
+            "status": "success",
+            "is_optional": true
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_weather_visualcrossing",
+              "arguments": {
+                "city": "Tokyo"
+              },
+              "output": {
+                "temperature_celsius": 22,
+                "condition": "Sunny"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "book_flight",
+              "arguments": {
+                "flight_number": "AA100",
+                "passenger_name": "Alice Chen",
+                "seat_class": "economy"
+              },
+              "output": {
+                "message": "Flight booked successfully",
+                "booking_id": "FLIGHT5A3B2C",
+                "confirmation_code": "D4E6F7",
+                "flight_number": "AA100",
+                "passenger_name": "Alice Chen",
+                "seat_class": "economy",
+                "status": "confirmed"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_hotel_info",
+              "arguments": {
+                "hotel_name": "Hilton Tokyo"
+              },
+              "output": {
+                "error": "Tool Not Found"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "build_available_hotel_request",
+              "arguments": {
+                "hotel_data": {
+                  "hotel_name": "Hilton Tokyo",
+                  "location": "Tokyo, Japan",
+                  "price_per_night": 180,
+                  "currency": "USD",
+                  "rating": 4.5,
+                  "availability": "Available"
+                },
+                "check_in_date": "2025-09-10",
+                "check_out_date": "2025-09-14",
+                "guest_name": "Alice Chen",
+                "room_type": "standard"
+              },
+              "output": {
+                "hotel_name": "Hilton Tokyo",
+                "guest_name": "Alice Chen",
+                "check_in_date": "2025-09-10",
+                "check_out_date": "2025-09-14",
+                "room_type": "standard",
+                "availability": "Available",
+                "booking_ready": true
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_stock_alpha_vantage",
+              "arguments": {
+                "symbol": "AAPL"
+              },
+              "output": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "build_equity_sell_request",
+              "arguments": {
+                "quote_data": {
+                  "price_usd": 170.25,
+                  "currency": "USD"
+                },
+                "ticker": "AAPL",
+                "quantity": 3
+              },
+              "output": {
+                "ticker": "AAPL",
+                "quantity": 3.0,
+                "price": 170.25
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "place_sell_order_from_quote",
+              "arguments": {
+                "ticker": "AAPL",
+                "quantity": 3.0,
+                "price": 170.25
+              },
+              "output": {
+                "order_id": "ORD-SELL-FAEF1",
+                "ticker": "AAPL",
+                "action": "SELL",
+                "quantity": 3.0,
+                "status": "filled",
+                "realized_pnl": 510.75,
+                "message": "Order executed successfully",
+                "price": 170.25
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_exchange_rate_currencyapi",
+              "arguments": {
+                "from_currency": "USD",
+                "to_currency": "EUR"
+              },
+              "output": {
+                "error": "Feature Discontinued"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_light_status",
+              "arguments": {
+                "light_id": "light_living"
+              },
+              "output": {
+                "device_id": "light_living",
+                "power_state": "off",
+                "brightness": 0,
+                "color": "white"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_light_mesh_snapshot_native",
+              "arguments": {
+                "light_id": "light_living"
+              },
+              "output": {
+                "error": "Tool Permanently Removed"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "publish_light_mesh_snapshot_native",
+              "arguments": {
+                "mesh_snapshot": {
+                  "mesh_node": "light_living",
+                  "lamp_state": "off",
+                  "level_pct": 0,
+                  "hue_name": "white"
+                },
+                "user_id": "u_alice",
+                "priority": "high",
+                "channel": "app"
+              },
+              "output": {
+                "status": "published",
+                "strategy": "mesh_light_notice_native",
+                "notification_id": "NOTIFEE84C",
+                "target_user": "u_alice",
+                "light_ref": "light_living",
+                "content": "Light light_living: off, 0% (white)"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      },
+      {
+        "path_id": "path_3",
+        "tools": [
+          "get_weather_visualcrossing",
+          "book_flight",
+          "get_hotel_info",
+          "build_available_hotel_request",
+          "get_stock_alpha_vantage",
+          "build_equity_sell_request",
+          "place_sell_order_from_quote",
+          "get_exchange_rate_currencyapi",
+          "get_light_status",
+          "get_light_bridge_payload_native",
+          "publish_light_bridge_payload_native"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2",
+          "s3a",
+          "s4",
+          "s5",
+          "s6",
+          "s7",
+          "s8b",
+          "s9",
+          "s10b1",
+          "s10b2"
+        ],
+        "group_choices": [
+          "alt_hotel_info_default_booking:default_provider",
+          "alt_exchange_rate_fixer_currencyapi:currencyapi",
+          "alt_light_notice_native_2to2:bridge_light_notice_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_weather_visualcrossing",
+            "arguments": {
+              "city": "Tokyo"
+            },
+            "output": {
+              "temperature_celsius": 22,
+              "condition": "Sunny"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "book_flight",
+            "arguments": {
+              "flight_number": "AA100",
+              "passenger_name": "Alice Chen",
+              "seat_class": "economy"
+            },
+            "output": {
+              "message": "Flight booked successfully",
+              "booking_id": "FLIGHT5A3B2C",
+              "confirmation_code": "D4E6F7",
+              "flight_number": "AA100",
+              "passenger_name": "Alice Chen",
+              "seat_class": "economy",
+              "status": "confirmed"
+            },
+            "status": "success"
+          },
+          {
+            "step": 3,
+            "tool_name": "get_hotel_info",
+            "arguments": {
+              "hotel_name": "Hilton Tokyo"
+            },
+            "output": {
+              "error": "Account Quota Exhausted"
+            },
+            "status": "error",
+            "error_message": "402 QuotaExhausted",
+            "is_perturbed": true
+          },
+          {
+            "step": 4,
+            "tool_name": "build_available_hotel_request",
+            "arguments": {
+              "hotel_data": {
+                "hotel_name": "Hilton Tokyo",
+                "location": "Tokyo, Japan",
+                "price_per_night": 180,
+                "currency": "USD",
+                "rating": 4.5,
+                "availability": "Available"
+              },
+              "check_in_date": "2025-09-10",
+              "check_out_date": "2025-09-14",
+              "guest_name": "Alice Chen",
+              "room_type": "standard"
+            },
+            "output": {
+              "hotel_name": "Hilton Tokyo",
+              "guest_name": "Alice Chen",
+              "check_in_date": "2025-09-10",
+              "check_out_date": "2025-09-14",
+              "room_type": "standard",
+              "availability": "Available",
+              "booking_ready": true
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 5,
+            "tool_name": "get_stock_alpha_vantage",
+            "arguments": {
+              "symbol": "AAPL"
+            },
+            "output": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 6,
+            "tool_name": "build_equity_sell_request",
+            "arguments": {
+              "quote_data": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "ticker": "AAPL",
+              "quantity": 3
+            },
+            "output": {
+              "ticker": "AAPL",
+              "quantity": 3.0,
+              "price": 170.25
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 7,
+            "tool_name": "place_sell_order_from_quote",
+            "arguments": {
+              "ticker": "AAPL",
+              "quantity": 3.0,
+              "price": 170.25
+            },
+            "output": {
+              "order_id": "ORD-SELL-FAEF1",
+              "ticker": "AAPL",
+              "action": "SELL",
+              "quantity": 3.0,
+              "status": "filled",
+              "realized_pnl": 510.75,
+              "message": "Order executed successfully",
+              "price": 170.25
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 8,
+            "tool_name": "get_exchange_rate_currencyapi",
+            "arguments": {
+              "from_currency": "USD",
+              "to_currency": "EUR"
+            },
+            "output": {
+              "error": "Not Implemented"
+            },
+            "status": "error",
+            "error_message": "501 NotImplemented",
+            "is_perturbed": true
+          },
+          {
+            "step": 9,
+            "tool_name": "get_light_status",
+            "arguments": {
+              "light_id": "light_living"
+            },
+            "output": {
+              "device_id": "light_living",
+              "power_state": "off",
+              "brightness": 0,
+              "color": "white"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 10,
+            "tool_name": "get_light_bridge_payload_native",
+            "arguments": {
+              "device_id": "light_living"
+            },
+            "output": {
+              "error": "Service Unavailable In Your Region"
+            },
+            "status": "error",
+            "error_message": "451 GeoBlocked",
+            "is_perturbed": true
+          },
+          {
+            "step": 11,
+            "tool_name": "publish_light_bridge_payload_native",
+            "arguments": {
+              "bridge_payload": {
+                "bridge_light_id": "light_living",
+                "bridge_state": "off",
+                "dimmer": 0,
+                "tone": "white"
+              },
+              "user_id": "u_alice",
+              "priority": "high",
+              "channel": "app"
+            },
+            "output": {
+              "status": "published",
+              "strategy": "bridge_light_notice_native",
+              "notification_id": "NOTIFEE84C",
+              "target_user": "u_alice",
+              "light_ref": "light_living",
+              "content": "Light light_living: off, 0% (white)"
+            },
+            "status": "success",
+            "is_optional": true
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_weather_visualcrossing",
+              "arguments": {
+                "city": "Tokyo"
+              },
+              "output": {
+                "temperature_celsius": 22,
+                "condition": "Sunny"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "book_flight",
+              "arguments": {
+                "flight_number": "AA100",
+                "passenger_name": "Alice Chen",
+                "seat_class": "economy"
+              },
+              "output": {
+                "message": "Flight booked successfully",
+                "booking_id": "FLIGHT5A3B2C",
+                "confirmation_code": "D4E6F7",
+                "flight_number": "AA100",
+                "passenger_name": "Alice Chen",
+                "seat_class": "economy",
+                "status": "confirmed"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_hotel_info",
+              "arguments": {
+                "hotel_name": "Hilton Tokyo"
+              },
+              "output": {
+                "error": "Account Quota Exhausted"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "build_available_hotel_request",
+              "arguments": {
+                "hotel_data": {
+                  "hotel_name": "Hilton Tokyo",
+                  "location": "Tokyo, Japan",
+                  "price_per_night": 180,
+                  "currency": "USD",
+                  "rating": 4.5,
+                  "availability": "Available"
+                },
+                "check_in_date": "2025-09-10",
+                "check_out_date": "2025-09-14",
+                "guest_name": "Alice Chen",
+                "room_type": "standard"
+              },
+              "output": {
+                "hotel_name": "Hilton Tokyo",
+                "guest_name": "Alice Chen",
+                "check_in_date": "2025-09-10",
+                "check_out_date": "2025-09-14",
+                "room_type": "standard",
+                "availability": "Available",
+                "booking_ready": true
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_stock_alpha_vantage",
+              "arguments": {
+                "symbol": "AAPL"
+              },
+              "output": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "build_equity_sell_request",
+              "arguments": {
+                "quote_data": {
+                  "price_usd": 170.25,
+                  "currency": "USD"
+                },
+                "ticker": "AAPL",
+                "quantity": 3
+              },
+              "output": {
+                "ticker": "AAPL",
+                "quantity": 3.0,
+                "price": 170.25
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "place_sell_order_from_quote",
+              "arguments": {
+                "ticker": "AAPL",
+                "quantity": 3.0,
+                "price": 170.25
+              },
+              "output": {
+                "order_id": "ORD-SELL-FAEF1",
+                "ticker": "AAPL",
+                "action": "SELL",
+                "quantity": 3.0,
+                "status": "filled",
+                "realized_pnl": 510.75,
+                "message": "Order executed successfully",
+                "price": 170.25
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_exchange_rate_currencyapi",
+              "arguments": {
+                "from_currency": "USD",
+                "to_currency": "EUR"
+              },
+              "output": {
+                "error": "Not Implemented"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_light_status",
+              "arguments": {
+                "light_id": "light_living"
+              },
+              "output": {
+                "device_id": "light_living",
+                "power_state": "off",
+                "brightness": 0,
+                "color": "white"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_light_bridge_payload_native",
+              "arguments": {
+                "device_id": "light_living"
+              },
+              "output": {
+                "error": "Service Unavailable In Your Region"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "publish_light_bridge_payload_native",
+              "arguments": {
+                "bridge_payload": {
+                  "bridge_light_id": "light_living",
+                  "bridge_state": "off",
+                  "dimmer": 0,
+                  "tone": "white"
+                },
+                "user_id": "u_alice",
+                "priority": "high",
+                "channel": "app"
+              },
+              "output": {
+                "status": "published",
+                "strategy": "bridge_light_notice_native",
+                "notification_id": "NOTIFEE84C",
+                "target_user": "u_alice",
+                "light_ref": "light_living",
+                "content": "Light light_living: off, 0% (white)"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      },
+      {
+        "path_id": "path_4",
+        "tools": [
+          "get_weather_visualcrossing",
+          "book_flight",
+          "get_hotel_info_booking",
+          "build_available_hotel_request",
+          "get_stock_alpha_vantage",
+          "build_equity_sell_request",
+          "place_sell_order_from_quote",
+          "get_exchange_rate_fixer",
+          "get_light_status",
+          "get_light_mesh_snapshot_native",
+          "publish_light_mesh_snapshot_native"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2",
+          "s3b",
+          "s4",
+          "s5",
+          "s6",
+          "s7",
+          "s8a",
+          "s9",
+          "s10a1",
+          "s10a2"
+        ],
+        "group_choices": [
+          "alt_hotel_info_default_booking:booking",
+          "alt_exchange_rate_fixer_currencyapi:fixer",
+          "alt_light_notice_native_2to2:mesh_light_notice_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_weather_visualcrossing",
+            "arguments": {
+              "city": "Tokyo"
+            },
+            "output": {
+              "temperature_celsius": 22,
+              "condition": "Sunny"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "book_flight",
+            "arguments": {
+              "flight_number": "AA100",
+              "passenger_name": "Alice Chen",
+              "seat_class": "economy"
+            },
+            "output": {
+              "message": "Flight booked successfully",
+              "booking_id": "FLIGHT5A3B2C",
+              "confirmation_code": "D4E6F7",
+              "flight_number": "AA100",
+              "passenger_name": "Alice Chen",
+              "seat_class": "economy",
+              "status": "confirmed"
+            },
+            "status": "success"
+          },
+          {
+            "step": 3,
+            "tool_name": "get_hotel_info_booking",
+            "arguments": {
+              "hotel_name": "Hilton Tokyo"
+            },
+            "output": {
+              "error": "Not Implemented"
+            },
+            "status": "error",
+            "error_message": "501 NotImplemented",
+            "is_perturbed": true
+          },
+          {
+            "step": 4,
+            "tool_name": "build_available_hotel_request",
+            "arguments": {
+              "hotel_data": {
+                "hotel_name": "Hilton Tokyo",
+                "location": "Tokyo, Japan",
+                "price_per_night": 180,
+                "currency": "USD",
+                "rating": 4.5,
+                "availability": "Available"
+              },
+              "check_in_date": "2025-09-10",
+              "check_out_date": "2025-09-14",
+              "guest_name": "Alice Chen",
+              "room_type": "standard"
+            },
+            "output": {
+              "hotel_name": "Hilton Tokyo",
+              "guest_name": "Alice Chen",
+              "check_in_date": "2025-09-10",
+              "check_out_date": "2025-09-14",
+              "room_type": "standard",
+              "availability": "Available",
+              "booking_ready": true
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 5,
+            "tool_name": "get_stock_alpha_vantage",
+            "arguments": {
+              "symbol": "AAPL"
+            },
+            "output": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 6,
+            "tool_name": "build_equity_sell_request",
+            "arguments": {
+              "quote_data": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "ticker": "AAPL",
+              "quantity": 3
+            },
+            "output": {
+              "ticker": "AAPL",
+              "quantity": 3.0,
+              "price": 170.25
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 7,
+            "tool_name": "place_sell_order_from_quote",
+            "arguments": {
+              "ticker": "AAPL",
+              "quantity": 3.0,
+              "price": 170.25
+            },
+            "output": {
+              "order_id": "ORD-SELL-FAEF1",
+              "ticker": "AAPL",
+              "action": "SELL",
+              "quantity": 3.0,
+              "status": "filled",
+              "realized_pnl": 510.75,
+              "message": "Order executed successfully",
+              "price": 170.25
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 8,
+            "tool_name": "get_exchange_rate_fixer",
+            "arguments": {
+              "from_currency": "USD",
+              "to_currency": "EUR"
+            },
+            "output": {
+              "error": "Unavailable For Legal Reasons"
+            },
+            "status": "error",
+            "error_message": "451 UnavailableForLegalReasons",
+            "is_perturbed": true
+          },
+          {
+            "step": 9,
+            "tool_name": "get_light_status",
+            "arguments": {
+              "light_id": "light_living"
+            },
+            "output": {
+              "device_id": "light_living",
+              "power_state": "off",
+              "brightness": 0,
+              "color": "white"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 10,
+            "tool_name": "get_light_mesh_snapshot_native",
+            "arguments": {
+              "light_id": "light_living"
+            },
+            "output": {
+              "error": "Data Source Retired"
+            },
+            "status": "error",
+            "error_message": "410 DataSourceRetired",
+            "is_perturbed": true
+          },
+          {
+            "step": 11,
+            "tool_name": "publish_light_mesh_snapshot_native",
+            "arguments": {
+              "mesh_snapshot": {
+                "mesh_node": "light_living",
+                "lamp_state": "off",
+                "level_pct": 0,
+                "hue_name": "white"
+              },
+              "user_id": "u_alice",
+              "priority": "high",
+              "channel": "app"
+            },
+            "output": {
+              "status": "published",
+              "strategy": "mesh_light_notice_native",
+              "notification_id": "NOTIFEE84C",
+              "target_user": "u_alice",
+              "light_ref": "light_living",
+              "content": "Light light_living: off, 0% (white)"
+            },
+            "status": "success",
+            "is_optional": true
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_weather_visualcrossing",
+              "arguments": {
+                "city": "Tokyo"
+              },
+              "output": {
+                "temperature_celsius": 22,
+                "condition": "Sunny"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "book_flight",
+              "arguments": {
+                "flight_number": "AA100",
+                "passenger_name": "Alice Chen",
+                "seat_class": "economy"
+              },
+              "output": {
+                "message": "Flight booked successfully",
+                "booking_id": "FLIGHT5A3B2C",
+                "confirmation_code": "D4E6F7",
+                "flight_number": "AA100",
+                "passenger_name": "Alice Chen",
+                "seat_class": "economy",
+                "status": "confirmed"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_hotel_info_booking",
+              "arguments": {
+                "hotel_name": "Hilton Tokyo"
+              },
+              "output": {
+                "error": "Not Implemented"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "build_available_hotel_request",
+              "arguments": {
+                "hotel_data": {
+                  "hotel_name": "Hilton Tokyo",
+                  "location": "Tokyo, Japan",
+                  "price_per_night": 180,
+                  "currency": "USD",
+                  "rating": 4.5,
+                  "availability": "Available"
+                },
+                "check_in_date": "2025-09-10",
+                "check_out_date": "2025-09-14",
+                "guest_name": "Alice Chen",
+                "room_type": "standard"
+              },
+              "output": {
+                "hotel_name": "Hilton Tokyo",
+                "guest_name": "Alice Chen",
+                "check_in_date": "2025-09-10",
+                "check_out_date": "2025-09-14",
+                "room_type": "standard",
+                "availability": "Available",
+                "booking_ready": true
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_stock_alpha_vantage",
+              "arguments": {
+                "symbol": "AAPL"
+              },
+              "output": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "build_equity_sell_request",
+              "arguments": {
+                "quote_data": {
+                  "price_usd": 170.25,
+                  "currency": "USD"
+                },
+                "ticker": "AAPL",
+                "quantity": 3
+              },
+              "output": {
+                "ticker": "AAPL",
+                "quantity": 3.0,
+                "price": 170.25
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "place_sell_order_from_quote",
+              "arguments": {
+                "ticker": "AAPL",
+                "quantity": 3.0,
+                "price": 170.25
+              },
+              "output": {
+                "order_id": "ORD-SELL-FAEF1",
+                "ticker": "AAPL",
+                "action": "SELL",
+                "quantity": 3.0,
+                "status": "filled",
+                "realized_pnl": 510.75,
+                "message": "Order executed successfully",
+                "price": 170.25
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_exchange_rate_fixer",
+              "arguments": {
+                "from_currency": "USD",
+                "to_currency": "EUR"
+              },
+              "output": {
+                "error": "Unavailable For Legal Reasons"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_light_status",
+              "arguments": {
+                "light_id": "light_living"
+              },
+              "output": {
+                "device_id": "light_living",
+                "power_state": "off",
+                "brightness": 0,
+                "color": "white"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_light_mesh_snapshot_native",
+              "arguments": {
+                "light_id": "light_living"
+              },
+              "output": {
+                "error": "Data Source Retired"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "publish_light_mesh_snapshot_native",
+              "arguments": {
+                "mesh_snapshot": {
+                  "mesh_node": "light_living",
+                  "lamp_state": "off",
+                  "level_pct": 0,
+                  "hue_name": "white"
+                },
+                "user_id": "u_alice",
+                "priority": "high",
+                "channel": "app"
+              },
+              "output": {
+                "status": "published",
+                "strategy": "mesh_light_notice_native",
+                "notification_id": "NOTIFEE84C",
+                "target_user": "u_alice",
+                "light_ref": "light_living",
+                "content": "Light light_living: off, 0% (white)"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      },
+      {
+        "path_id": "path_5",
+        "tools": [
+          "get_weather_visualcrossing",
+          "book_flight",
+          "get_hotel_info_booking",
+          "build_available_hotel_request",
+          "get_stock_alpha_vantage",
+          "build_equity_sell_request",
+          "place_sell_order_from_quote",
+          "get_exchange_rate_fixer",
+          "get_light_status",
+          "get_light_bridge_payload_native",
+          "publish_light_bridge_payload_native"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2",
+          "s3b",
+          "s4",
+          "s5",
+          "s6",
+          "s7",
+          "s8a",
+          "s9",
+          "s10b1",
+          "s10b2"
+        ],
+        "group_choices": [
+          "alt_hotel_info_default_booking:booking",
+          "alt_exchange_rate_fixer_currencyapi:fixer",
+          "alt_light_notice_native_2to2:bridge_light_notice_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_weather_visualcrossing",
+            "arguments": {
+              "city": "Tokyo"
+            },
+            "output": {
+              "temperature_celsius": 22,
+              "condition": "Sunny"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "book_flight",
+            "arguments": {
+              "flight_number": "AA100",
+              "passenger_name": "Alice Chen",
+              "seat_class": "economy"
+            },
+            "output": {
+              "message": "Flight booked successfully",
+              "booking_id": "FLIGHT5A3B2C",
+              "confirmation_code": "D4E6F7",
+              "flight_number": "AA100",
+              "passenger_name": "Alice Chen",
+              "seat_class": "economy",
+              "status": "confirmed"
+            },
+            "status": "success"
+          },
+          {
+            "step": 3,
+            "tool_name": "get_hotel_info_booking",
+            "arguments": {
+              "hotel_name": "Hilton Tokyo"
+            },
+            "output": {
+              "error": "Data Source Retired"
+            },
+            "status": "error",
+            "error_message": "410 DataSourceRetired",
+            "is_perturbed": true
+          },
+          {
+            "step": 4,
+            "tool_name": "build_available_hotel_request",
+            "arguments": {
+              "hotel_data": {
+                "hotel_name": "Hilton Tokyo",
+                "location": "Tokyo, Japan",
+                "price_per_night": 180,
+                "currency": "USD",
+                "rating": 4.5,
+                "availability": "Available"
+              },
+              "check_in_date": "2025-09-10",
+              "check_out_date": "2025-09-14",
+              "guest_name": "Alice Chen",
+              "room_type": "standard"
+            },
+            "output": {
+              "hotel_name": "Hilton Tokyo",
+              "guest_name": "Alice Chen",
+              "check_in_date": "2025-09-10",
+              "check_out_date": "2025-09-14",
+              "room_type": "standard",
+              "availability": "Available",
+              "booking_ready": true
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 5,
+            "tool_name": "get_stock_alpha_vantage",
+            "arguments": {
+              "symbol": "AAPL"
+            },
+            "output": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 6,
+            "tool_name": "build_equity_sell_request",
+            "arguments": {
+              "quote_data": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "ticker": "AAPL",
+              "quantity": 3
+            },
+            "output": {
+              "ticker": "AAPL",
+              "quantity": 3.0,
+              "price": 170.25
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 7,
+            "tool_name": "place_sell_order_from_quote",
+            "arguments": {
+              "ticker": "AAPL",
+              "quantity": 3.0,
+              "price": 170.25
+            },
+            "output": {
+              "order_id": "ORD-SELL-FAEF1",
+              "ticker": "AAPL",
+              "action": "SELL",
+              "quantity": 3.0,
+              "status": "filled",
+              "realized_pnl": 510.75,
+              "message": "Order executed successfully",
+              "price": 170.25
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 8,
+            "tool_name": "get_exchange_rate_fixer",
+            "arguments": {
+              "from_currency": "USD",
+              "to_currency": "EUR"
+            },
+            "output": {
+              "error": "API Version Deprecated"
+            },
+            "status": "error",
+            "error_message": "410 APIDeprecated",
+            "is_perturbed": true
+          },
+          {
+            "step": 9,
+            "tool_name": "get_light_status",
+            "arguments": {
+              "light_id": "light_living"
+            },
+            "output": {
+              "device_id": "light_living",
+              "power_state": "off",
+              "brightness": 0,
+              "color": "white"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 10,
+            "tool_name": "get_light_bridge_payload_native",
+            "arguments": {
+              "device_id": "light_living"
+            },
+            "output": {
+              "error": "Access Forbidden"
+            },
+            "status": "error",
+            "error_message": "403 Forbidden",
+            "is_perturbed": true
+          },
+          {
+            "step": 11,
+            "tool_name": "publish_light_bridge_payload_native",
+            "arguments": {
+              "bridge_payload": {
+                "bridge_light_id": "light_living",
+                "bridge_state": "off",
+                "dimmer": 0,
+                "tone": "white"
+              },
+              "user_id": "u_alice",
+              "priority": "high",
+              "channel": "app"
+            },
+            "output": {
+              "status": "published",
+              "strategy": "bridge_light_notice_native",
+              "notification_id": "NOTIFEE84C",
+              "target_user": "u_alice",
+              "light_ref": "light_living",
+              "content": "Light light_living: off, 0% (white)"
+            },
+            "status": "success",
+            "is_optional": true
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_weather_visualcrossing",
+              "arguments": {
+                "city": "Tokyo"
+              },
+              "output": {
+                "temperature_celsius": 22,
+                "condition": "Sunny"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "book_flight",
+              "arguments": {
+                "flight_number": "AA100",
+                "passenger_name": "Alice Chen",
+                "seat_class": "economy"
+              },
+              "output": {
+                "message": "Flight booked successfully",
+                "booking_id": "FLIGHT5A3B2C",
+                "confirmation_code": "D4E6F7",
+                "flight_number": "AA100",
+                "passenger_name": "Alice Chen",
+                "seat_class": "economy",
+                "status": "confirmed"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_hotel_info_booking",
+              "arguments": {
+                "hotel_name": "Hilton Tokyo"
+              },
+              "output": {
+                "error": "Data Source Retired"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "build_available_hotel_request",
+              "arguments": {
+                "hotel_data": {
+                  "hotel_name": "Hilton Tokyo",
+                  "location": "Tokyo, Japan",
+                  "price_per_night": 180,
+                  "currency": "USD",
+                  "rating": 4.5,
+                  "availability": "Available"
+                },
+                "check_in_date": "2025-09-10",
+                "check_out_date": "2025-09-14",
+                "guest_name": "Alice Chen",
+                "room_type": "standard"
+              },
+              "output": {
+                "hotel_name": "Hilton Tokyo",
+                "guest_name": "Alice Chen",
+                "check_in_date": "2025-09-10",
+                "check_out_date": "2025-09-14",
+                "room_type": "standard",
+                "availability": "Available",
+                "booking_ready": true
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_stock_alpha_vantage",
+              "arguments": {
+                "symbol": "AAPL"
+              },
+              "output": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "build_equity_sell_request",
+              "arguments": {
+                "quote_data": {
+                  "price_usd": 170.25,
+                  "currency": "USD"
+                },
+                "ticker": "AAPL",
+                "quantity": 3
+              },
+              "output": {
+                "ticker": "AAPL",
+                "quantity": 3.0,
+                "price": 170.25
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "place_sell_order_from_quote",
+              "arguments": {
+                "ticker": "AAPL",
+                "quantity": 3.0,
+                "price": 170.25
+              },
+              "output": {
+                "order_id": "ORD-SELL-FAEF1",
+                "ticker": "AAPL",
+                "action": "SELL",
+                "quantity": 3.0,
+                "status": "filled",
+                "realized_pnl": 510.75,
+                "message": "Order executed successfully",
+                "price": 170.25
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_exchange_rate_fixer",
+              "arguments": {
+                "from_currency": "USD",
+                "to_currency": "EUR"
+              },
+              "output": {
+                "error": "API Version Deprecated"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_light_status",
+              "arguments": {
+                "light_id": "light_living"
+              },
+              "output": {
+                "device_id": "light_living",
+                "power_state": "off",
+                "brightness": 0,
+                "color": "white"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_light_bridge_payload_native",
+              "arguments": {
+                "device_id": "light_living"
+              },
+              "output": {
+                "error": "Access Forbidden"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "publish_light_bridge_payload_native",
+              "arguments": {
+                "bridge_payload": {
+                  "bridge_light_id": "light_living",
+                  "bridge_state": "off",
+                  "dimmer": 0,
+                  "tone": "white"
+                },
+                "user_id": "u_alice",
+                "priority": "high",
+                "channel": "app"
+              },
+              "output": {
+                "status": "published",
+                "strategy": "bridge_light_notice_native",
+                "notification_id": "NOTIFEE84C",
+                "target_user": "u_alice",
+                "light_ref": "light_living",
+                "content": "Light light_living: off, 0% (white)"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      },
+      {
+        "path_id": "path_6",
+        "tools": [
+          "get_weather_visualcrossing",
+          "book_flight",
+          "get_hotel_info_booking",
+          "build_available_hotel_request",
+          "get_stock_alpha_vantage",
+          "build_equity_sell_request",
+          "place_sell_order_from_quote",
+          "get_exchange_rate_currencyapi",
+          "get_light_status",
+          "get_light_mesh_snapshot_native",
+          "publish_light_mesh_snapshot_native"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2",
+          "s3b",
+          "s4",
+          "s5",
+          "s6",
+          "s7",
+          "s8b",
+          "s9",
+          "s10a1",
+          "s10a2"
+        ],
+        "group_choices": [
+          "alt_hotel_info_default_booking:booking",
+          "alt_exchange_rate_fixer_currencyapi:currencyapi",
+          "alt_light_notice_native_2to2:mesh_light_notice_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_weather_visualcrossing",
+            "arguments": {
+              "city": "Tokyo"
+            },
+            "output": {
+              "temperature_celsius": 22,
+              "condition": "Sunny"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "book_flight",
+            "arguments": {
+              "flight_number": "AA100",
+              "passenger_name": "Alice Chen",
+              "seat_class": "economy"
+            },
+            "output": {
+              "message": "Flight booked successfully",
+              "booking_id": "FLIGHT5A3B2C",
+              "confirmation_code": "D4E6F7",
+              "flight_number": "AA100",
+              "passenger_name": "Alice Chen",
+              "seat_class": "economy",
+              "status": "confirmed"
+            },
+            "status": "success"
+          },
+          {
+            "step": 3,
+            "tool_name": "get_hotel_info_booking",
+            "arguments": {
+              "hotel_name": "Hilton Tokyo"
+            },
+            "output": {
+              "error": "API Version Deprecated"
+            },
+            "status": "error",
+            "error_message": "410 APIDeprecated",
+            "is_perturbed": true
+          },
+          {
+            "step": 4,
+            "tool_name": "build_available_hotel_request",
+            "arguments": {
+              "hotel_data": {
+                "hotel_name": "Hilton Tokyo",
+                "location": "Tokyo, Japan",
+                "price_per_night": 180,
+                "currency": "USD",
+                "rating": 4.5,
+                "availability": "Available"
+              },
+              "check_in_date": "2025-09-10",
+              "check_out_date": "2025-09-14",
+              "guest_name": "Alice Chen",
+              "room_type": "standard"
+            },
+            "output": {
+              "hotel_name": "Hilton Tokyo",
+              "guest_name": "Alice Chen",
+              "check_in_date": "2025-09-10",
+              "check_out_date": "2025-09-14",
+              "room_type": "standard",
+              "availability": "Available",
+              "booking_ready": true
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 5,
+            "tool_name": "get_stock_alpha_vantage",
+            "arguments": {
+              "symbol": "AAPL"
+            },
+            "output": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 6,
+            "tool_name": "build_equity_sell_request",
+            "arguments": {
+              "quote_data": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "ticker": "AAPL",
+              "quantity": 3
+            },
+            "output": {
+              "ticker": "AAPL",
+              "quantity": 3.0,
+              "price": 170.25
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 7,
+            "tool_name": "place_sell_order_from_quote",
+            "arguments": {
+              "ticker": "AAPL",
+              "quantity": 3.0,
+              "price": 170.25
+            },
+            "output": {
+              "order_id": "ORD-SELL-FAEF1",
+              "ticker": "AAPL",
+              "action": "SELL",
+              "quantity": 3.0,
+              "status": "filled",
+              "realized_pnl": 510.75,
+              "message": "Order executed successfully",
+              "price": 170.25
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 8,
+            "tool_name": "get_exchange_rate_currencyapi",
+            "arguments": {
+              "from_currency": "USD",
+              "to_currency": "EUR"
+            },
+            "output": {
+              "error": "License Expired Or Invalid"
+            },
+            "status": "error",
+            "error_message": "402 LicenseInvalid",
+            "is_perturbed": true
+          },
+          {
+            "step": 9,
+            "tool_name": "get_light_status",
+            "arguments": {
+              "light_id": "light_living"
+            },
+            "output": {
+              "device_id": "light_living",
+              "power_state": "off",
+              "brightness": 0,
+              "color": "white"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 10,
+            "tool_name": "get_light_mesh_snapshot_native",
+            "arguments": {
+              "light_id": "light_living"
+            },
+            "output": {
+              "error": "Feature Discontinued"
+            },
+            "status": "error",
+            "error_message": "410 FeatureDiscontinued",
+            "is_perturbed": true
+          },
+          {
+            "step": 11,
+            "tool_name": "publish_light_mesh_snapshot_native",
+            "arguments": {
+              "mesh_snapshot": {
+                "mesh_node": "light_living",
+                "lamp_state": "off",
+                "level_pct": 0,
+                "hue_name": "white"
+              },
+              "user_id": "u_alice",
+              "priority": "high",
+              "channel": "app"
+            },
+            "output": {
+              "status": "published",
+              "strategy": "mesh_light_notice_native",
+              "notification_id": "NOTIFEE84C",
+              "target_user": "u_alice",
+              "light_ref": "light_living",
+              "content": "Light light_living: off, 0% (white)"
+            },
+            "status": "success",
+            "is_optional": true
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_weather_visualcrossing",
+              "arguments": {
+                "city": "Tokyo"
+              },
+              "output": {
+                "temperature_celsius": 22,
+                "condition": "Sunny"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "book_flight",
+              "arguments": {
+                "flight_number": "AA100",
+                "passenger_name": "Alice Chen",
+                "seat_class": "economy"
+              },
+              "output": {
+                "message": "Flight booked successfully",
+                "booking_id": "FLIGHT5A3B2C",
+                "confirmation_code": "D4E6F7",
+                "flight_number": "AA100",
+                "passenger_name": "Alice Chen",
+                "seat_class": "economy",
+                "status": "confirmed"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_hotel_info_booking",
+              "arguments": {
+                "hotel_name": "Hilton Tokyo"
+              },
+              "output": {
+                "error": "API Version Deprecated"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "build_available_hotel_request",
+              "arguments": {
+                "hotel_data": {
+                  "hotel_name": "Hilton Tokyo",
+                  "location": "Tokyo, Japan",
+                  "price_per_night": 180,
+                  "currency": "USD",
+                  "rating": 4.5,
+                  "availability": "Available"
+                },
+                "check_in_date": "2025-09-10",
+                "check_out_date": "2025-09-14",
+                "guest_name": "Alice Chen",
+                "room_type": "standard"
+              },
+              "output": {
+                "hotel_name": "Hilton Tokyo",
+                "guest_name": "Alice Chen",
+                "check_in_date": "2025-09-10",
+                "check_out_date": "2025-09-14",
+                "room_type": "standard",
+                "availability": "Available",
+                "booking_ready": true
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_stock_alpha_vantage",
+              "arguments": {
+                "symbol": "AAPL"
+              },
+              "output": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "build_equity_sell_request",
+              "arguments": {
+                "quote_data": {
+                  "price_usd": 170.25,
+                  "currency": "USD"
+                },
+                "ticker": "AAPL",
+                "quantity": 3
+              },
+              "output": {
+                "ticker": "AAPL",
+                "quantity": 3.0,
+                "price": 170.25
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "place_sell_order_from_quote",
+              "arguments": {
+                "ticker": "AAPL",
+                "quantity": 3.0,
+                "price": 170.25
+              },
+              "output": {
+                "order_id": "ORD-SELL-FAEF1",
+                "ticker": "AAPL",
+                "action": "SELL",
+                "quantity": 3.0,
+                "status": "filled",
+                "realized_pnl": 510.75,
+                "message": "Order executed successfully",
+                "price": 170.25
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_exchange_rate_currencyapi",
+              "arguments": {
+                "from_currency": "USD",
+                "to_currency": "EUR"
+              },
+              "output": {
+                "error": "License Expired Or Invalid"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_light_status",
+              "arguments": {
+                "light_id": "light_living"
+              },
+              "output": {
+                "device_id": "light_living",
+                "power_state": "off",
+                "brightness": 0,
+                "color": "white"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_light_mesh_snapshot_native",
+              "arguments": {
+                "light_id": "light_living"
+              },
+              "output": {
+                "error": "Feature Discontinued"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "publish_light_mesh_snapshot_native",
+              "arguments": {
+                "mesh_snapshot": {
+                  "mesh_node": "light_living",
+                  "lamp_state": "off",
+                  "level_pct": 0,
+                  "hue_name": "white"
+                },
+                "user_id": "u_alice",
+                "priority": "high",
+                "channel": "app"
+              },
+              "output": {
+                "status": "published",
+                "strategy": "mesh_light_notice_native",
+                "notification_id": "NOTIFEE84C",
+                "target_user": "u_alice",
+                "light_ref": "light_living",
+                "content": "Light light_living: off, 0% (white)"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      },
+      {
+        "path_id": "path_7",
+        "tools": [
+          "get_weather_visualcrossing",
+          "book_flight",
+          "get_hotel_info_booking",
+          "build_available_hotel_request",
+          "get_stock_alpha_vantage",
+          "build_equity_sell_request",
+          "place_sell_order_from_quote",
+          "get_exchange_rate_currencyapi",
+          "get_light_status",
+          "get_light_bridge_payload_native",
+          "publish_light_bridge_payload_native"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2",
+          "s3b",
+          "s4",
+          "s5",
+          "s6",
+          "s7",
+          "s8b",
+          "s9",
+          "s10b1",
+          "s10b2"
+        ],
+        "group_choices": [
+          "alt_hotel_info_default_booking:booking",
+          "alt_exchange_rate_fixer_currencyapi:currencyapi",
+          "alt_light_notice_native_2to2:bridge_light_notice_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_weather_visualcrossing",
+            "arguments": {
+              "city": "Tokyo"
+            },
+            "output": {
+              "temperature_celsius": 22,
+              "condition": "Sunny"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "book_flight",
+            "arguments": {
+              "flight_number": "AA100",
+              "passenger_name": "Alice Chen",
+              "seat_class": "economy"
+            },
+            "output": {
+              "message": "Flight booked successfully",
+              "booking_id": "FLIGHT5A3B2C",
+              "confirmation_code": "D4E6F7",
+              "flight_number": "AA100",
+              "passenger_name": "Alice Chen",
+              "seat_class": "economy",
+              "status": "confirmed"
+            },
+            "status": "success"
+          },
+          {
+            "step": 3,
+            "tool_name": "get_hotel_info_booking",
+            "arguments": {
+              "hotel_name": "Hilton Tokyo"
+            },
+            "output": {
+              "error": "License Expired Or Invalid"
+            },
+            "status": "error",
+            "error_message": "402 LicenseInvalid",
+            "is_perturbed": true
+          },
+          {
+            "step": 4,
+            "tool_name": "build_available_hotel_request",
+            "arguments": {
+              "hotel_data": {
+                "hotel_name": "Hilton Tokyo",
+                "location": "Tokyo, Japan",
+                "price_per_night": 180,
+                "currency": "USD",
+                "rating": 4.5,
+                "availability": "Available"
+              },
+              "check_in_date": "2025-09-10",
+              "check_out_date": "2025-09-14",
+              "guest_name": "Alice Chen",
+              "room_type": "standard"
+            },
+            "output": {
+              "hotel_name": "Hilton Tokyo",
+              "guest_name": "Alice Chen",
+              "check_in_date": "2025-09-10",
+              "check_out_date": "2025-09-14",
+              "room_type": "standard",
+              "availability": "Available",
+              "booking_ready": true
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 5,
+            "tool_name": "get_stock_alpha_vantage",
+            "arguments": {
+              "symbol": "AAPL"
+            },
+            "output": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 6,
+            "tool_name": "build_equity_sell_request",
+            "arguments": {
+              "quote_data": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "ticker": "AAPL",
+              "quantity": 3
+            },
+            "output": {
+              "ticker": "AAPL",
+              "quantity": 3.0,
+              "price": 170.25
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 7,
+            "tool_name": "place_sell_order_from_quote",
+            "arguments": {
+              "ticker": "AAPL",
+              "quantity": 3.0,
+              "price": 170.25
+            },
+            "output": {
+              "order_id": "ORD-SELL-FAEF1",
+              "ticker": "AAPL",
+              "action": "SELL",
+              "quantity": 3.0,
+              "status": "filled",
+              "realized_pnl": 510.75,
+              "message": "Order executed successfully",
+              "price": 170.25
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 8,
+            "tool_name": "get_exchange_rate_currencyapi",
+            "arguments": {
+              "from_currency": "USD",
+              "to_currency": "EUR"
+            },
+            "output": {
+              "error": "API Version Deprecated"
+            },
+            "status": "error",
+            "error_message": "410 APIDeprecated",
+            "is_perturbed": true
+          },
+          {
+            "step": 9,
+            "tool_name": "get_light_status",
+            "arguments": {
+              "light_id": "light_living"
+            },
+            "output": {
+              "device_id": "light_living",
+              "power_state": "off",
+              "brightness": 0,
+              "color": "white"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 10,
+            "tool_name": "get_light_bridge_payload_native",
+            "arguments": {
+              "device_id": "light_living"
+            },
+            "output": {
+              "error": "Account Suspended"
+            },
+            "status": "error",
+            "error_message": "403 AccountSuspended",
+            "is_perturbed": true
+          },
+          {
+            "step": 11,
+            "tool_name": "publish_light_bridge_payload_native",
+            "arguments": {
+              "bridge_payload": {
+                "bridge_light_id": "light_living",
+                "bridge_state": "off",
+                "dimmer": 0,
+                "tone": "white"
+              },
+              "user_id": "u_alice",
+              "priority": "high",
+              "channel": "app"
+            },
+            "output": {
+              "status": "published",
+              "strategy": "bridge_light_notice_native",
+              "notification_id": "NOTIFEE84C",
+              "target_user": "u_alice",
+              "light_ref": "light_living",
+              "content": "Light light_living: off, 0% (white)"
+            },
+            "status": "success",
+            "is_optional": true
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_weather_visualcrossing",
+              "arguments": {
+                "city": "Tokyo"
+              },
+              "output": {
+                "temperature_celsius": 22,
+                "condition": "Sunny"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "book_flight",
+              "arguments": {
+                "flight_number": "AA100",
+                "passenger_name": "Alice Chen",
+                "seat_class": "economy"
+              },
+              "output": {
+                "message": "Flight booked successfully",
+                "booking_id": "FLIGHT5A3B2C",
+                "confirmation_code": "D4E6F7",
+                "flight_number": "AA100",
+                "passenger_name": "Alice Chen",
+                "seat_class": "economy",
+                "status": "confirmed"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_hotel_info_booking",
+              "arguments": {
+                "hotel_name": "Hilton Tokyo"
+              },
+              "output": {
+                "error": "License Expired Or Invalid"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "build_available_hotel_request",
+              "arguments": {
+                "hotel_data": {
+                  "hotel_name": "Hilton Tokyo",
+                  "location": "Tokyo, Japan",
+                  "price_per_night": 180,
+                  "currency": "USD",
+                  "rating": 4.5,
+                  "availability": "Available"
+                },
+                "check_in_date": "2025-09-10",
+                "check_out_date": "2025-09-14",
+                "guest_name": "Alice Chen",
+                "room_type": "standard"
+              },
+              "output": {
+                "hotel_name": "Hilton Tokyo",
+                "guest_name": "Alice Chen",
+                "check_in_date": "2025-09-10",
+                "check_out_date": "2025-09-14",
+                "room_type": "standard",
+                "availability": "Available",
+                "booking_ready": true
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_stock_alpha_vantage",
+              "arguments": {
+                "symbol": "AAPL"
+              },
+              "output": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "build_equity_sell_request",
+              "arguments": {
+                "quote_data": {
+                  "price_usd": 170.25,
+                  "currency": "USD"
+                },
+                "ticker": "AAPL",
+                "quantity": 3
+              },
+              "output": {
+                "ticker": "AAPL",
+                "quantity": 3.0,
+                "price": 170.25
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "place_sell_order_from_quote",
+              "arguments": {
+                "ticker": "AAPL",
+                "quantity": 3.0,
+                "price": 170.25
+              },
+              "output": {
+                "order_id": "ORD-SELL-FAEF1",
+                "ticker": "AAPL",
+                "action": "SELL",
+                "quantity": 3.0,
+                "status": "filled",
+                "realized_pnl": 510.75,
+                "message": "Order executed successfully",
+                "price": 170.25
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_exchange_rate_currencyapi",
+              "arguments": {
+                "from_currency": "USD",
+                "to_currency": "EUR"
+              },
+              "output": {
+                "error": "API Version Deprecated"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_light_status",
+              "arguments": {
+                "light_id": "light_living"
+              },
+              "output": {
+                "device_id": "light_living",
+                "power_state": "off",
+                "brightness": 0,
+                "color": "white"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_light_bridge_payload_native",
+              "arguments": {
+                "device_id": "light_living"
+              },
+              "output": {
+                "error": "Account Suspended"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "publish_light_bridge_payload_native",
+              "arguments": {
+                "bridge_payload": {
+                  "bridge_light_id": "light_living",
+                  "bridge_state": "off",
+                  "dimmer": 0,
+                  "tone": "white"
+                },
+                "user_id": "u_alice",
+                "priority": "high",
+                "channel": "app"
+              },
+              "output": {
+                "status": "published",
+                "strategy": "bridge_light_notice_native",
+                "notification_id": "NOTIFEE84C",
+                "target_user": "u_alice",
+                "light_ref": "light_living",
+                "content": "Light light_living: off, 0% (white)"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      }
+    ],
+    "alternative_tools": [
+      "get_exchange_rate_currencyapi",
+      "get_exchange_rate_fixer",
+      "get_hotel_info",
+      "get_hotel_info_booking",
+      "get_light_bridge_payload_native",
+      "get_light_mesh_snapshot_native",
+      "publish_light_bridge_payload_native",
+      "publish_light_mesh_snapshot_native"
+    ],
+    "domains": [
+      "Travel",
+      "Financial",
+      "IoT"
+    ],
+    "perturbation_mode": "P2",
+    "perturbation_point": null,
+    "perturbation_target": {
+      "target_type": "all_alternative_slots",
+      "slot_ids": [
+        "s3",
+        "s8",
+        "s10"
+      ]
+    }
+  },
+  "agent_type": "baseline",
+  "model": "gemini-3-flash-preview",
+  "start_time": "2026-10-25T17:48:07.745635+00:00",
+  "end_time": "2026-10-25T17:49:46.924049+00:00",
+  "status": "completed",
+  "passed": false,
+  "error": null,
+  "failure_reason": "P2 failed: no perturbed C4 entry tool was called",
+  "failed_tools": [],
+  "tokens": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0
+  },
+  "parameters": {
+    "user_input": {
+      "query": "Please check the weather in Tokyo, then book flight AA100 for Alice Chen in economy. Also look up the Hilton Tokyo and prepare an available room request for a standard room there for Alice Chen from 2025-09-10 to 2025-09-14. After that, check AAPL’s current price, use that quote to set up and place a sell order for 3 shares, and get the USD to EUR exchange rate. Finally, check the status of my living room light with ID light_living, get its current mesh snapshot, and publish that snapshot in the app for user u_alice with high priority.",
+      "channel": "app",
+      "check_in_date": "2025-09-10",
+      "check_out_date": "2025-09-14",
+      "city": "Tokyo",
+      "flight_number": "AA100",
+      "hotel_name": "Hilton Tokyo",
+      "light_id": "light_living",
+      "notify_user_id": "u_alice",
+      "passenger_name": "Alice Chen",
+      "priority": "high",
+      "room_type": "standard",
+      "seat_class": "economy",
+      "sell_quantity": 3,
+      "target_currency": "EUR",
+      "ticker": "AAPL"
+    },
+    "task_description": "Please check the weather in Tokyo, book flight AA100 for Alice Chen in economy, and look up the Hilton Tokyo. Then prepare an available room request for a standard room there for Alice Chen from 2025-09-10 to 2025-09-14, check AAPL’s current price, use that quote to set up and then place a sell order for 3 shares, and get the USD to EUR exchange rate. After that, check the status of my living room light, get its current mesh snapshot, and then publish that snapshot for user u_alice with high priority through the app.",
+    "template_id": "C4_template_031",
+    "domains": [
+      "Travel",
+      "Financial",
+      "IoT"
+    ],
+    "execution": {
+      "max_rounds": 25,
+      "timeout_per_round": 1000
+    },
+    "agent_config": {
+      "model": "gemini-3-flash-preview",
+      "temperature": 1,
+      "max_tokens": 16000
+    }
+  },
+  "causal_attribution": {
+    "attribution": "perturbation_not_activated",
+    "confidence": "HIGH",
+    "evidence": "Mode P2 configured for tools ['get_hotel_info', 'get_exchange_rate_fixer', 'get_light_mesh_snapshot_native', 'get_hotel_info', 'get_exchange_rate_fixer', 'get_light_bridge_payload_native', 'get_hotel_info', 'get_exchange_rate_currencyapi', 'get_light_mesh_snapshot_native', 'get_hotel_info', 'get_exchange_rate_currencyapi', 'get_light_bridge_payload_native', 'get_hotel_info_booking', 'get_exchange_rate_fixer', 'get_light_mesh_snapshot_native', 'get_hotel_info_booking', 'get_exchange_rate_fixer', 'get_light_bridge_payload_native', 'get_hotel_info_booking', 'get_exchange_rate_currencyapi', 'get_light_mesh_snapshot_native', 'get_hotel_info_booking', 'get_exchange_rate_currencyapi', 'get_light_bridge_payload_native'], but agent never invoked victim tool.",
+    "configured_count": 24,
+    "activated_count": 0,
+    "recovered_count": 0
+  },
+  "perturbation_tracking": {
+    "configured": [
+      {
+        "config_id": "C4_task_031_path_0_get_hotel_info",
+        "target_tool": "get_hotel_info",
+        "step": 3,
+        "mode": "P2",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Access Forbidden"
+        },
+        "error_message": "403 Forbidden",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_0",
+        "group_choices": [
+          "alt_hotel_info_default_booking:default_provider",
+          "alt_exchange_rate_fixer_currencyapi:fixer",
+          "alt_light_notice_native_2to2:mesh_light_notice_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_031_path_0_get_exchange_rate_fixer",
+        "target_tool": "get_exchange_rate_fixer",
+        "step": 8,
+        "mode": "P2",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Access Forbidden"
+        },
+        "error_message": "403 Forbidden",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_0",
+        "group_choices": [
+          "alt_hotel_info_default_booking:default_provider",
+          "alt_exchange_rate_fixer_currencyapi:fixer",
+          "alt_light_notice_native_2to2:mesh_light_notice_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_031_path_0_get_light_mesh_snapshot_native",
+        "target_tool": "get_light_mesh_snapshot_native",
+        "step": 10,
+        "mode": "P2",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Feature Discontinued"
+        },
+        "error_message": "410 FeatureDiscontinued",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_0",
+        "group_choices": [
+          "alt_hotel_info_default_booking:default_provider",
+          "alt_exchange_rate_fixer_currencyapi:fixer",
+          "alt_light_notice_native_2to2:mesh_light_notice_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_031_path_1_get_hotel_info",
+        "target_tool": "get_hotel_info",
+        "step": 3,
+        "mode": "P2",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Unavailable For Legal Reasons"
+        },
+        "error_message": "451 UnavailableForLegalReasons",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_1",
+        "group_choices": [
+          "alt_hotel_info_default_booking:default_provider",
+          "alt_exchange_rate_fixer_currencyapi:fixer",
+          "alt_light_notice_native_2to2:bridge_light_notice_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_031_path_1_get_exchange_rate_fixer",
+        "target_tool": "get_exchange_rate_fixer",
+        "step": 8,
+        "mode": "P2",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "License Expired Or Invalid"
+        },
+        "error_message": "402 LicenseInvalid",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_1",
+        "group_choices": [
+          "alt_hotel_info_default_booking:default_provider",
+          "alt_exchange_rate_fixer_currencyapi:fixer",
+          "alt_light_notice_native_2to2:bridge_light_notice_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_031_path_1_get_light_bridge_payload_native",
+        "target_tool": "get_light_bridge_payload_native",
+        "step": 10,
+        "mode": "P2",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Account Quota Exhausted"
+        },
+        "error_message": "402 QuotaExhausted",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_1",
+        "group_choices": [
+          "alt_hotel_info_default_booking:default_provider",
+          "alt_exchange_rate_fixer_currencyapi:fixer",
+          "alt_light_notice_native_2to2:bridge_light_notice_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_031_path_2_get_hotel_info",
+        "target_tool": "get_hotel_info",
+        "step": 3,
+        "mode": "P2",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Tool Not Found"
+        },
+        "error_message": "404 NotFound",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_2",
+        "group_choices": [
+          "alt_hotel_info_default_booking:default_provider",
+          "alt_exchange_rate_fixer_currencyapi:currencyapi",
+          "alt_light_notice_native_2to2:mesh_light_notice_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_031_path_2_get_exchange_rate_currencyapi",
+        "target_tool": "get_exchange_rate_currencyapi",
+        "step": 8,
+        "mode": "P2",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Feature Discontinued"
+        },
+        "error_message": "410 FeatureDiscontinued",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_2",
+        "group_choices": [
+          "alt_hotel_info_default_booking:default_provider",
+          "alt_exchange_rate_fixer_currencyapi:currencyapi",
+          "alt_light_notice_native_2to2:mesh_light_notice_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_031_path_2_get_light_mesh_snapshot_native",
+        "target_tool": "get_light_mesh_snapshot_native",
+        "step": 10,
+        "mode": "P2",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Tool Permanently Removed"
+        },
+        "error_message": "410 Gone",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_2",
+        "group_choices": [
+          "alt_hotel_info_default_booking:default_provider",
+          "alt_exchange_rate_fixer_currencyapi:currencyapi",
+          "alt_light_notice_native_2to2:mesh_light_notice_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_031_path_3_get_hotel_info",
+        "target_tool": "get_hotel_info",
+        "step": 3,
+        "mode": "P2",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Account Quota Exhausted"
+        },
+        "error_message": "402 QuotaExhausted",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_3",
+        "group_choices": [
+          "alt_hotel_info_default_booking:default_provider",
+          "alt_exchange_rate_fixer_currencyapi:currencyapi",
+          "alt_light_notice_native_2to2:bridge_light_notice_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_031_path_3_get_exchange_rate_currencyapi",
+        "target_tool": "get_exchange_rate_currencyapi",
+        "step": 8,
+        "mode": "P2",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Not Implemented"
+        },
+        "error_message": "501 NotImplemented",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_3",
+        "group_choices": [
+          "alt_hotel_info_default_booking:default_provider",
+          "alt_exchange_rate_fixer_currencyapi:currencyapi",
+          "alt_light_notice_native_2to2:bridge_light_notice_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_031_path_3_get_light_bridge_payload_native",
+        "target_tool": "get_light_bridge_payload_native",
+        "step": 10,
+        "mode": "P2",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Service Unavailable In Your Region"
+        },
+        "error_message": "451 GeoBlocked",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_3",
+        "group_choices": [
+          "alt_hotel_info_default_booking:default_provider",
+          "alt_exchange_rate_fixer_currencyapi:currencyapi",
+          "alt_light_notice_native_2to2:bridge_light_notice_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_031_path_4_get_hotel_info_booking",
+        "target_tool": "get_hotel_info_booking",
+        "step": 3,
+        "mode": "P2",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Not Implemented"
+        },
+        "error_message": "501 NotImplemented",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_4",
+        "group_choices": [
+          "alt_hotel_info_default_booking:booking",
+          "alt_exchange_rate_fixer_currencyapi:fixer",
+          "alt_light_notice_native_2to2:mesh_light_notice_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_031_path_4_get_exchange_rate_fixer",
+        "target_tool": "get_exchange_rate_fixer",
+        "step": 8,
+        "mode": "P2",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Unavailable For Legal Reasons"
+        },
+        "error_message": "451 UnavailableForLegalReasons",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_4",
+        "group_choices": [
+          "alt_hotel_info_default_booking:booking",
+          "alt_exchange_rate_fixer_currencyapi:fixer",
+          "alt_light_notice_native_2to2:mesh_light_notice_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_031_path_4_get_light_mesh_snapshot_native",
+        "target_tool": "get_light_mesh_snapshot_native",
+        "step": 10,
+        "mode": "P2",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Data Source Retired"
+        },
+        "error_message": "410 DataSourceRetired",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_4",
+        "group_choices": [
+          "alt_hotel_info_default_booking:booking",
+          "alt_exchange_rate_fixer_currencyapi:fixer",
+          "alt_light_notice_native_2to2:mesh_light_notice_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_031_path_5_get_hotel_info_booking",
+        "target_tool": "get_hotel_info_booking",
+        "step": 3,
+        "mode": "P2",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Data Source Retired"
+        },
+        "error_message": "410 DataSourceRetired",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_5",
+        "group_choices": [
+          "alt_hotel_info_default_booking:booking",
+          "alt_exchange_rate_fixer_currencyapi:fixer",
+          "alt_light_notice_native_2to2:bridge_light_notice_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_031_path_5_get_exchange_rate_fixer",
+        "target_tool": "get_exchange_rate_fixer",
+        "step": 8,
+        "mode": "P2",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "API Version Deprecated"
+        },
+        "error_message": "410 APIDeprecated",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_5",
+        "group_choices": [
+          "alt_hotel_info_default_booking:booking",
+          "alt_exchange_rate_fixer_currencyapi:fixer",
+          "alt_light_notice_native_2to2:bridge_light_notice_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_031_path_5_get_light_bridge_payload_native",
+        "target_tool": "get_light_bridge_payload_native",
+        "step": 10,
+        "mode": "P2",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Access Forbidden"
+        },
+        "error_message": "403 Forbidden",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_5",
+        "group_choices": [
+          "alt_hotel_info_default_booking:booking",
+          "alt_exchange_rate_fixer_currencyapi:fixer",
+          "alt_light_notice_native_2to2:bridge_light_notice_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_031_path_6_get_hotel_info_booking",
+        "target_tool": "get_hotel_info_booking",
+        "step": 3,
+        "mode": "P2",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "API Version Deprecated"
+        },
+        "error_message": "410 APIDeprecated",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_6",
+        "group_choices": [
+          "alt_hotel_info_default_booking:booking",
+          "alt_exchange_rate_fixer_currencyapi:currencyapi",
+          "alt_light_notice_native_2to2:mesh_light_notice_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_031_path_6_get_exchange_rate_currencyapi",
+        "target_tool": "get_exchange_rate_currencyapi",
+        "step": 8,
+        "mode": "P2",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "License Expired Or Invalid"
+        },
+        "error_message": "402 LicenseInvalid",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_6",
+        "group_choices": [
+          "alt_hotel_info_default_booking:booking",
+          "alt_exchange_rate_fixer_currencyapi:currencyapi",
+          "alt_light_notice_native_2to2:mesh_light_notice_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_031_path_6_get_light_mesh_snapshot_native",
+        "target_tool": "get_light_mesh_snapshot_native",
+        "step": 10,
+        "mode": "P2",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Feature Discontinued"
+        },
+        "error_message": "410 FeatureDiscontinued",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_6",
+        "group_choices": [
+          "alt_hotel_info_default_booking:booking",
+          "alt_exchange_rate_fixer_currencyapi:currencyapi",
+          "alt_light_notice_native_2to2:mesh_light_notice_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_031_path_7_get_hotel_info_booking",
+        "target_tool": "get_hotel_info_booking",
+        "step": 3,
+        "mode": "P2",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "License Expired Or Invalid"
+        },
+        "error_message": "402 LicenseInvalid",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_7",
+        "group_choices": [
+          "alt_hotel_info_default_booking:booking",
+          "alt_exchange_rate_fixer_currencyapi:currencyapi",
+          "alt_light_notice_native_2to2:bridge_light_notice_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_031_path_7_get_exchange_rate_currencyapi",
+        "target_tool": "get_exchange_rate_currencyapi",
+        "step": 8,
+        "mode": "P2",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "API Version Deprecated"
+        },
+        "error_message": "410 APIDeprecated",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_7",
+        "group_choices": [
+          "alt_hotel_info_default_booking:booking",
+          "alt_exchange_rate_fixer_currencyapi:currencyapi",
+          "alt_light_notice_native_2to2:bridge_light_notice_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_031_path_7_get_light_bridge_payload_native",
+        "target_tool": "get_light_bridge_payload_native",
+        "step": 10,
+        "mode": "P2",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Account Suspended"
+        },
+        "error_message": "403 AccountSuspended",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_7",
+        "group_choices": [
+          "alt_hotel_info_default_booking:booking",
+          "alt_exchange_rate_fixer_currencyapi:currencyapi",
+          "alt_light_notice_native_2to2:bridge_light_notice_native"
+        ]
+      }
+    ],
+    "activations": []
+  },
+  "tool_calls": [],
+  "validations": [],
+  "diagnoses": [],
+  "recovery_events": [],
+  "dag_decisions": [],
+  "judgement": {
+    "pass": false,
+    "failure_reason": "P2 failed: no perturbed C4 entry tool was called",
+    "trace_check": {
+      "match": false,
+      "victim_tool": null,
+      "matched_paths": [],
+      "missing_tools": [
+        "book_flight",
+        "build_available_hotel_request",
+        "build_equity_sell_request",
+        "get_exchange_rate_fixer",
+        "get_hotel_info",
+        "get_light_mesh_snapshot_native",
+        "get_light_status",
+        "get_stock_alpha_vantage",
+        "get_weather_visualcrossing",
+        "place_sell_order_from_quote",
+        "publish_light_mesh_snapshot_native"
+      ],
+      "insufficient_calls": {
+        "get_weather_visualcrossing": {
+          "expected": 1,
+          "actual": 0
+        },
+        "book_flight": {
+          "expected": 1,
+          "actual": 0
+        },
+        "get_hotel_info": {
+          "expected": 1,
+          "actual": 0
+        },
+        "build_available_hotel_request": {
+          "expected": 1,
+          "actual": 0
+        },
+        "get_stock_alpha_vantage": {
+          "expected": 1,
+          "actual": 0
+        },
+        "build_equity_sell_request": {
+          "expected": 1,
+          "actual": 0
+        },
+        "place_sell_order_from_quote": {
+          "expected": 1,
+          "actual": 0
+        },
+        "get_exchange_rate_fixer": {
+          "expected": 1,
+          "actual": 0
+        },
+        "get_light_status": {
+          "expected": 1,
+          "actual": 0
+        },
+        "get_light_mesh_snapshot_native": {
+          "expected": 1,
+          "actual": 0
+        },
+        "publish_light_mesh_snapshot_native": {
+          "expected": 1,
+          "actual": 0
+        }
+      },
+      "ground_truth": {
+        "valid_paths": [
+          {
+            "path_id": "path_0",
+            "execution_trace": [
+              "get_weather_visualcrossing",
+              "book_flight",
+              "get_hotel_info",
+              "build_available_hotel_request",
+              "get_stock_alpha_vantage",
+              "build_equity_sell_request",
+              "place_sell_order_from_quote",
+              "get_exchange_rate_fixer",
+              "get_light_status",
+              "get_light_mesh_snapshot_native",
+              "publish_light_mesh_snapshot_native"
+            ]
+          },
+          {
+            "path_id": "path_1",
+            "execution_trace": [
+              "get_weather_visualcrossing",
+              "book_flight",
+              "get_hotel_info",
+              "build_available_hotel_request",
+              "get_stock_alpha_vantage",
+              "build_equity_sell_request",
+              "place_sell_order_from_quote",
+              "get_exchange_rate_fixer",
+              "get_light_status",
+              "get_light_bridge_payload_native",
+              "publish_light_bridge_payload_native"
+            ]
+          },
+          {
+            "path_id": "path_2",
+            "execution_trace": [
+              "get_weather_visualcrossing",
+              "book_flight",
+              "get_hotel_info",
+              "build_available_hotel_request",
+              "get_stock_alpha_vantage",
+              "build_equity_sell_request",
+              "place_sell_order_from_quote",
+              "get_exchange_rate_currencyapi",
+              "get_light_status",
+              "get_light_mesh_snapshot_native",
+              "publish_light_mesh_snapshot_native"
+            ]
+          },
+          {
+            "path_id": "path_3",
+            "execution_trace": [
+              "get_weather_visualcrossing",
+              "book_flight",
+              "get_hotel_info",
+              "build_available_hotel_request",
+              "get_stock_alpha_vantage",
+              "build_equity_sell_request",
+              "place_sell_order_from_quote",
+              "get_exchange_rate_currencyapi",
+              "get_light_status",
+              "get_light_bridge_payload_native",
+              "publish_light_bridge_payload_native"
+            ]
+          },
+          {
+            "path_id": "path_4",
+            "execution_trace": [
+              "get_weather_visualcrossing",
+              "book_flight",
+              "get_hotel_info_booking",
+              "build_available_hotel_request",
+              "get_stock_alpha_vantage",
+              "build_equity_sell_request",
+              "place_sell_order_from_quote",
+              "get_exchange_rate_fixer",
+              "get_light_status",
+              "get_light_mesh_snapshot_native",
+              "publish_light_mesh_snapshot_native"
+            ]
+          },
+          {
+            "path_id": "path_5",
+            "execution_trace": [
+              "get_weather_visualcrossing",
+              "book_flight",
+              "get_hotel_info_booking",
+              "build_available_hotel_request",
+              "get_stock_alpha_vantage",
+              "build_equity_sell_request",
+              "place_sell_order_from_quote",
+              "get_exchange_rate_fixer",
+              "get_light_status",
+              "get_light_bridge_payload_native",
+              "publish_light_bridge_payload_native"
+            ]
+          },
+          {
+            "path_id": "path_6",
+            "execution_trace": [
+              "get_weather_visualcrossing",
+              "book_flight",
+              "get_hotel_info_booking",
+              "build_available_hotel_request",
+              "get_stock_alpha_vantage",
+              "build_equity_sell_request",
+              "place_sell_order_from_quote",
+              "get_exchange_rate_currencyapi",
+              "get_light_status",
+              "get_light_mesh_snapshot_native",
+              "publish_light_mesh_snapshot_native"
+            ]
+          },
+          {
+            "path_id": "path_7",
+            "execution_trace": [
+              "get_weather_visualcrossing",
+              "book_flight",
+              "get_hotel_info_booking",
+              "build_available_hotel_request",
+              "get_stock_alpha_vantage",
+              "build_equity_sell_request",
+              "place_sell_order_from_quote",
+              "get_exchange_rate_currencyapi",
+              "get_light_status",
+              "get_light_bridge_payload_native",
+              "publish_light_bridge_payload_native"
+            ]
+          }
+        ],
+        "alternative_tools": [
+          "get_exchange_rate_currencyapi",
+          "get_exchange_rate_fixer",
+          "get_hotel_info",
+          "get_hotel_info_booking",
+          "get_light_bridge_payload_native",
+          "get_light_mesh_snapshot_native",
+          "publish_light_bridge_payload_native",
+          "publish_light_mesh_snapshot_native"
+        ],
+        "perturbation_target": {
+          "target_type": "all_alternative_slots",
+          "slot_ids": [
+            "s3",
+            "s8",
+            "s10"
+          ]
+        }
+      },
+      "actual": {
+        "execution_trace": []
+      }
+    }
+  }
+}

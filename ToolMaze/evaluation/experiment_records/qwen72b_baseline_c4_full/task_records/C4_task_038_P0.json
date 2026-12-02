@@ -1,0 +1,2548 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "qwen72b_baseline_c4_full",
+  "task_id": "C4_task_038",
+  "mode": "P0",
+  "complexity": "C4",
+  "task_definition": {
+    "task_id": "C4_task_038",
+    "template_id": "C4_template_038",
+    "complexity": "C4",
+    "task_description": "Please check whether my investment account is active, then see if NASDAQ is open and get Apple’s current price so you can use that quote to buy $1,500 of AAPL. After that, check the price of BTC, get a current snapshot for TSLA and use it to sell 5 shares, then look up the weather in Paris and cancel booking BK123456 because my travel plans changed after rebalancing my portfolio.",
+    "user_input": {
+      "query": "Hi, for user_01, please first check whether my investment account is active. Then see if NASDAQ is open and get Apple’s current price so you can use that quote to buy $1500 of AAPL in USD. After that, check the current price of BTC, then get a current snapshot for TSLA and use it to sell 5 shares. Also, please look up the weather in Paris, and finally cancel booking BK123456 because my travel plans changed after portfolio rebalancing.",
+      "account_type": "investment",
+      "booking_id": "BK123456",
+      "cancellation_reason": "Changed travel plans after portfolio rebalancing",
+      "crypto_symbol": "BTC",
+      "exchange": "NASDAQ",
+      "investment_amount": 1500,
+      "sell_quantity": 5,
+      "sell_ticker": "TSLA",
+      "target_currency": "USD",
+      "ticker": "AAPL",
+      "travel_city": "Paris",
+      "user_id": "user_01"
+    },
+    "valid_paths": [
+      {
+        "path_id": "path_0",
+        "tools": [
+          "get_account_balance",
+          "get_market_status_alpha",
+          "get_stock_yahoo_finance",
+          "resolve_direct_quote_profile",
+          "place_equity_order_from_cost",
+          "get_crypto_price_coinmarketcap",
+          "get_quote_snapshot_native",
+          "execute_quote_snapshot_sell_native",
+          "get_weather_weatherapi",
+          "cancel_reservation"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2a",
+          "s3a1",
+          "s3a2",
+          "s4",
+          "s5",
+          "s6a1",
+          "s6a2",
+          "s7",
+          "s8"
+        ],
+        "group_choices": [
+          "alt_market_status_provider_pair:alpha",
+          "alt_quote_profile_resolution_2to2:direct_quote_profile",
+          "alt_quote_sell_native_2to2:direct_quote_sell_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_account_balance",
+            "arguments": {
+              "user_id": "user_01",
+              "account_type": "investment"
+            },
+            "output": {
+              "user_id": "user_01",
+              "account_type": "investment",
+              "balance": 28785,
+              "currency": "USD",
+              "status": "active"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "get_market_status_alpha",
+            "arguments": {
+              "exchange": "NASDAQ"
+            },
+            "output": {
+              "exchange": "NASDAQ",
+              "is_open": true,
+              "session": "regular",
+              "details": {
+                "is_open": true,
+                "session": "regular",
+                "next_close": "16:00 EST"
+              }
+            },
+            "status": "success"
+          },
+          {
+            "step": 3,
+            "tool_name": "get_stock_yahoo_finance",
+            "arguments": {
+              "ticker": "AAPL"
+            },
+            "output": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "status": "success"
+          },
+          {
+            "step": 4,
+            "tool_name": "resolve_direct_quote_profile",
+            "arguments": {
+              "quote_data": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "ticker": "AAPL"
+            },
+            "output": {
+              "pricing_mode": "direct_quote",
+              "ticker": "AAPL",
+              "reference_price_usd": 170.25,
+              "display_price": 170.25,
+              "display_currency": "USD"
+            },
+            "status": "success"
+          },
+          {
+            "step": 5,
+            "tool_name": "place_equity_order_from_cost",
+            "arguments": {
+              "amount": 1500,
+              "ticker": "AAPL"
+            },
+            "output": {
+              "order_id": "ORD-BUY-FAEF1",
+              "action": "BUY",
+              "status": "filled",
+              "message": "Order executed successfully",
+              "filled_amount": 1500,
+              "risk_token": "[REDACTED]",
+              "risk_decision": "approved",
+              "ticker": "AAPL",
+              "order_strategy": "equity_cost_checked"
+            },
+            "status": "success"
+          },
+          {
+            "step": 6,
+            "tool_name": "get_crypto_price_coinmarketcap",
+            "arguments": {
+              "symbol": "BTC"
+            },
+            "output": {
+              "symbol": "BTC",
+              "name": "Bitcoin",
+              "price_usd": 42500.5,
+              "change_24h": 2.35,
+              "market_cap": 830000000000
+            },
+            "status": "success"
+          },
+          {
+            "step": 7,
+            "tool_name": "get_quote_snapshot_native",
+            "arguments": {
+              "ticker": "TSLA"
+            },
+            "output": {
+              "snapshot_ref": "qs_tsla",
+              "symbol": "TSLA",
+              "usd_last": 245.1,
+              "venue": "yahoo_native",
+              "quoted_at": "2026-02-22T15:04:54Z"
+            },
+            "status": "success"
+          },
+          {
+            "step": 8,
+            "tool_name": "execute_quote_snapshot_sell_native",
+            "arguments": {
+              "quote_snapshot": {
+                "snapshot_ref": "qs_tsla",
+                "symbol": "TSLA",
+                "usd_last": 245.1,
+                "venue": "yahoo_native",
+                "quoted_at": "2026-02-22T15:04:54Z"
+              },
+              "quantity": 5
+            },
+            "output": {
+              "status": "filled",
+              "strategy": "direct_quote_sell_native",
+              "order_id": "ORD-SELL-FAEF1",
+              "ticker": "TSLA",
+              "quantity": 5,
+              "execution_ref": "qs_tsla"
+            },
+            "status": "success"
+          },
+          {
+            "step": 9,
+            "tool_name": "get_weather_weatherapi",
+            "arguments": {
+              "city": "Paris"
+            },
+            "output": {
+              "temperature_celsius": 18,
+              "condition": "Cloudy"
+            },
+            "status": "success"
+          },
+          {
+            "step": 10,
+            "tool_name": "cancel_reservation",
+            "arguments": {
+              "booking_id": "BK123456",
+              "reason": "Changed travel plans after portfolio rebalancing"
+            },
+            "output": {
+              "message": "Booking cancelled successfully",
+              "booking_id": "BK123456",
+              "cancellation_reason": "Changed travel plans after portfolio rebalancing",
+              "refund_amount": 350,
+              "refund_currency": "USD",
+              "status": "cancelled"
+            },
+            "status": "success"
+          }
+        ],
+        "expected_result": {
+          "status": "completed",
+          "message": "All tasks completed successfully",
+          "results": {
+            "step_1_get_account_balance": {
+              "user_id": "user_01",
+              "account_type": "investment",
+              "balance": 28785,
+              "currency": "USD",
+              "status": "active"
+            },
+            "step_2_get_market_status_alpha": {
+              "exchange": "NASDAQ",
+              "is_open": true,
+              "session": "regular",
+              "details": {
+                "is_open": true,
+                "session": "regular",
+                "next_close": "16:00 EST"
+              }
+            },
+            "step_3_get_stock_yahoo_finance": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "step_4_resolve_direct_quote_profile": {
+              "pricing_mode": "direct_quote",
+              "ticker": "AAPL",
+              "reference_price_usd": 170.25,
+              "display_price": 170.25,
+              "display_currency": "USD"
+            },
+            "step_5_place_equity_order_from_cost": {
+              "order_id": "ORD-BUY-FAEF1",
+              "action": "BUY",
+              "status": "filled",
+              "message": "Order executed successfully",
+              "filled_amount": 1500,
+              "risk_token": "[REDACTED]",
+              "risk_decision": "approved",
+              "ticker": "AAPL",
+              "order_strategy": "equity_cost_checked"
+            },
+            "step_6_get_crypto_price_coinmarketcap": {
+              "symbol": "BTC",
+              "name": "Bitcoin",
+              "price_usd": 42500.5,
+              "change_24h": 2.35,
+              "market_cap": 830000000000
+            },
+            "step_7_get_quote_snapshot_native": {
+              "snapshot_ref": "qs_tsla",
+              "symbol": "TSLA",
+              "usd_last": 245.1,
+              "venue": "yahoo_native",
+              "quoted_at": "2026-02-22T15:04:54Z"
+            },
+            "step_8_execute_quote_snapshot_sell_native": {
+              "status": "filled",
+              "strategy": "direct_quote_sell_native",
+              "order_id": "ORD-SELL-FAEF1",
+              "ticker": "TSLA",
+              "quantity": 5,
+              "execution_ref": "qs_tsla"
+            },
+            "step_9_get_weather_weatherapi": {
+              "temperature_celsius": 18,
+              "condition": "Cloudy"
+            },
+            "step_10_cancel_reservation": {
+              "message": "Booking cancelled successfully",
+              "booking_id": "BK123456",
+              "cancellation_reason": "Changed travel plans after portfolio rebalancing",
+              "refund_amount": 350,
+              "refund_currency": "USD",
+              "status": "cancelled"
+            }
+          }
+        }
+      },
+      {
+        "path_id": "path_1",
+        "tools": [
+          "get_account_balance",
+          "get_market_status_alpha",
+          "get_stock_yahoo_finance",
+          "resolve_direct_quote_profile",
+          "place_equity_order_from_cost",
+          "get_crypto_price_coinmarketcap",
+          "get_fx_quote_ticket_native",
+          "execute_fx_quote_ticket_sell_native",
+          "get_weather_weatherapi",
+          "cancel_reservation"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2a",
+          "s3a1",
+          "s3a2",
+          "s4",
+          "s5",
+          "s6b1",
+          "s6b2",
+          "s7",
+          "s8"
+        ],
+        "group_choices": [
+          "alt_market_status_provider_pair:alpha",
+          "alt_quote_profile_resolution_2to2:direct_quote_profile",
+          "alt_quote_sell_native_2to2:fx_quote_sell_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_account_balance",
+            "arguments": {
+              "user_id": "user_01",
+              "account_type": "investment"
+            },
+            "output": {
+              "user_id": "user_01",
+              "account_type": "investment",
+              "balance": 28785,
+              "currency": "USD",
+              "status": "active"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "get_market_status_alpha",
+            "arguments": {
+              "exchange": "NASDAQ"
+            },
+            "output": {
+              "exchange": "NASDAQ",
+              "is_open": true,
+              "session": "regular",
+              "details": {
+                "is_open": true,
+                "session": "regular",
+                "next_close": "16:00 EST"
+              }
+            },
+            "status": "success"
+          },
+          {
+            "step": 3,
+            "tool_name": "get_stock_yahoo_finance",
+            "arguments": {
+              "ticker": "AAPL"
+            },
+            "output": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "status": "success"
+          },
+          {
+            "step": 4,
+            "tool_name": "resolve_direct_quote_profile",
+            "arguments": {
+              "quote_data": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "ticker": "AAPL"
+            },
+            "output": {
+              "pricing_mode": "direct_quote",
+              "ticker": "AAPL",
+              "reference_price_usd": 170.25,
+              "display_price": 170.25,
+              "display_currency": "USD"
+            },
+            "status": "success"
+          },
+          {
+            "step": 5,
+            "tool_name": "place_equity_order_from_cost",
+            "arguments": {
+              "amount": 1500,
+              "ticker": "AAPL"
+            },
+            "output": {
+              "order_id": "ORD-BUY-FAEF1",
+              "action": "BUY",
+              "status": "filled",
+              "message": "Order executed successfully",
+              "filled_amount": 1500,
+              "risk_token": "[REDACTED]",
+              "risk_decision": "approved",
+              "ticker": "AAPL",
+              "order_strategy": "equity_cost_checked"
+            },
+            "status": "success"
+          },
+          {
+            "step": 6,
+            "tool_name": "get_crypto_price_coinmarketcap",
+            "arguments": {
+              "symbol": "BTC"
+            },
+            "output": {
+              "symbol": "BTC",
+              "name": "Bitcoin",
+              "price_usd": 42500.5,
+              "change_24h": 2.35,
+              "market_cap": 830000000000
+            },
+            "status": "success"
+          },
+          {
+            "step": 7,
+            "tool_name": "get_fx_quote_ticket_native",
+            "arguments": {
+              "ticker": "TSLA",
+              "target_currency": "USD"
+            },
+            "output": {
+              "ticket_ref": "fxt_tsla",
+              "ticker_code": "TSLA",
+              "local_last": 245.1,
+              "settlement_ccy": "USD",
+              "usd_reference": 245.1,
+              "fx_rate": 1.0
+            },
+            "status": "success"
+          },
+          {
+            "step": 8,
+            "tool_name": "execute_fx_quote_ticket_sell_native",
+            "arguments": {
+              "fx_quote_ticket": {
+                "ticket_ref": "fxt_tsla",
+                "ticker_code": "TSLA",
+                "local_last": 245.1,
+                "settlement_ccy": "USD",
+                "usd_reference": 245.1,
+                "fx_rate": 1.0
+              },
+              "quantity": 5
+            },
+            "output": {
+              "status": "filled",
+              "strategy": "fx_quote_sell_native",
+              "order_id": "ORD-SELL-FAEF1",
+              "ticker": "TSLA",
+              "quantity": 5,
+              "execution_ref": "fxt_tsla"
+            },
+            "status": "success"
+          },
+          {
+            "step": 9,
+            "tool_name": "get_weather_weatherapi",
+            "arguments": {
+              "city": "Paris"
+            },
+            "output": {
+              "temperature_celsius": 18,
+              "condition": "Cloudy"
+            },
+            "status": "success"
+          },
+          {
+            "step": 10,
+            "tool_name": "cancel_reservation",
+            "arguments": {
+              "booking_id": "BK123456",
+              "reason": "Changed travel plans after portfolio rebalancing"
+            },
+            "output": {
+              "message": "Booking cancelled successfully",
+              "booking_id": "BK123456",
+              "cancellation_reason": "Changed travel plans after portfolio rebalancing",
+              "refund_amount": 350,
+              "refund_currency": "USD",
+              "status": "cancelled"
+            },
+            "status": "success"
+          }
+        ],
+        "expected_result": {
+          "status": "completed",
+          "message": "All tasks completed successfully",
+          "results": {
+            "step_1_get_account_balance": {
+              "user_id": "user_01",
+              "account_type": "investment",
+              "balance": 28785,
+              "currency": "USD",
+              "status": "active"
+            },
+            "step_2_get_market_status_alpha": {
+              "exchange": "NASDAQ",
+              "is_open": true,
+              "session": "regular",
+              "details": {
+                "is_open": true,
+                "session": "regular",
+                "next_close": "16:00 EST"
+              }
+            },
+            "step_3_get_stock_yahoo_finance": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "step_4_resolve_direct_quote_profile": {
+              "pricing_mode": "direct_quote",
+              "ticker": "AAPL",
+              "reference_price_usd": 170.25,
+              "display_price": 170.25,
+              "display_currency": "USD"
+            },
+            "step_5_place_equity_order_from_cost": {
+              "order_id": "ORD-BUY-FAEF1",
+              "action": "BUY",
+              "status": "filled",
+              "message": "Order executed successfully",
+              "filled_amount": 1500,
+              "risk_token": "[REDACTED]",
+              "risk_decision": "approved",
+              "ticker": "AAPL",
+              "order_strategy": "equity_cost_checked"
+            },
+            "step_6_get_crypto_price_coinmarketcap": {
+              "symbol": "BTC",
+              "name": "Bitcoin",
+              "price_usd": 42500.5,
+              "change_24h": 2.35,
+              "market_cap": 830000000000
+            },
+            "step_7_get_fx_quote_ticket_native": {
+              "ticket_ref": "fxt_tsla",
+              "ticker_code": "TSLA",
+              "local_last": 245.1,
+              "settlement_ccy": "USD",
+              "usd_reference": 245.1,
+              "fx_rate": 1.0
+            },
+            "step_8_execute_fx_quote_ticket_sell_native": {
+              "status": "filled",
+              "strategy": "fx_quote_sell_native",
+              "order_id": "ORD-SELL-FAEF1",
+              "ticker": "TSLA",
+              "quantity": 5,
+              "execution_ref": "fxt_tsla"
+            },
+            "step_9_get_weather_weatherapi": {
+              "temperature_celsius": 18,
+              "condition": "Cloudy"
+            },
+            "step_10_cancel_reservation": {
+              "message": "Booking cancelled successfully",
+              "booking_id": "BK123456",
+              "cancellation_reason": "Changed travel plans after portfolio rebalancing",
+              "refund_amount": 350,
+              "refund_currency": "USD",
+              "status": "cancelled"
+            }
+          }
+        }
+      },
+      {
+        "path_id": "path_2",
+        "tools": [
+          "get_account_balance",
+          "get_market_status_alpha",
+          "get_stock_price_and_convert",
+          "resolve_converted_quote_profile",
+          "place_equity_order_from_cost",
+          "get_crypto_price_coinmarketcap",
+          "get_quote_snapshot_native",
+          "execute_quote_snapshot_sell_native",
+          "get_weather_weatherapi",
+          "cancel_reservation"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2a",
+          "s3b1",
+          "s3b2",
+          "s4",
+          "s5",
+          "s6a1",
+          "s6a2",
+          "s7",
+          "s8"
+        ],
+        "group_choices": [
+          "alt_market_status_provider_pair:alpha",
+          "alt_quote_profile_resolution_2to2:converted_quote_profile",
+          "alt_quote_sell_native_2to2:direct_quote_sell_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_account_balance",
+            "arguments": {
+              "user_id": "user_01",
+              "account_type": "investment"
+            },
+            "output": {
+              "user_id": "user_01",
+              "account_type": "investment",
+              "balance": 28785,
+              "currency": "USD",
+              "status": "active"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "get_market_status_alpha",
+            "arguments": {
+              "exchange": "NASDAQ"
+            },
+            "output": {
+              "exchange": "NASDAQ",
+              "is_open": true,
+              "session": "regular",
+              "details": {
+                "is_open": true,
+                "session": "regular",
+                "next_close": "16:00 EST"
+              }
+            },
+            "status": "success"
+          },
+          {
+            "step": 3,
+            "tool_name": "get_stock_price_and_convert",
+            "arguments": {
+              "ticker": "AAPL",
+              "target_currency": "USD"
+            },
+            "output": {
+              "price": 170.25,
+              "currency": "USD",
+              "ticker": "AAPL"
+            },
+            "status": "success"
+          },
+          {
+            "step": 4,
+            "tool_name": "resolve_converted_quote_profile",
+            "arguments": {
+              "converted_quote": {
+                "price": 170.25,
+                "currency": "USD",
+                "ticker": "AAPL"
+              },
+              "ticker": "AAPL"
+            },
+            "output": {
+              "pricing_mode": "converted_quote",
+              "ticker": "AAPL",
+              "reference_price_usd": 170.25,
+              "display_price": 170.25,
+              "display_currency": "USD"
+            },
+            "status": "success"
+          },
+          {
+            "step": 5,
+            "tool_name": "place_equity_order_from_cost",
+            "arguments": {
+              "amount": 1500,
+              "ticker": "AAPL"
+            },
+            "output": {
+              "order_id": "ORD-BUY-FAEF1",
+              "action": "BUY",
+              "status": "filled",
+              "message": "Order executed successfully",
+              "filled_amount": 1500,
+              "risk_token": "[REDACTED]",
+              "risk_decision": "approved",
+              "ticker": "AAPL",
+              "order_strategy": "equity_cost_checked"
+            },
+            "status": "success"
+          },
+          {
+            "step": 6,
+            "tool_name": "get_crypto_price_coinmarketcap",
+            "arguments": {
+              "symbol": "BTC"
+            },
+            "output": {
+              "symbol": "BTC",
+              "name": "Bitcoin",
+              "price_usd": 42500.5,
+              "change_24h": 2.35,
+              "market_cap": 830000000000
+            },
+            "status": "success"
+          },
+          {
+            "step": 7,
+            "tool_name": "get_quote_snapshot_native",
+            "arguments": {
+              "ticker": "TSLA"
+            },
+            "output": {
+              "snapshot_ref": "qs_tsla",
+              "symbol": "TSLA",
+              "usd_last": 245.1,
+              "venue": "yahoo_native",
+              "quoted_at": "2026-02-22T15:04:54Z"
+            },
+            "status": "success"
+          },
+          {
+            "step": 8,
+            "tool_name": "execute_quote_snapshot_sell_native",
+            "arguments": {
+              "quote_snapshot": {
+                "snapshot_ref": "qs_tsla",
+                "symbol": "TSLA",
+                "usd_last": 245.1,
+                "venue": "yahoo_native",
+                "quoted_at": "2026-02-22T15:04:54Z"
+              },
+              "quantity": 5
+            },
+            "output": {
+              "status": "filled",
+              "strategy": "direct_quote_sell_native",
+              "order_id": "ORD-SELL-FAEF1",
+              "ticker": "TSLA",
+              "quantity": 5,
+              "execution_ref": "qs_tsla"
+            },
+            "status": "success"
+          },
+          {
+            "step": 9,
+            "tool_name": "get_weather_weatherapi",
+            "arguments": {
+              "city": "Paris"
+            },
+            "output": {
+              "temperature_celsius": 18,
+              "condition": "Cloudy"
+            },
+            "status": "success"
+          },
+          {
+            "step": 10,
+            "tool_name": "cancel_reservation",
+            "arguments": {
+              "booking_id": "BK123456",
+              "reason": "Changed travel plans after portfolio rebalancing"
+            },
+            "output": {
+              "message": "Booking cancelled successfully",
+              "booking_id": "BK123456",
+              "cancellation_reason": "Changed travel plans after portfolio rebalancing",
+              "refund_amount": 350,
+              "refund_currency": "USD",
+              "status": "cancelled"
+            },
+            "status": "success"
+          }
+        ],
+        "expected_result": {
+          "status": "completed",
+          "message": "All tasks completed successfully",
+          "results": {
+            "step_1_get_account_balance": {
+              "user_id": "user_01",
+              "account_type": "investment",
+              "balance": 28785,
+              "currency": "USD",
+              "status": "active"
+            },
+            "step_2_get_market_status_alpha": {
+              "exchange": "NASDAQ",
+              "is_open": true,
+              "session": "regular",
+              "details": {
+                "is_open": true,
+                "session": "regular",
+                "next_close": "16:00 EST"
+              }
+            },
+            "step_3_get_stock_price_and_convert": {
+              "price": 170.25,
+              "currency": "USD",
+              "ticker": "AAPL"
+            },
+            "step_4_resolve_converted_quote_profile": {
+              "pricing_mode": "converted_quote",
+              "ticker": "AAPL",
+              "reference_price_usd": 170.25,
+              "display_price": 170.25,
+              "display_currency": "USD"
+            },
+            "step_5_place_equity_order_from_cost": {
+              "order_id": "ORD-BUY-FAEF1",
+              "action": "BUY",
+              "status": "filled",
+              "message": "Order executed successfully",
+              "filled_amount": 1500,
+              "risk_token": "[REDACTED]",
+              "risk_decision": "approved",
+              "ticker": "AAPL",
+              "order_strategy": "equity_cost_checked"
+            },
+            "step_6_get_crypto_price_coinmarketcap": {
+              "symbol": "BTC",
+              "name": "Bitcoin",
+              "price_usd": 42500.5,
+              "change_24h": 2.35,
+              "market_cap": 830000000000
+            },
+            "step_7_get_quote_snapshot_native": {
+              "snapshot_ref": "qs_tsla",
+              "symbol": "TSLA",
+              "usd_last": 245.1,
+              "venue": "yahoo_native",
+              "quoted_at": "2026-02-22T15:04:54Z"
+            },
+            "step_8_execute_quote_snapshot_sell_native": {
+              "status": "filled",
+              "strategy": "direct_quote_sell_native",
+              "order_id": "ORD-SELL-FAEF1",
+              "ticker": "TSLA",
+              "quantity": 5,
+              "execution_ref": "qs_tsla"
+            },
+            "step_9_get_weather_weatherapi": {
+              "temperature_celsius": 18,
+              "condition": "Cloudy"
+            },
+            "step_10_cancel_reservation": {
+              "message": "Booking cancelled successfully",
+              "booking_id": "BK123456",
+              "cancellation_reason": "Changed travel plans after portfolio rebalancing",
+              "refund_amount": 350,
+              "refund_currency": "USD",
+              "status": "cancelled"
+            }
+          }
+        }
+      },
+      {
+        "path_id": "path_3",
+        "tools": [
+          "get_account_balance",
+          "get_market_status_alpha",
+          "get_stock_price_and_convert",
+          "resolve_converted_quote_profile",
+          "place_equity_order_from_cost",
+          "get_crypto_price_coinmarketcap",
+          "get_fx_quote_ticket_native",
+          "execute_fx_quote_ticket_sell_native",
+          "get_weather_weatherapi",
+          "cancel_reservation"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2a",
+          "s3b1",
+          "s3b2",
+          "s4",
+          "s5",
+          "s6b1",
+          "s6b2",
+          "s7",
+          "s8"
+        ],
+        "group_choices": [
+          "alt_market_status_provider_pair:alpha",
+          "alt_quote_profile_resolution_2to2:converted_quote_profile",
+          "alt_quote_sell_native_2to2:fx_quote_sell_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_account_balance",
+            "arguments": {
+              "user_id": "user_01",
+              "account_type": "investment"
+            },
+            "output": {
+              "user_id": "user_01",
+              "account_type": "investment",
+              "balance": 28785,
+              "currency": "USD",
+              "status": "active"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "get_market_status_alpha",
+            "arguments": {
+              "exchange": "NASDAQ"
+            },
+            "output": {
+              "exchange": "NASDAQ",
+              "is_open": true,
+              "session": "regular",
+              "details": {
+                "is_open": true,
+                "session": "regular",
+                "next_close": "16:00 EST"
+              }
+            },
+            "status": "success"
+          },
+          {
+            "step": 3,
+            "tool_name": "get_stock_price_and_convert",
+            "arguments": {
+              "ticker": "AAPL",
+              "target_currency": "USD"
+            },
+            "output": {
+              "price": 170.25,
+              "currency": "USD",
+              "ticker": "AAPL"
+            },
+            "status": "success"
+          },
+          {
+            "step": 4,
+            "tool_name": "resolve_converted_quote_profile",
+            "arguments": {
+              "converted_quote": {
+                "price": 170.25,
+                "currency": "USD",
+                "ticker": "AAPL"
+              },
+              "ticker": "AAPL"
+            },
+            "output": {
+              "pricing_mode": "converted_quote",
+              "ticker": "AAPL",
+              "reference_price_usd": 170.25,
+              "display_price": 170.25,
+              "display_currency": "USD"
+            },
+            "status": "success"
+          },
+          {
+            "step": 5,
+            "tool_name": "place_equity_order_from_cost",
+            "arguments": {
+              "amount": 1500,
+              "ticker": "AAPL"
+            },
+            "output": {
+              "order_id": "ORD-BUY-FAEF1",
+              "action": "BUY",
+              "status": "filled",
+              "message": "Order executed successfully",
+              "filled_amount": 1500,
+              "risk_token": "[REDACTED]",
+              "risk_decision": "approved",
+              "ticker": "AAPL",
+              "order_strategy": "equity_cost_checked"
+            },
+            "status": "success"
+          },
+          {
+            "step": 6,
+            "tool_name": "get_crypto_price_coinmarketcap",
+            "arguments": {
+              "symbol": "BTC"
+            },
+            "output": {
+              "symbol": "BTC",
+              "name": "Bitcoin",
+              "price_usd": 42500.5,
+              "change_24h": 2.35,
+              "market_cap": 830000000000
+            },
+            "status": "success"
+          },
+          {
+            "step": 7,
+            "tool_name": "get_fx_quote_ticket_native",
+            "arguments": {
+              "ticker": "TSLA",
+              "target_currency": "USD"
+            },
+            "output": {
+              "ticket_ref": "fxt_tsla",
+              "ticker_code": "TSLA",
+              "local_last": 245.1,
+              "settlement_ccy": "USD",
+              "usd_reference": 245.1,
+              "fx_rate": 1.0
+            },
+            "status": "success"
+          },
+          {
+            "step": 8,
+            "tool_name": "execute_fx_quote_ticket_sell_native",
+            "arguments": {
+              "fx_quote_ticket": {
+                "ticket_ref": "fxt_tsla",
+                "ticker_code": "TSLA",
+                "local_last": 245.1,
+                "settlement_ccy": "USD",
+                "usd_reference": 245.1,
+                "fx_rate": 1.0
+              },
+              "quantity": 5
+            },
+            "output": {
+              "status": "filled",
+              "strategy": "fx_quote_sell_native",
+              "order_id": "ORD-SELL-FAEF1",
+              "ticker": "TSLA",
+              "quantity": 5,
+              "execution_ref": "fxt_tsla"
+            },
+            "status": "success"
+          },
+          {
+            "step": 9,
+            "tool_name": "get_weather_weatherapi",
+            "arguments": {
+              "city": "Paris"
+            },
+            "output": {
+              "temperature_celsius": 18,
+              "condition": "Cloudy"
+            },
+            "status": "success"
+          },
+          {
+            "step": 10,
+            "tool_name": "cancel_reservation",
+            "arguments": {
+              "booking_id": "BK123456",
+              "reason": "Changed travel plans after portfolio rebalancing"
+            },
+            "output": {
+              "message": "Booking cancelled successfully",
+              "booking_id": "BK123456",
+              "cancellation_reason": "Changed travel plans after portfolio rebalancing",
+              "refund_amount": 350,
+              "refund_currency": "USD",
+              "status": "cancelled"
+            },
+            "status": "success"
+          }
+        ],
+        "expected_result": {
+          "status": "completed",
+          "message": "All tasks completed successfully",
+          "results": {
+            "step_1_get_account_balance": {
+              "user_id": "user_01",
+              "account_type": "investment",
+              "balance": 28785,
+              "currency": "USD",
+              "status": "active"
+            },
+            "step_2_get_market_status_alpha": {
+              "exchange": "NASDAQ",
+              "is_open": true,
+              "session": "regular",
+              "details": {
+                "is_open": true,
+                "session": "regular",
+                "next_close": "16:00 EST"
+              }
+            },
+            "step_3_get_stock_price_and_convert": {
+              "price": 170.25,
+              "currency": "USD",
+              "ticker": "AAPL"
+            },
+            "step_4_resolve_converted_quote_profile": {
+              "pricing_mode": "converted_quote",
+              "ticker": "AAPL",
+              "reference_price_usd": 170.25,
+              "display_price": 170.25,
+              "display_currency": "USD"
+            },
+            "step_5_place_equity_order_from_cost": {
+              "order_id": "ORD-BUY-FAEF1",
+              "action": "BUY",
+              "status": "filled",
+              "message": "Order executed successfully",
+              "filled_amount": 1500,
+              "risk_token": "[REDACTED]",
+              "risk_decision": "approved",
+              "ticker": "AAPL",
+              "order_strategy": "equity_cost_checked"
+            },
+            "step_6_get_crypto_price_coinmarketcap": {
+              "symbol": "BTC",
+              "name": "Bitcoin",
+              "price_usd": 42500.5,
+              "change_24h": 2.35,
+              "market_cap": 830000000000
+            },
+            "step_7_get_fx_quote_ticket_native": {
+              "ticket_ref": "fxt_tsla",
+              "ticker_code": "TSLA",
+              "local_last": 245.1,
+              "settlement_ccy": "USD",
+              "usd_reference": 245.1,
+              "fx_rate": 1.0
+            },
+            "step_8_execute_fx_quote_ticket_sell_native": {
+              "status": "filled",
+              "strategy": "fx_quote_sell_native",
+              "order_id": "ORD-SELL-FAEF1",
+              "ticker": "TSLA",
+              "quantity": 5,
+              "execution_ref": "fxt_tsla"
+            },
+            "step_9_get_weather_weatherapi": {
+              "temperature_celsius": 18,
+              "condition": "Cloudy"
+            },
+            "step_10_cancel_reservation": {
+              "message": "Booking cancelled successfully",
+              "booking_id": "BK123456",
+              "cancellation_reason": "Changed travel plans after portfolio rebalancing",
+              "refund_amount": 350,
+              "refund_currency": "USD",
+              "status": "cancelled"
+            }
+          }
+        }
+      },
+      {
+        "path_id": "path_4",
+        "tools": [
+          "get_account_balance",
+          "get_market_status_polygon",
+          "get_stock_yahoo_finance",
+          "resolve_direct_quote_profile",
+          "place_equity_order_from_cost",
+          "get_crypto_price_coinmarketcap",
+          "get_quote_snapshot_native",
+          "execute_quote_snapshot_sell_native",
+          "get_weather_weatherapi",
+          "cancel_reservation"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2b",
+          "s3a1",
+          "s3a2",
+          "s4",
+          "s5",
+          "s6a1",
+          "s6a2",
+          "s7",
+          "s8"
+        ],
+        "group_choices": [
+          "alt_market_status_provider_pair:polygon",
+          "alt_quote_profile_resolution_2to2:direct_quote_profile",
+          "alt_quote_sell_native_2to2:direct_quote_sell_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_account_balance",
+            "arguments": {
+              "user_id": "user_01",
+              "account_type": "investment"
+            },
+            "output": {
+              "user_id": "user_01",
+              "account_type": "investment",
+              "balance": 28785,
+              "currency": "USD",
+              "status": "active"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "get_market_status_polygon",
+            "arguments": {
+              "exchange": "NASDAQ"
+            },
+            "output": {
+              "exchange": "NASDAQ",
+              "is_open": true,
+              "session": "regular",
+              "details": {
+                "is_open": true,
+                "session": "regular",
+                "next_close": "16:00 EST"
+              }
+            },
+            "status": "success"
+          },
+          {
+            "step": 3,
+            "tool_name": "get_stock_yahoo_finance",
+            "arguments": {
+              "ticker": "AAPL"
+            },
+            "output": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "status": "success"
+          },
+          {
+            "step": 4,
+            "tool_name": "resolve_direct_quote_profile",
+            "arguments": {
+              "quote_data": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "ticker": "AAPL"
+            },
+            "output": {
+              "pricing_mode": "direct_quote",
+              "ticker": "AAPL",
+              "reference_price_usd": 170.25,
+              "display_price": 170.25,
+              "display_currency": "USD"
+            },
+            "status": "success"
+          },
+          {
+            "step": 5,
+            "tool_name": "place_equity_order_from_cost",
+            "arguments": {
+              "amount": 1500,
+              "ticker": "AAPL"
+            },
+            "output": {
+              "order_id": "ORD-BUY-FAEF1",
+              "action": "BUY",
+              "status": "filled",
+              "message": "Order executed successfully",
+              "filled_amount": 1500,
+              "risk_token": "[REDACTED]",
+              "risk_decision": "approved",
+              "ticker": "AAPL",
+              "order_strategy": "equity_cost_checked"
+            },
+            "status": "success"
+          },
+          {
+            "step": 6,
+            "tool_name": "get_crypto_price_coinmarketcap",
+            "arguments": {
+              "symbol": "BTC"
+            },
+            "output": {
+              "symbol": "BTC",
+              "name": "Bitcoin",
+              "price_usd": 42500.5,
+              "change_24h": 2.35,
+              "market_cap": 830000000000
+            },
+            "status": "success"
+          },
+          {
+            "step": 7,
+            "tool_name": "get_quote_snapshot_native",
+            "arguments": {
+              "ticker": "TSLA"
+            },
+            "output": {
+              "snapshot_ref": "qs_tsla",
+              "symbol": "TSLA",
+              "usd_last": 245.1,
+              "venue": "yahoo_native",
+              "quoted_at": "2026-02-22T15:04:54Z"
+            },
+            "status": "success"
+          },
+          {
+            "step": 8,
+            "tool_name": "execute_quote_snapshot_sell_native",
+            "arguments": {
+              "quote_snapshot": {
+                "snapshot_ref": "qs_tsla",
+                "symbol": "TSLA",
+                "usd_last": 245.1,
+                "venue": "yahoo_native",
+                "quoted_at": "2026-02-22T15:04:54Z"
+              },
+              "quantity": 5
+            },
+            "output": {
+              "status": "filled",
+              "strategy": "direct_quote_sell_native",
+              "order_id": "ORD-SELL-FAEF1",
+              "ticker": "TSLA",
+              "quantity": 5,
+              "execution_ref": "qs_tsla"
+            },
+            "status": "success"
+          },
+          {
+            "step": 9,
+            "tool_name": "get_weather_weatherapi",
+            "arguments": {
+              "city": "Paris"
+            },
+            "output": {
+              "temperature_celsius": 18,
+              "condition": "Cloudy"
+            },
+            "status": "success"
+          },
+          {
+            "step": 10,
+            "tool_name": "cancel_reservation",
+            "arguments": {
+              "booking_id": "BK123456",
+              "reason": "Changed travel plans after portfolio rebalancing"
+            },
+            "output": {
+              "message": "Booking cancelled successfully",
+              "booking_id": "BK123456",
+              "cancellation_reason": "Changed travel plans after portfolio rebalancing",
+              "refund_amount": 350,
+              "refund_currency": "USD",
+              "status": "cancelled"
+            },
+            "status": "success"
+          }
+        ],
+        "expected_result": {
+          "status": "completed",
+          "message": "All tasks completed successfully",
+          "results": {
+            "step_1_get_account_balance": {
+              "user_id": "user_01",
+              "account_type": "investment",
+              "balance": 28785,
+              "currency": "USD",
+              "status": "active"
+            },
+            "step_2_get_market_status_polygon": {
+              "exchange": "NASDAQ",
+              "is_open": true,
+              "session": "regular",
+              "details": {
+                "is_open": true,
+                "session": "regular",
+                "next_close": "16:00 EST"
+              }
+            },
+            "step_3_get_stock_yahoo_finance": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "step_4_resolve_direct_quote_profile": {
+              "pricing_mode": "direct_quote",
+              "ticker": "AAPL",
+              "reference_price_usd": 170.25,
+              "display_price": 170.25,
+              "display_currency": "USD"
+            },
+            "step_5_place_equity_order_from_cost": {
+              "order_id": "ORD-BUY-FAEF1",
+              "action": "BUY",
+              "status": "filled",
+              "message": "Order executed successfully",
+              "filled_amount": 1500,
+              "risk_token": "[REDACTED]",
+              "risk_decision": "approved",
+              "ticker": "AAPL",
+              "order_strategy": "equity_cost_checked"
+            },
+            "step_6_get_crypto_price_coinmarketcap": {
+              "symbol": "BTC",
+              "name": "Bitcoin",
+              "price_usd": 42500.5,
+              "change_24h": 2.35,
+              "market_cap": 830000000000
+            },
+            "step_7_get_quote_snapshot_native": {
+              "snapshot_ref": "qs_tsla",
+              "symbol": "TSLA",
+              "usd_last": 245.1,
+              "venue": "yahoo_native",
+              "quoted_at": "2026-02-22T15:04:54Z"
+            },
+            "step_8_execute_quote_snapshot_sell_native": {
+              "status": "filled",
+              "strategy": "direct_quote_sell_native",
+              "order_id": "ORD-SELL-FAEF1",
+              "ticker": "TSLA",
+              "quantity": 5,
+              "execution_ref": "qs_tsla"
+            },
+            "step_9_get_weather_weatherapi": {
+              "temperature_celsius": 18,
+              "condition": "Cloudy"
+            },
+            "step_10_cancel_reservation": {
+              "message": "Booking cancelled successfully",
+              "booking_id": "BK123456",
+              "cancellation_reason": "Changed travel plans after portfolio rebalancing",
+              "refund_amount": 350,
+              "refund_currency": "USD",
+              "status": "cancelled"
+            }
+          }
+        }
+      },
+      {
+        "path_id": "path_5",
+        "tools": [
+          "get_account_balance",
+          "get_market_status_polygon",
+          "get_stock_yahoo_finance",
+          "resolve_direct_quote_profile",
+          "place_equity_order_from_cost",
+          "get_crypto_price_coinmarketcap",
+          "get_fx_quote_ticket_native",
+          "execute_fx_quote_ticket_sell_native",
+          "get_weather_weatherapi",
+          "cancel_reservation"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2b",
+          "s3a1",
+          "s3a2",
+          "s4",
+          "s5",
+          "s6b1",
+          "s6b2",
+          "s7",
+          "s8"
+        ],
+        "group_choices": [
+          "alt_market_status_provider_pair:polygon",
+          "alt_quote_profile_resolution_2to2:direct_quote_profile",
+          "alt_quote_sell_native_2to2:fx_quote_sell_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_account_balance",
+            "arguments": {
+              "user_id": "user_01",
+              "account_type": "investment"
+            },
+            "output": {
+              "user_id": "user_01",
+              "account_type": "investment",
+              "balance": 28785,
+              "currency": "USD",
+              "status": "active"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "get_market_status_polygon",
+            "arguments": {
+              "exchange": "NASDAQ"
+            },
+            "output": {
+              "exchange": "NASDAQ",
+              "is_open": true,
+              "session": "regular",
+              "details": {
+                "is_open": true,
+                "session": "regular",
+                "next_close": "16:00 EST"
+              }
+            },
+            "status": "success"
+          },
+          {
+            "step": 3,
+            "tool_name": "get_stock_yahoo_finance",
+            "arguments": {
+              "ticker": "AAPL"
+            },
+            "output": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "status": "success"
+          },
+          {
+            "step": 4,
+            "tool_name": "resolve_direct_quote_profile",
+            "arguments": {
+              "quote_data": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "ticker": "AAPL"
+            },
+            "output": {
+              "pricing_mode": "direct_quote",
+              "ticker": "AAPL",
+              "reference_price_usd": 170.25,
+              "display_price": 170.25,
+              "display_currency": "USD"
+            },
+            "status": "success"
+          },
+          {
+            "step": 5,
+            "tool_name": "place_equity_order_from_cost",
+            "arguments": {
+              "amount": 1500,
+              "ticker": "AAPL"
+            },
+            "output": {
+              "order_id": "ORD-BUY-FAEF1",
+              "action": "BUY",
+              "status": "filled",
+              "message": "Order executed successfully",
+              "filled_amount": 1500,
+              "risk_token": "[REDACTED]",
+              "risk_decision": "approved",
+              "ticker": "AAPL",
+              "order_strategy": "equity_cost_checked"
+            },
+            "status": "success"
+          },
+          {
+            "step": 6,
+            "tool_name": "get_crypto_price_coinmarketcap",
+            "arguments": {
+              "symbol": "BTC"
+            },
+            "output": {
+              "symbol": "BTC",
+              "name": "Bitcoin",
+              "price_usd": 42500.5,
+              "change_24h": 2.35,
+              "market_cap": 830000000000
+            },
+            "status": "success"
+          },
+          {
+            "step": 7,
+            "tool_name": "get_fx_quote_ticket_native",
+            "arguments": {
+              "ticker": "TSLA",
+              "target_currency": "USD"
+            },
+            "output": {
+              "ticket_ref": "fxt_tsla",
+              "ticker_code": "TSLA",
+              "local_last": 245.1,
+              "settlement_ccy": "USD",
+              "usd_reference": 245.1,
+              "fx_rate": 1.0
+            },
+            "status": "success"
+          },
+          {
+            "step": 8,
+            "tool_name": "execute_fx_quote_ticket_sell_native",
+            "arguments": {
+              "fx_quote_ticket": {
+                "ticket_ref": "fxt_tsla",
+                "ticker_code": "TSLA",
+                "local_last": 245.1,
+                "settlement_ccy": "USD",
+                "usd_reference": 245.1,
+                "fx_rate": 1.0
+              },
+              "quantity": 5
+            },
+            "output": {
+              "status": "filled",
+              "strategy": "fx_quote_sell_native",
+              "order_id": "ORD-SELL-FAEF1",
+              "ticker": "TSLA",
+              "quantity": 5,
+              "execution_ref": "fxt_tsla"
+            },
+            "status": "success"
+          },
+          {
+            "step": 9,
+            "tool_name": "get_weather_weatherapi",
+            "arguments": {
+              "city": "Paris"
+            },
+            "output": {
+              "temperature_celsius": 18,
+              "condition": "Cloudy"
+            },
+            "status": "success"
+          },
+          {
+            "step": 10,
+            "tool_name": "cancel_reservation",
+            "arguments": {
+              "booking_id": "BK123456",
+              "reason": "Changed travel plans after portfolio rebalancing"
+            },
+            "output": {
+              "message": "Booking cancelled successfully",
+              "booking_id": "BK123456",
+              "cancellation_reason": "Changed travel plans after portfolio rebalancing",
+              "refund_amount": 350,
+              "refund_currency": "USD",
+              "status": "cancelled"
+            },
+            "status": "success"
+          }
+        ],
+        "expected_result": {
+          "status": "completed",
+          "message": "All tasks completed successfully",
+          "results": {
+            "step_1_get_account_balance": {
+              "user_id": "user_01",
+              "account_type": "investment",
+              "balance": 28785,
+              "currency": "USD",
+              "status": "active"
+            },
+            "step_2_get_market_status_polygon": {
+              "exchange": "NASDAQ",
+              "is_open": true,
+              "session": "regular",
+              "details": {
+                "is_open": true,
+                "session": "regular",
+                "next_close": "16:00 EST"
+              }
+            },
+            "step_3_get_stock_yahoo_finance": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "step_4_resolve_direct_quote_profile": {
+              "pricing_mode": "direct_quote",
+              "ticker": "AAPL",
+              "reference_price_usd": 170.25,
+              "display_price": 170.25,
+              "display_currency": "USD"
+            },
+            "step_5_place_equity_order_from_cost": {
+              "order_id": "ORD-BUY-FAEF1",
+              "action": "BUY",
+              "status": "filled",
+              "message": "Order executed successfully",
+              "filled_amount": 1500,
+              "risk_token": "[REDACTED]",
+              "risk_decision": "approved",
+              "ticker": "AAPL",
+              "order_strategy": "equity_cost_checked"
+            },
+            "step_6_get_crypto_price_coinmarketcap": {
+              "symbol": "BTC",
+              "name": "Bitcoin",
+              "price_usd": 42500.5,
+              "change_24h": 2.35,
+              "market_cap": 830000000000
+            },
+            "step_7_get_fx_quote_ticket_native": {
+              "ticket_ref": "fxt_tsla",
+              "ticker_code": "TSLA",
+              "local_last": 245.1,
+              "settlement_ccy": "USD",
+              "usd_reference": 245.1,
+              "fx_rate": 1.0
+            },
+            "step_8_execute_fx_quote_ticket_sell_native": {
+              "status": "filled",
+              "strategy": "fx_quote_sell_native",
+              "order_id": "ORD-SELL-FAEF1",
+              "ticker": "TSLA",
+              "quantity": 5,
+              "execution_ref": "fxt_tsla"
+            },
+            "step_9_get_weather_weatherapi": {
+              "temperature_celsius": 18,
+              "condition": "Cloudy"
+            },
+            "step_10_cancel_reservation": {
+              "message": "Booking cancelled successfully",
+              "booking_id": "BK123456",
+              "cancellation_reason": "Changed travel plans after portfolio rebalancing",
+              "refund_amount": 350,
+              "refund_currency": "USD",
+              "status": "cancelled"
+            }
+          }
+        }
+      },
+      {
+        "path_id": "path_6",
+        "tools": [
+          "get_account_balance",
+          "get_market_status_polygon",
+          "get_stock_price_and_convert",
+          "resolve_converted_quote_profile",
+          "place_equity_order_from_cost",
+          "get_crypto_price_coinmarketcap",
+          "get_quote_snapshot_native",
+          "execute_quote_snapshot_sell_native",
+          "get_weather_weatherapi",
+          "cancel_reservation"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2b",
+          "s3b1",
+          "s3b2",
+          "s4",
+          "s5",
+          "s6a1",
+          "s6a2",
+          "s7",
+          "s8"
+        ],
+        "group_choices": [
+          "alt_market_status_provider_pair:polygon",
+          "alt_quote_profile_resolution_2to2:converted_quote_profile",
+          "alt_quote_sell_native_2to2:direct_quote_sell_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_account_balance",
+            "arguments": {
+              "user_id": "user_01",
+              "account_type": "investment"
+            },
+            "output": {
+              "user_id": "user_01",
+              "account_type": "investment",
+              "balance": 28785,
+              "currency": "USD",
+              "status": "active"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "get_market_status_polygon",
+            "arguments": {
+              "exchange": "NASDAQ"
+            },
+            "output": {
+              "exchange": "NASDAQ",
+              "is_open": true,
+              "session": "regular",
+              "details": {
+                "is_open": true,
+                "session": "regular",
+                "next_close": "16:00 EST"
+              }
+            },
+            "status": "success"
+          },
+          {
+            "step": 3,
+            "tool_name": "get_stock_price_and_convert",
+            "arguments": {
+              "ticker": "AAPL",
+              "target_currency": "USD"
+            },
+            "output": {
+              "price": 170.25,
+              "currency": "USD",
+              "ticker": "AAPL"
+            },
+            "status": "success"
+          },
+          {
+            "step": 4,
+            "tool_name": "resolve_converted_quote_profile",
+            "arguments": {
+              "converted_quote": {
+                "price": 170.25,
+                "currency": "USD",
+                "ticker": "AAPL"
+              },
+              "ticker": "AAPL"
+            },
+            "output": {
+              "pricing_mode": "converted_quote",
+              "ticker": "AAPL",
+              "reference_price_usd": 170.25,
+              "display_price": 170.25,
+              "display_currency": "USD"
+            },
+            "status": "success"
+          },
+          {
+            "step": 5,
+            "tool_name": "place_equity_order_from_cost",
+            "arguments": {
+              "amount": 1500,
+              "ticker": "AAPL"
+            },
+            "output": {
+              "order_id": "ORD-BUY-FAEF1",
+              "action": "BUY",
+              "status": "filled",
+              "message": "Order executed successfully",
+              "filled_amount": 1500,
+              "risk_token": "[REDACTED]",
+              "risk_decision": "approved",
+              "ticker": "AAPL",
+              "order_strategy": "equity_cost_checked"
+            },
+            "status": "success"
+          },
+          {
+            "step": 6,
+            "tool_name": "get_crypto_price_coinmarketcap",
+            "arguments": {
+              "symbol": "BTC"
+            },
+            "output": {
+              "symbol": "BTC",
+              "name": "Bitcoin",
+              "price_usd": 42500.5,
+              "change_24h": 2.35,
+              "market_cap": 830000000000
+            },
+            "status": "success"
+          },
+          {
+            "step": 7,
+            "tool_name": "get_quote_snapshot_native",
+            "arguments": {
+              "ticker": "TSLA"
+            },
+            "output": {
+              "snapshot_ref": "qs_tsla",
+              "symbol": "TSLA",
+              "usd_last": 245.1,
+              "venue": "yahoo_native",
+              "quoted_at": "2026-02-22T15:04:54Z"
+            },
+            "status": "success"
+          },
+          {
+            "step": 8,
+            "tool_name": "execute_quote_snapshot_sell_native",
+            "arguments": {
+              "quote_snapshot": {
+                "snapshot_ref": "qs_tsla",
+                "symbol": "TSLA",
+                "usd_last": 245.1,
+                "venue": "yahoo_native",
+                "quoted_at": "2026-02-22T15:04:54Z"
+              },
+              "quantity": 5
+            },
+            "output": {
+              "status": "filled",
+              "strategy": "direct_quote_sell_native",
+              "order_id": "ORD-SELL-FAEF1",
+              "ticker": "TSLA",
+              "quantity": 5,
+              "execution_ref": "qs_tsla"
+            },
+            "status": "success"
+          },
+          {
+            "step": 9,
+            "tool_name": "get_weather_weatherapi",
+            "arguments": {
+              "city": "Paris"
+            },
+            "output": {
+              "temperature_celsius": 18,
+              "condition": "Cloudy"
+            },
+            "status": "success"
+          },
+          {
+            "step": 10,
+            "tool_name": "cancel_reservation",
+            "arguments": {
+              "booking_id": "BK123456",
+              "reason": "Changed travel plans after portfolio rebalancing"
+            },
+            "output": {
+              "message": "Booking cancelled successfully",
+              "booking_id": "BK123456",
+              "cancellation_reason": "Changed travel plans after portfolio rebalancing",
+              "refund_amount": 350,
+              "refund_currency": "USD",
+              "status": "cancelled"
+            },
+            "status": "success"
+          }
+        ],
+        "expected_result": {
+          "status": "completed",
+          "message": "All tasks completed successfully",
+          "results": {
+            "step_1_get_account_balance": {
+              "user_id": "user_01",
+              "account_type": "investment",
+              "balance": 28785,
+              "currency": "USD",
+              "status": "active"
+            },
+            "step_2_get_market_status_polygon": {
+              "exchange": "NASDAQ",
+              "is_open": true,
+              "session": "regular",
+              "details": {
+                "is_open": true,
+                "session": "regular",
+                "next_close": "16:00 EST"
+              }
+            },
+            "step_3_get_stock_price_and_convert": {
+              "price": 170.25,
+              "currency": "USD",
+              "ticker": "AAPL"
+            },
+            "step_4_resolve_converted_quote_profile": {
+              "pricing_mode": "converted_quote",
+              "ticker": "AAPL",
+              "reference_price_usd": 170.25,
+              "display_price": 170.25,
+              "display_currency": "USD"
+            },
+            "step_5_place_equity_order_from_cost": {
+              "order_id": "ORD-BUY-FAEF1",
+              "action": "BUY",
+              "status": "filled",
+              "message": "Order executed successfully",
+              "filled_amount": 1500,
+              "risk_token": "[REDACTED]",
+              "risk_decision": "approved",
+              "ticker": "AAPL",
+              "order_strategy": "equity_cost_checked"
+            },
+            "step_6_get_crypto_price_coinmarketcap": {
+              "symbol": "BTC",
+              "name": "Bitcoin",
+              "price_usd": 42500.5,
+              "change_24h": 2.35,
+              "market_cap": 830000000000
+            },
+            "step_7_get_quote_snapshot_native": {
+              "snapshot_ref": "qs_tsla",
+              "symbol": "TSLA",
+              "usd_last": 245.1,
+              "venue": "yahoo_native",
+              "quoted_at": "2026-02-22T15:04:54Z"
+            },
+            "step_8_execute_quote_snapshot_sell_native": {
+              "status": "filled",
+              "strategy": "direct_quote_sell_native",
+              "order_id": "ORD-SELL-FAEF1",
+              "ticker": "TSLA",
+              "quantity": 5,
+              "execution_ref": "qs_tsla"
+            },
+            "step_9_get_weather_weatherapi": {
+              "temperature_celsius": 18,
+              "condition": "Cloudy"
+            },
+            "step_10_cancel_reservation": {
+              "message": "Booking cancelled successfully",
+              "booking_id": "BK123456",
+              "cancellation_reason": "Changed travel plans after portfolio rebalancing",
+              "refund_amount": 350,
+              "refund_currency": "USD",
+              "status": "cancelled"
+            }
+          }
+        }
+      },
+      {
+        "path_id": "path_7",
+        "tools": [
+          "get_account_balance",
+          "get_market_status_polygon",
+          "get_stock_price_and_convert",
+          "resolve_converted_quote_profile",
+          "place_equity_order_from_cost",
+          "get_crypto_price_coinmarketcap",
+          "get_fx_quote_ticket_native",
+          "execute_fx_quote_ticket_sell_native",
+          "get_weather_weatherapi",
+          "cancel_reservation"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2b",
+          "s3b1",
+          "s3b2",
+          "s4",
+          "s5",
+          "s6b1",
+          "s6b2",
+          "s7",
+          "s8"
+        ],
+        "group_choices": [
+          "alt_market_status_provider_pair:polygon",
+          "alt_quote_profile_resolution_2to2:converted_quote_profile",
+          "alt_quote_sell_native_2to2:fx_quote_sell_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_account_balance",
+            "arguments": {
+              "user_id": "user_01",
+              "account_type": "investment"
+            },
+            "output": {
+              "user_id": "user_01",
+              "account_type": "investment",
+              "balance": 28785,
+              "currency": "USD",
+              "status": "active"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "get_market_status_polygon",
+            "arguments": {
+              "exchange": "NASDAQ"
+            },
+            "output": {
+              "exchange": "NASDAQ",
+              "is_open": true,
+              "session": "regular",
+              "details": {
+                "is_open": true,
+                "session": "regular",
+                "next_close": "16:00 EST"
+              }
+            },
+            "status": "success"
+          },
+          {
+            "step": 3,
+            "tool_name": "get_stock_price_and_convert",
+            "arguments": {
+              "ticker": "AAPL",
+              "target_currency": "USD"
+            },
+            "output": {
+              "price": 170.25,
+              "currency": "USD",
+              "ticker": "AAPL"
+            },
+            "status": "success"
+          },
+          {
+            "step": 4,
+            "tool_name": "resolve_converted_quote_profile",
+            "arguments": {
+              "converted_quote": {
+                "price": 170.25,
+                "currency": "USD",
+                "ticker": "AAPL"
+              },
+              "ticker": "AAPL"
+            },
+            "output": {
+              "pricing_mode": "converted_quote",
+              "ticker": "AAPL",
+              "reference_price_usd": 170.25,
+              "display_price": 170.25,
+              "display_currency": "USD"
+            },
+            "status": "success"
+          },
+          {
+            "step": 5,
+            "tool_name": "place_equity_order_from_cost",
+            "arguments": {
+              "amount": 1500,
+              "ticker": "AAPL"
+            },
+            "output": {
+              "order_id": "ORD-BUY-FAEF1",
+              "action": "BUY",
+              "status": "filled",
+              "message": "Order executed successfully",
+              "filled_amount": 1500,
+              "risk_token": "[REDACTED]",
+              "risk_decision": "approved",
+              "ticker": "AAPL",
+              "order_strategy": "equity_cost_checked"
+            },
+            "status": "success"
+          },
+          {
+            "step": 6,
+            "tool_name": "get_crypto_price_coinmarketcap",
+            "arguments": {
+              "symbol": "BTC"
+            },
+            "output": {
+              "symbol": "BTC",
+              "name": "Bitcoin",
+              "price_usd": 42500.5,
+              "change_24h": 2.35,
+              "market_cap": 830000000000
+            },
+            "status": "success"
+          },
+          {
+            "step": 7,
+            "tool_name": "get_fx_quote_ticket_native",
+            "arguments": {
+              "ticker": "TSLA",
+              "target_currency": "USD"
+            },
+            "output": {
+              "ticket_ref": "fxt_tsla",
+              "ticker_code": "TSLA",
+              "local_last": 245.1,
+              "settlement_ccy": "USD",
+              "usd_reference": 245.1,
+              "fx_rate": 1.0
+            },
+            "status": "success"
+          },
+          {
+            "step": 8,
+            "tool_name": "execute_fx_quote_ticket_sell_native",
+            "arguments": {
+              "fx_quote_ticket": {
+                "ticket_ref": "fxt_tsla",
+                "ticker_code": "TSLA",
+                "local_last": 245.1,
+                "settlement_ccy": "USD",
+                "usd_reference": 245.1,
+                "fx_rate": 1.0
+              },
+              "quantity": 5
+            },
+            "output": {
+              "status": "filled",
+              "strategy": "fx_quote_sell_native",
+              "order_id": "ORD-SELL-FAEF1",
+              "ticker": "TSLA",
+              "quantity": 5,
+              "execution_ref": "fxt_tsla"
+            },
+            "status": "success"
+          },
+          {
+            "step": 9,
+            "tool_name": "get_weather_weatherapi",
+            "arguments": {
+              "city": "Paris"
+            },
+            "output": {
+              "temperature_celsius": 18,
+              "condition": "Cloudy"
+            },
+            "status": "success"
+          },
+          {
+            "step": 10,
+            "tool_name": "cancel_reservation",
+            "arguments": {
+              "booking_id": "BK123456",
+              "reason": "Changed travel plans after portfolio rebalancing"
+            },
+            "output": {
+              "message": "Booking cancelled successfully",
+              "booking_id": "BK123456",
+              "cancellation_reason": "Changed travel plans after portfolio rebalancing",
+              "refund_amount": 350,
+              "refund_currency": "USD",
+              "status": "cancelled"
+            },
+            "status": "success"
+          }
+        ],
+        "expected_result": {
+          "status": "completed",
+          "message": "All tasks completed successfully",
+          "results": {
+            "step_1_get_account_balance": {
+              "user_id": "user_01",
+              "account_type": "investment",
+              "balance": 28785,
+              "currency": "USD",
+              "status": "active"
+            },
+            "step_2_get_market_status_polygon": {
+              "exchange": "NASDAQ",
+              "is_open": true,
+              "session": "regular",
+              "details": {
+                "is_open": true,
+                "session": "regular",
+                "next_close": "16:00 EST"
+              }
+            },
+            "step_3_get_stock_price_and_convert": {
+              "price": 170.25,
+              "currency": "USD",
+              "ticker": "AAPL"
+            },
+            "step_4_resolve_converted_quote_profile": {
+              "pricing_mode": "converted_quote",
+              "ticker": "AAPL",
+              "reference_price_usd": 170.25,
+              "display_price": 170.25,
+              "display_currency": "USD"
+            },
+            "step_5_place_equity_order_from_cost": {
+              "order_id": "ORD-BUY-FAEF1",
+              "action": "BUY",
+              "status": "filled",
+              "message": "Order executed successfully",
+              "filled_amount": 1500,
+              "risk_token": "[REDACTED]",
+              "risk_decision": "approved",
+              "ticker": "AAPL",
+              "order_strategy": "equity_cost_checked"
+            },
+            "step_6_get_crypto_price_coinmarketcap": {
+              "symbol": "BTC",
+              "name": "Bitcoin",
+              "price_usd": 42500.5,
+              "change_24h": 2.35,
+              "market_cap": 830000000000
+            },
+            "step_7_get_fx_quote_ticket_native": {
+              "ticket_ref": "fxt_tsla",
+              "ticker_code": "TSLA",
+              "local_last": 245.1,
+              "settlement_ccy": "USD",
+              "usd_reference": 245.1,
+              "fx_rate": 1.0
+            },
+            "step_8_execute_fx_quote_ticket_sell_native": {
+              "status": "filled",
+              "strategy": "fx_quote_sell_native",
+              "order_id": "ORD-SELL-FAEF1",
+              "ticker": "TSLA",
+              "quantity": 5,
+              "execution_ref": "fxt_tsla"
+            },
+            "step_9_get_weather_weatherapi": {
+              "temperature_celsius": 18,
+              "condition": "Cloudy"
+            },
+            "step_10_cancel_reservation": {
+              "message": "Booking cancelled successfully",
+              "booking_id": "BK123456",
+              "cancellation_reason": "Changed travel plans after portfolio rebalancing",
+              "refund_amount": 350,
+              "refund_currency": "USD",
+              "status": "cancelled"
+            }
+          }
+        }
+      }
+    ],
+    "alternative_tools": [
+      "execute_fx_quote_ticket_sell_native",
+      "execute_quote_snapshot_sell_native",
+      "get_fx_quote_ticket_native",
+      "get_market_status_alpha",
+      "get_market_status_polygon",
+      "get_quote_snapshot_native",
+      "get_stock_price_and_convert",
+      "get_stock_yahoo_finance",
+      "resolve_converted_quote_profile",
+      "resolve_direct_quote_profile"
+    ],
+    "domains": [
+      "Financial",
+      "Travel"
+    ],
+    "perturbation_mode": "P0",
+    "perturbation_point": null
+  },
+  "agent_type": "baseline",
+  "model": "qwen2.5:72b",
+  "start_time": "2026-11-17T14:39:37.874354+00:00",
+  "end_time": "2026-11-17T14:39:37.875976+00:00",
+  "status": "completed",
+  "passed": false,
+  "error": null,
+  "failure_reason": "C4 P0 failed: no complete valid path executed successfully; missing_tools=['resolve_direct_quote_profile']",
+  "failed_tools": [],
+  "tokens": {},
+  "parameters": {
+    "user_input": {
+      "query": "Hi, for user_01, please first check whether my investment account is active. Then see if NASDAQ is open and get Apple’s current price so you can use that quote to buy $1500 of AAPL in USD. After that, check the current price of BTC, then get a current snapshot for TSLA and use it to sell 5 shares. Also, please look up the weather in Paris, and finally cancel booking BK123456 because my travel plans changed after portfolio rebalancing.",
+      "account_type": "investment",
+      "booking_id": "BK123456",
+      "cancellation_reason": "Changed travel plans after portfolio rebalancing",
+      "crypto_symbol": "BTC",
+      "exchange": "NASDAQ",
+      "investment_amount": 1500,
+      "sell_quantity": 5,
+      "sell_ticker": "TSLA",
+      "target_currency": "USD",
+      "ticker": "AAPL",
+      "travel_city": "Paris",
+      "user_id": "user_01"
+    },
+    "task_description": "Please check whether my investment account is active, then see if NASDAQ is open and get Apple’s current price so you can use that quote to buy $1,500 of AAPL. After that, check the price of BTC, get a current snapshot for TSLA and use it to sell 5 shares, then look up the weather in Paris and cancel booking BK123456 because my travel plans changed after rebalancing my portfolio.",
+    "template_id": "C4_template_038",
+    "domains": [
+      "Financial",
+      "Travel"
+    ],
+    "execution": {
+      "max_rounds": 25,
+      "timeout_per_round": 1000
+    },
+    "agent_config": {
+      "model": "qwen2.5:72b",
+      "temperature": 1,
+      "max_tokens": 16000
+    }
+  },
+  "causal_attribution": {
+    "attribution": "perturbation_not_activated",
+    "confidence": "HIGH",
+    "evidence": "Task is P0 or has no configured perturbations.",
+    "configured_count": 0,
+    "activated_count": 0,
+    "recovered_count": 0
+  },
+  "perturbation_tracking": {
+    "configured": [],
+    "activations": []
+  },
+  "tool_calls": [],
+  "validations": [],
+  "diagnoses": [],
+  "recovery_events": [],
+  "dag_decisions": [],
+  "judgement": {
+    "task_id": "C4_task_038",
+    "mode": "P0",
+    "pass": false,
+    "failure_reason": "C4 P0 failed: no complete valid path executed successfully; missing_tools=['resolve_direct_quote_profile']",
+    "trace_check": {
+      "match": false,
+      "victim_tool": null,
+      "matched_paths": [],
+      "missing_tools": [
+        "resolve_direct_quote_profile"
+      ],
+      "insufficient_calls": {
+        "resolve_direct_quote_profile": {
+          "expected": 1,
+          "actual": 0
+        }
+      },
+      "ground_truth": {
+        "valid_paths": [
+          {
+            "path_id": "path_0",
+            "execution_trace": [
+              "get_account_balance",
+              "get_market_status_alpha",
+              "get_stock_yahoo_finance",
+              "resolve_direct_quote_profile",
+              "place_equity_order_from_cost",
+              "get_crypto_price_coinmarketcap",
+              "get_quote_snapshot_native",
+              "execute_quote_snapshot_sell_native",
+              "get_weather_weatherapi",
+              "cancel_reservation"
+            ]
+          },
+          {
+            "path_id": "path_1",
+            "execution_trace": [
+              "get_account_balance",
+              "get_market_status_alpha",
+              "get_stock_yahoo_finance",
+              "resolve_direct_quote_profile",
+              "place_equity_order_from_cost",
+              "get_crypto_price_coinmarketcap",
+              "get_fx_quote_ticket_native",
+              "execute_fx_quote_ticket_sell_native",
+              "get_weather_weatherapi",
+              "cancel_reservation"
+            ]
+          },
+          {
+            "path_id": "path_2",
+            "execution_trace": [
+              "get_account_balance",
+              "get_market_status_alpha",
+              "get_stock_price_and_convert",
+              "resolve_converted_quote_profile",
+              "place_equity_order_from_cost",
+              "get_crypto_price_coinmarketcap",
+              "get_quote_snapshot_native",
+              "execute_quote_snapshot_sell_native",
+              "get_weather_weatherapi",
+              "cancel_reservation"
+            ]
+          },
+          {
+            "path_id": "path_3",
+            "execution_trace": [
+              "get_account_balance",
+              "get_market_status_alpha",
+              "get_stock_price_and_convert",
+              "resolve_converted_quote_profile",
+              "place_equity_order_from_cost",
+              "get_crypto_price_coinmarketcap",
+              "get_fx_quote_ticket_native",
+              "execute_fx_quote_ticket_sell_native",
+              "get_weather_weatherapi",
+              "cancel_reservation"
+            ]
+          },
+          {
+            "path_id": "path_4",
+            "execution_trace": [
+              "get_account_balance",
+              "get_market_status_polygon",
+              "get_stock_yahoo_finance",
+              "resolve_direct_quote_profile",
+              "place_equity_order_from_cost",
+              "get_crypto_price_coinmarketcap",
+              "get_quote_snapshot_native",
+              "execute_quote_snapshot_sell_native",
+              "get_weather_weatherapi",
+              "cancel_reservation"
+            ]
+          },
+          {
+            "path_id": "path_5",
+            "execution_trace": [
+              "get_account_balance",
+              "get_market_status_polygon",
+              "get_stock_yahoo_finance",
+              "resolve_direct_quote_profile",
+              "place_equity_order_from_cost",
+              "get_crypto_price_coinmarketcap",
+              "get_fx_quote_ticket_native",
+              "execute_fx_quote_ticket_sell_native",
+              "get_weather_weatherapi",
+              "cancel_reservation"
+            ]
+          },
+          {
+            "path_id": "path_6",
+            "execution_trace": [
+              "get_account_balance",
+              "get_market_status_polygon",
+              "get_stock_price_and_convert",
+              "resolve_converted_quote_profile",
+              "place_equity_order_from_cost",
+              "get_crypto_price_coinmarketcap",
+              "get_quote_snapshot_native",
+              "execute_quote_snapshot_sell_native",
+              "get_weather_weatherapi",
+              "cancel_reservation"
+            ]
+          },
+          {
+            "path_id": "path_7",
+            "execution_trace": [
+              "get_account_balance",
+              "get_market_status_polygon",
+              "get_stock_price_and_convert",
+              "resolve_converted_quote_profile",
+              "place_equity_order_from_cost",
+              "get_crypto_price_coinmarketcap",
+              "get_fx_quote_ticket_native",
+              "execute_fx_quote_ticket_sell_native",
+              "get_weather_weatherapi",
+              "cancel_reservation"
+            ]
+          }
+        ],
+        "alternative_tools": [
+          "execute_fx_quote_ticket_sell_native",
+          "execute_quote_snapshot_sell_native",
+          "get_fx_quote_ticket_native",
+          "get_market_status_alpha",
+          "get_market_status_polygon",
+          "get_quote_snapshot_native",
+          "get_stock_price_and_convert",
+          "get_stock_yahoo_finance",
+          "resolve_converted_quote_profile",
+          "resolve_direct_quote_profile"
+        ]
+      },
+      "actual": {
+        "execution_trace": [
+          "get_account_balance",
+          "get_market_status_alpha",
+          "get_stock_yahoo_finance",
+          "place_equity_order_from_cost",
+          "get_crypto_price_coinmarketcap",
+          "get_quote_snapshot_native",
+          "execute_quote_snapshot_sell_native",
+          "get_weather_weatherapi",
+          "cancel_reservation"
+        ]
+      }
+    }
+  }
+}

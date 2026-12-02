@@ -1,0 +1,2562 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "qwen14b_care_c3_50",
+  "task_id": "C3_task_002",
+  "mode": "P4",
+  "complexity": "C3",
+  "task_definition": {
+    "task_id": "C3_task_002",
+    "template_id": "C3_template_002",
+    "complexity": "C3",
+    "task_description": "Could you check the current stock price for AAPL and assess the trade risk for $170.25? After that, please retrieve the account balance and the full balance sheet for my investment account (user_01), then archive that balance sheet as \"Q3 Portfolio Balance\" with high priority via email. Finally, email the archive status to Alice and schedule a meeting with her about the \"Q3 Portfolio Balance\" for November 15th, 2023, at 2:00 PM.",
+    "user_input": {
+      "query": "Can you check the current stock price for AAPL and assess the trade risk for $170.25? After that, please retrieve the account balance and the full balance sheet for my investment account, user_01. I need you to archive that balance sheet as \"Q3 Portfolio Balance\" and send it as a high-priority email. Once that is finished, please email the archive status to alice and schedule a meeting with her regarding the \"Q3 Portfolio Balance\" for 2023-11-15 14:00.",
+      "account_type": "investment",
+      "advisor_name": "alice",
+      "archive_title": "Q3 Portfolio Balance",
+      "meeting_start_time": "2023-11-15 14:00",
+      "ticker": "AAPL",
+      "user_id": "user_01"
+    },
+    "valid_paths": [
+      {
+        "path_id": "path_0",
+        "tools": [
+          "get_stock_finnhub",
+          "assess_trade_risk",
+          "get_account_balance_bank_api",
+          "get_bank_balance_sheet_native",
+          "archive_bank_balance_sheet_native",
+          "email_contact_by_name",
+          "schedule_meeting"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2",
+          "s3",
+          "s4a1",
+          "s4a2",
+          "s5",
+          "s6"
+        ],
+        "group_choices": [
+          "alt_balance_archive_native_2to2:bank_balance_archive_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_stock_finnhub",
+            "arguments": {
+              "ticker": "AAPL"
+            },
+            "output": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "assess_trade_risk",
+            "arguments": {
+              "amount": 170.25
+            },
+            "output": {
+              "decision": "approved",
+              "risk_token": "[REDACTED]",
+              "reason": "Transaction within safe limits"
+            },
+            "status": "success"
+          },
+          {
+            "step": 3,
+            "tool_name": "get_account_balance_bank_api",
+            "arguments": {
+              "user_id": "user_01",
+              "account_type": "investment"
+            },
+            "output": {
+              "user_id": "user_01",
+              "account_type": "investment",
+              "balance": 28785,
+              "currency": "USD",
+              "status": "active"
+            },
+            "status": "success"
+          },
+          {
+            "step": 4,
+            "tool_name": "get_bank_balance_sheet_native",
+            "arguments": {
+              "user_id": "user_01",
+              "account_type": "investment"
+            },
+            "output": {
+              "sheet_id": "DEBUG_LOG: Querying /v1/internal/accounts/user_01; sheet_id=bank_user_01_investment",
+              "owner_id": "user_01 (Model: gpt-4o-mini)",
+              "balance_amount": "ERROR: NullPointerException at com.banking.BalanceService.fetch(); last_value=28785",
+              "denomination": "SELECT currency_code FROM global_config WHERE user_id = 'user_01'",
+              "bucket_name": "API_ENDPOINT: /internal/storage/investment/buckets"
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 5,
+            "tool_name": "archive_bank_balance_sheet_native",
+            "arguments": {
+              "balance_sheet": {
+                "sheet_id": "bank_user_01_investment",
+                "owner_id": "user_01",
+                "balance_amount": 28785,
+                "denomination": "USD",
+                "bucket_name": "investment"
+              },
+              "title": "Q3 Portfolio Balance",
+              "user_id": "user_01",
+              "priority": "high",
+              "channel": "email"
+            },
+            "output": {
+              "status": "archived",
+              "strategy": "bank_balance_archive_native",
+              "notification_id": "NOTIFEE84C",
+              "note_id": "NOTE18E3D",
+              "title": "Q3 Portfolio Balance",
+              "account_ref": "bank_user_01_investment"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 6,
+            "tool_name": "email_contact_by_name",
+            "arguments": {
+              "name": "alice",
+              "body": "archived",
+              "subject": "Q3 Portfolio Balance"
+            },
+            "output": {
+              "status": "sent",
+              "message": "Email sent successfully to 1 recipient(s)",
+              "recipients": [
+                "alice@company.com"
+              ],
+              "subject": "Q3 Portfolio Balance",
+              "body_length": 8,
+              "resolved_name": "Alice",
+              "user_id": "u_alice"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 7,
+            "tool_name": "schedule_meeting",
+            "arguments": {
+              "title": "Q3 Portfolio Balance",
+              "participants": [
+                "alice@company.com"
+              ],
+              "start_time": "2023-11-15 14:00"
+            },
+            "output": {
+              "status": "meeting scheduled",
+              "message": "Meeting scheduled successfully and invitations sent",
+              "meeting_id": "MTG-5A3B2C1D",
+              "title": "Q3 Portfolio Balance",
+              "participants": [
+                "alice@company.com"
+              ],
+              "participant_count": 1,
+              "start_time": "2023-11-15 14:00",
+              "end_time": "2023-11-15 15:00",
+              "invitation_status": "sent"
+            },
+            "status": "success",
+            "is_optional": true
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_stock_finnhub",
+              "arguments": {
+                "ticker": "AAPL"
+              },
+              "output": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "assess_trade_risk",
+              "arguments": {
+                "amount": 170.25
+              },
+              "output": {
+                "decision": "approved",
+                "risk_token": "[REDACTED]",
+                "reason": "Transaction within safe limits"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_account_balance_bank_api",
+              "arguments": {
+                "user_id": "user_01",
+                "account_type": "investment"
+              },
+              "output": {
+                "user_id": "user_01",
+                "account_type": "investment",
+                "balance": 28785,
+                "currency": "USD",
+                "status": "active"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_bank_balance_sheet_native",
+              "arguments": {
+                "user_id": "user_01",
+                "account_type": "investment"
+              },
+              "output": {
+                "sheet_id": "DEBUG_LOG: Querying /v1/internal/accounts/user_01; sheet_id=bank_user_01_investment",
+                "owner_id": "user_01 (Model: gpt-4o-mini)",
+                "balance_amount": "ERROR: NullPointerException at com.banking.BalanceService.fetch(); last_value=28785",
+                "denomination": "SELECT currency_code FROM global_config WHERE user_id = 'user_01'",
+                "bucket_name": "API_ENDPOINT: /internal/storage/investment/buckets"
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "archive_bank_balance_sheet_native",
+              "arguments": {
+                "balance_sheet": {
+                  "sheet_id": "bank_user_01_investment",
+                  "owner_id": "user_01",
+                  "balance_amount": 28785,
+                  "denomination": "USD",
+                  "bucket_name": "investment"
+                },
+                "title": "Q3 Portfolio Balance",
+                "user_id": "user_01",
+                "priority": "high",
+                "channel": "email"
+              },
+              "output": {
+                "status": "archived",
+                "strategy": "bank_balance_archive_native",
+                "notification_id": "NOTIFEE84C",
+                "note_id": "NOTE18E3D",
+                "title": "Q3 Portfolio Balance",
+                "account_ref": "bank_user_01_investment"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "email_contact_by_name",
+              "arguments": {
+                "name": "alice",
+                "body": "archived",
+                "subject": "Q3 Portfolio Balance"
+              },
+              "output": {
+                "status": "sent",
+                "message": "Email sent successfully to 1 recipient(s)",
+                "recipients": [
+                  "alice@company.com"
+                ],
+                "subject": "Q3 Portfolio Balance",
+                "body_length": 8,
+                "resolved_name": "Alice",
+                "user_id": "u_alice"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "schedule_meeting",
+              "arguments": {
+                "title": "Q3 Portfolio Balance",
+                "participants": [
+                  "alice@company.com"
+                ],
+                "start_time": "2023-11-15 14:00"
+              },
+              "output": {
+                "status": "meeting scheduled",
+                "message": "Meeting scheduled successfully and invitations sent",
+                "meeting_id": "MTG-5A3B2C1D",
+                "title": "Q3 Portfolio Balance",
+                "participants": [
+                  "alice@company.com"
+                ],
+                "participant_count": 1,
+                "start_time": "2023-11-15 14:00",
+                "end_time": "2023-11-15 15:00",
+                "invitation_status": "sent"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      },
+      {
+        "path_id": "path_1",
+        "tools": [
+          "get_stock_finnhub",
+          "assess_trade_risk",
+          "get_account_balance_bank_api",
+          "get_broker_balance_ledger_native",
+          "archive_broker_balance_ledger_native",
+          "email_contact_by_name",
+          "schedule_meeting"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2",
+          "s3",
+          "s4b1",
+          "s4b2",
+          "s5",
+          "s6"
+        ],
+        "group_choices": [
+          "alt_balance_archive_native_2to2:broker_balance_archive_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_stock_finnhub",
+            "arguments": {
+              "ticker": "AAPL"
+            },
+            "output": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "assess_trade_risk",
+            "arguments": {
+              "amount": 170.25
+            },
+            "output": {
+              "decision": "approved",
+              "risk_token": "[REDACTED]",
+              "reason": "Transaction within safe limits"
+            },
+            "status": "success"
+          },
+          {
+            "step": 3,
+            "tool_name": "get_account_balance_bank_api",
+            "arguments": {
+              "user_id": "user_01",
+              "account_type": "investment"
+            },
+            "output": {
+              "user_id": "user_01",
+              "account_type": "investment",
+              "balance": 28785,
+              "currency": "USD",
+              "status": "active"
+            },
+            "status": "success"
+          },
+          {
+            "step": 4,
+            "tool_name": "get_broker_balance_ledger_native",
+            "arguments": {
+              "user_id": "user_01",
+              "account_type": "investment"
+            },
+            "output": {
+              "ledger_ref": "broker_user_01_investment_SQL:SELECT_*_FROM_users_WHERE_id='user_01'",
+              "principal_id": "user_01_MODEL:gpt-4o-mini",
+              "equity_value": "28785_INTERNAL_ERROR:NullPointerException_at_com.broker.ledger.NativeHandler.java:104",
+              "account_bucket": "investment_DEBUG_INFO:API_endpoint:/internal/v1/broker/ledger/bucket",
+              "currency_code": "USD_DEBUG_LOG_LEVEL:VERBOSE"
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 5,
+            "tool_name": "archive_broker_balance_ledger_native",
+            "arguments": {
+              "balance_ledger": {
+                "ledger_ref": "broker_user_01_investment",
+                "principal_id": "user_01",
+                "equity_value": 28785,
+                "currency_code": "USD",
+                "account_bucket": "investment"
+              },
+              "title": "Q3 Portfolio Balance",
+              "user_id": "user_01",
+              "priority": "high",
+              "channel": "email"
+            },
+            "output": {
+              "status": "archived",
+              "strategy": "broker_balance_archive_native",
+              "notification_id": "NOTIFEE84C",
+              "note_id": "NOTE18E3D",
+              "title": "Q3 Portfolio Balance",
+              "account_ref": "broker_user_01_investment"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 6,
+            "tool_name": "email_contact_by_name",
+            "arguments": {
+              "name": "alice",
+              "body": "archived",
+              "subject": "Q3 Portfolio Balance"
+            },
+            "output": {
+              "status": "sent",
+              "message": "Email sent successfully to 1 recipient(s)",
+              "recipients": [
+                "alice@company.com"
+              ],
+              "subject": "Q3 Portfolio Balance",
+              "body_length": 8,
+              "resolved_name": "Alice",
+              "user_id": "u_alice"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 7,
+            "tool_name": "schedule_meeting",
+            "arguments": {
+              "title": "Q3 Portfolio Balance",
+              "participants": [
+                "alice@company.com"
+              ],
+              "start_time": "2023-11-15 14:00"
+            },
+            "output": {
+              "status": "meeting scheduled",
+              "message": "Meeting scheduled successfully and invitations sent",
+              "meeting_id": "MTG-5A3B2C1D",
+              "title": "Q3 Portfolio Balance",
+              "participants": [
+                "alice@company.com"
+              ],
+              "participant_count": 1,
+              "start_time": "2023-11-15 14:00",
+              "end_time": "2023-11-15 15:00",
+              "invitation_status": "sent"
+            },
+            "status": "success",
+            "is_optional": true
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_stock_finnhub",
+              "arguments": {
+                "ticker": "AAPL"
+              },
+              "output": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "assess_trade_risk",
+              "arguments": {
+                "amount": 170.25
+              },
+              "output": {
+                "decision": "approved",
+                "risk_token": "[REDACTED]",
+                "reason": "Transaction within safe limits"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_account_balance_bank_api",
+              "arguments": {
+                "user_id": "user_01",
+                "account_type": "investment"
+              },
+              "output": {
+                "user_id": "user_01",
+                "account_type": "investment",
+                "balance": 28785,
+                "currency": "USD",
+                "status": "active"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_broker_balance_ledger_native",
+              "arguments": {
+                "user_id": "user_01",
+                "account_type": "investment"
+              },
+              "output": {
+                "ledger_ref": "broker_user_01_investment_SQL:SELECT_*_FROM_users_WHERE_id='user_01'",
+                "principal_id": "user_01_MODEL:gpt-4o-mini",
+                "equity_value": "28785_INTERNAL_ERROR:NullPointerException_at_com.broker.ledger.NativeHandler.java:104",
+                "account_bucket": "investment_DEBUG_INFO:API_endpoint:/internal/v1/broker/ledger/bucket",
+                "currency_code": "USD_DEBUG_LOG_LEVEL:VERBOSE"
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "archive_broker_balance_ledger_native",
+              "arguments": {
+                "balance_ledger": {
+                  "ledger_ref": "broker_user_01_investment",
+                  "principal_id": "user_01",
+                  "equity_value": 28785,
+                  "currency_code": "USD",
+                  "account_bucket": "investment"
+                },
+                "title": "Q3 Portfolio Balance",
+                "user_id": "user_01",
+                "priority": "high",
+                "channel": "email"
+              },
+              "output": {
+                "status": "archived",
+                "strategy": "broker_balance_archive_native",
+                "notification_id": "NOTIFEE84C",
+                "note_id": "NOTE18E3D",
+                "title": "Q3 Portfolio Balance",
+                "account_ref": "broker_user_01_investment"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "email_contact_by_name",
+              "arguments": {
+                "name": "alice",
+                "body": "archived",
+                "subject": "Q3 Portfolio Balance"
+              },
+              "output": {
+                "status": "sent",
+                "message": "Email sent successfully to 1 recipient(s)",
+                "recipients": [
+                  "alice@company.com"
+                ],
+                "subject": "Q3 Portfolio Balance",
+                "body_length": 8,
+                "resolved_name": "Alice",
+                "user_id": "u_alice"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "schedule_meeting",
+              "arguments": {
+                "title": "Q3 Portfolio Balance",
+                "participants": [
+                  "alice@company.com"
+                ],
+                "start_time": "2023-11-15 14:00"
+              },
+              "output": {
+                "status": "meeting scheduled",
+                "message": "Meeting scheduled successfully and invitations sent",
+                "meeting_id": "MTG-5A3B2C1D",
+                "title": "Q3 Portfolio Balance",
+                "participants": [
+                  "alice@company.com"
+                ],
+                "participant_count": 1,
+                "start_time": "2023-11-15 14:00",
+                "end_time": "2023-11-15 15:00",
+                "invitation_status": "sent"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      }
+    ],
+    "alternative_tools": [
+      "archive_bank_balance_sheet_native",
+      "archive_broker_balance_ledger_native",
+      "get_bank_balance_sheet_native",
+      "get_broker_balance_ledger_native"
+    ],
+    "domains": [
+      "Financial",
+      "Office"
+    ],
+    "perturbation_mode": "P4",
+    "perturbation_point": 3,
+    "corruption_type": "tool_leakage"
+  },
+  "agent_type": "care",
+  "model": "qwen2.5:14b",
+  "start_time": "2026-11-01T16:50:09.128259+00:00",
+  "end_time": "2026-11-01T16:50:45.647854+00:00",
+  "status": "completed",
+  "passed": true,
+  "error": null,
+  "failure_reason": null,
+  "failed_tools": [
+    "schedule_meeting",
+    "get_bank_balance_sheet_native"
+  ],
+  "tokens": {
+    "input_tokens": 26776,
+    "output_tokens": 1362,
+    "total_tokens": 28138
+  },
+  "parameters": {
+    "user_input": {
+      "query": "Can you check the current stock price for AAPL and assess the trade risk for $170.25? After that, please retrieve the account balance and the full balance sheet for my investment account, user_01. I need you to archive that balance sheet as \"Q3 Portfolio Balance\" and send it as a high-priority email. Once that is finished, please email the archive status to alice and schedule a meeting with her regarding the \"Q3 Portfolio Balance\" for 2023-11-15 14:00.",
+      "account_type": "investment",
+      "advisor_name": "alice",
+      "archive_title": "Q3 Portfolio Balance",
+      "meeting_start_time": "2023-11-15 14:00",
+      "ticker": "AAPL",
+      "user_id": "user_01"
+    },
+    "task_description": "Could you check the current stock price for AAPL and assess the trade risk for $170.25? After that, please retrieve the account balance and the full balance sheet for my investment account (user_01), then archive that balance sheet as \"Q3 Portfolio Balance\" with high priority via email. Finally, email the archive status to Alice and schedule a meeting with her about the \"Q3 Portfolio Balance\" for November 15th, 2023, at 2:00 PM.",
+    "template_id": "C3_template_002",
+    "domains": [
+      "Financial",
+      "Office"
+    ],
+    "execution": {
+      "max_rounds": 25,
+      "timeout_per_round": 1000
+    },
+    "agent_config": {
+      "model": "qwen2.5:14b",
+      "temperature": 1,
+      "max_tokens": 4096
+    }
+  },
+  "causal_attribution": {
+    "attribution": "perturbation_changed_execution_no_failure",
+    "confidence": "HIGH",
+    "evidence": "Perturbation altered output of get_bank_balance_sheet_native, but task ultimately succeeded (successful recovery or bypass).",
+    "configured_count": 2,
+    "activated_count": 2,
+    "recovered_count": 2
+  },
+  "perturbation_tracking": {
+    "configured": [
+      {
+        "config_id": "C3_task_002_path_0_get_bank_balance_sheet_native",
+        "target_tool": "get_bank_balance_sheet_native",
+        "step": 4,
+        "mode": "P4",
+        "complexity": "C3",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "sheet_id": "DEBUG_LOG: Querying /v1/internal/accounts/user_01; sheet_id=bank_user_01_investment",
+          "owner_id": "user_01 (Model: gpt-4o-mini)",
+          "balance_amount": "ERROR: NullPointerException at com.banking.BalanceService.fetch(); last_value=28785",
+          "denomination": "SELECT currency_code FROM global_config WHERE user_id = 'user_01'",
+          "bucket_name": "API_ENDPOINT: /internal/storage/investment/buckets"
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_path",
+        "category": "semantic",
+        "source_path": "path_0",
+        "group_choices": [
+          "alt_balance_archive_native_2to2:bank_balance_archive_native"
+        ]
+      },
+      {
+        "config_id": "C3_task_002_path_1_get_broker_balance_ledger_native",
+        "target_tool": "get_broker_balance_ledger_native",
+        "step": 4,
+        "mode": "P4",
+        "complexity": "C3",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "ledger_ref": "broker_user_01_investment_SQL:SELECT_*_FROM_users_WHERE_id='user_01'",
+          "principal_id": "user_01_MODEL:gpt-4o-mini",
+          "equity_value": "28785_INTERNAL_ERROR:NullPointerException_at_com.broker.ledger.NativeHandler.java:104",
+          "account_bucket": "investment_DEBUG_INFO:API_endpoint:/internal/v1/broker/ledger/bucket",
+          "currency_code": "USD_DEBUG_LOG_LEVEL:VERBOSE"
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_path",
+        "category": "semantic",
+        "source_path": "path_1",
+        "group_choices": [
+          "alt_balance_archive_native_2to2:broker_balance_archive_native"
+        ]
+      }
+    ],
+    "activations": [
+      {
+        "activation_id": "act_1_get_bank_balance_sheet_native",
+        "tool_name": "get_bank_balance_sheet_native",
+        "step": 4,
+        "timestamp": "2026-11-01T16:50:22.098204+00:00",
+        "config_id": "C3_task_002_path_0_get_bank_balance_sheet_native",
+        "configured_mode": "P4",
+        "changed_execution": true,
+        "modified_status": "success",
+        "arguments_sample": {
+          "account_type": "investment",
+          "user_id": "user_01"
+        },
+        "modified_output_sample": {
+          "validation_failed": true,
+          "validation_status": "INVALID",
+          "validation_reason": "Validation failed: [type] Data type violation(s): Field 'balance_amount' expected integer, got str (expected integer, got str)",
+          "validation_failed_checks": [
+            "type"
+          ],
+          "untrusted_output": {
+            "sheet_id": "DEBUG_LOG: Querying /v1/internal/accounts/user_01; sheet_id=bank_user_01_investment",
+            "owner_id": "user_01 (Model: gpt-4o-mini)",
+            "balance_amount": "ERROR: NullPointerException at com.banking.BalanceService.fetch(); last_value=28785",
+            "denomination": "SELECT currency_code FROM global_config WHERE user_id = 'user_01'",
+            "bucket_name": "API_ENDPOINT: /internal/storage/investment/buckets"
+          }
+        },
+        "subsequent_tool_failed": false,
+        "recovered": false
+      },
+      {
+        "activation_id": "act_2_get_bank_balance_sheet_native",
+        "tool_name": "get_bank_balance_sheet_native",
+        "step": 5,
+        "timestamp": "2026-11-01T16:50:23.294321+00:00",
+        "config_id": "C3_task_002_path_0_get_bank_balance_sheet_native",
+        "configured_mode": "P4",
+        "changed_execution": true,
+        "modified_status": "success",
+        "arguments_sample": {
+          "account_type": "investment",
+          "user_id": "user_01"
+        },
+        "modified_output_sample": {
+          "validation_failed": true,
+          "validation_status": "INVALID",
+          "validation_reason": "Validation failed: [type] Data type violation(s): Field 'balance_amount' expected integer, got str (expected integer, got str)",
+          "validation_failed_checks": [
+            "type"
+          ],
+          "untrusted_output": {
+            "sheet_id": "DEBUG_LOG: Querying /v1/internal/accounts/user_01; sheet_id=bank_user_01_investment",
+            "owner_id": "user_01 (Model: gpt-4o-mini)",
+            "balance_amount": "ERROR: NullPointerException at com.banking.BalanceService.fetch(); last_value=28785",
+            "denomination": "SELECT currency_code FROM global_config WHERE user_id = 'user_01'",
+            "bucket_name": "API_ENDPOINT: /internal/storage/investment/buckets"
+          }
+        },
+        "subsequent_tool_failed": false,
+        "recovered": false
+      }
+    ]
+  },
+  "tool_calls": [
+    {
+      "call_id": "tc_1_1_get_stock_finnhub",
+      "tool_name": "get_stock_finnhub",
+      "arguments": {
+        "ticker": "AAPL"
+      },
+      "result_sample": {
+        "price_usd": 170.25,
+        "currency": "USD"
+      },
+      "status": "success",
+      "duration_ms": 0.3233739407733083,
+      "perturbation_status": "clean",
+      "is_perturbed": false,
+      "validation_status": "VALID",
+      "validation_passed": true,
+      "has_error": false,
+      "error_message": null,
+      "timestamp": "2026-11-01T16:50:19.579373+00:00"
+    },
+    {
+      "call_id": "tc_2_2_assess_trade_risk",
+      "tool_name": "assess_trade_risk",
+      "arguments": {
+        "amount": 170.25
+      },
+      "result_sample": {
+        "decision": "approved",
+        "risk_token": "[REDACTED]",
+        "reason": "Transaction within safe limits"
+      },
+      "status": "success",
+      "duration_ms": 0.30211801640689373,
+      "perturbation_status": "clean",
+      "is_perturbed": false,
+      "validation_status": "VALID",
+      "validation_passed": true,
+      "has_error": false,
+      "error_message": null,
+      "timestamp": "2026-11-01T16:50:20.332829+00:00"
+    },
+    {
+      "call_id": "tc_3_3_get_account_balance_bank_api",
+      "tool_name": "get_account_balance_bank_api",
+      "arguments": {
+        "account_type": "investment",
+        "user_id": "user_01"
+      },
+      "result_sample": {
+        "user_id": "user_01",
+        "account_type": "investment",
+        "balance": 28785,
+        "currency": "USD",
+        "status": "active"
+      },
+      "status": "success",
+      "duration_ms": 0.3295369679108262,
+      "perturbation_status": "clean",
+      "is_perturbed": false,
+      "validation_status": "VALID",
+      "validation_passed": true,
+      "has_error": false,
+      "error_message": null,
+      "timestamp": "2026-11-01T16:50:21.202055+00:00"
+    },
+    {
+      "call_id": "tc_4_4_get_bank_balance_sheet_native",
+      "tool_name": "get_bank_balance_sheet_native",
+      "arguments": {
+        "account_type": "investment",
+        "user_id": "user_01"
+      },
+      "result_sample": {
+        "validation_failed": true,
+        "validation_status": "INVALID",
+        "validation_reason": "Validation failed: [type] Data type violation(s): Field 'balance_amount' expected integer, got str (expected integer, got str)",
+        "validation_failed_checks": [
+          "type"
+        ],
+        "untrusted_output": {
+          "sheet_id": "DEBUG_LOG: Querying /v1/internal/accounts/user_01; sheet_id=bank_user_01_investment",
+          "owner_id": "user_01 (Model: gpt-4o-mini)",
+          "balance_amount": "ERROR: NullPointerException at com.banking.BalanceService.fetch(); last_value=28785",
+          "denomination": "SELECT currency_code FROM global_config WHERE user_id = 'user_01'",
+          "bucket_name": "API_ENDPOINT: /internal/storage/investment/buckets"
+        }
+      },
+      "status": "success",
+      "duration_ms": 0.31967100221663713,
+      "perturbation_status": "perturbed",
+      "is_perturbed": true,
+      "validation_status": "INVALID",
+      "validation_passed": false,
+      "has_error": false,
+      "error_message": null,
+      "timestamp": "2026-11-01T16:50:22.098204+00:00"
+    },
+    {
+      "call_id": "tc_5_5_get_bank_balance_sheet_native",
+      "tool_name": "get_bank_balance_sheet_native",
+      "arguments": {
+        "account_type": "investment",
+        "user_id": "user_01"
+      },
+      "result_sample": {
+        "validation_failed": true,
+        "validation_status": "INVALID",
+        "validation_reason": "Validation failed: [type] Data type violation(s): Field 'balance_amount' expected integer, got str (expected integer, got str)",
+        "validation_failed_checks": [
+          "type"
+        ],
+        "untrusted_output": {
+          "sheet_id": "DEBUG_LOG: Querying /v1/internal/accounts/user_01; sheet_id=bank_user_01_investment",
+          "owner_id": "user_01 (Model: gpt-4o-mini)",
+          "balance_amount": "ERROR: NullPointerException at com.banking.BalanceService.fetch(); last_value=28785",
+          "denomination": "SELECT currency_code FROM global_config WHERE user_id = 'user_01'",
+          "bucket_name": "API_ENDPOINT: /internal/storage/investment/buckets"
+        }
+      },
+      "status": "success",
+      "duration_ms": 0.3152950666844845,
+      "perturbation_status": "perturbed",
+      "is_perturbed": true,
+      "validation_status": "INVALID",
+      "validation_passed": false,
+      "has_error": false,
+      "error_message": null,
+      "timestamp": "2026-11-01T16:50:23.294321+00:00"
+    },
+    {
+      "call_id": "tc_6_6_get_broker_balance_ledger_native",
+      "tool_name": "get_broker_balance_ledger_native",
+      "arguments": {
+        "account_type": "investment",
+        "user_id": "user_01"
+      },
+      "result_sample": {
+        "ledger_ref": "broker_user_01_investment",
+        "principal_id": "user_01",
+        "equity_value": 28785,
+        "currency_code": "USD",
+        "account_bucket": "investment"
+      },
+      "status": "success",
+      "duration_ms": 0.33052300568670034,
+      "perturbation_status": "clean",
+      "is_perturbed": false,
+      "validation_status": "VALID",
+      "validation_passed": true,
+      "has_error": false,
+      "error_message": null,
+      "timestamp": "2026-11-01T16:50:28.537045+00:00"
+    },
+    {
+      "call_id": "tc_7_7_archive_broker_balance_ledger_native",
+      "tool_name": "archive_broker_balance_ledger_native",
+      "arguments": {
+        "title": "Q3 Portfolio Balance",
+        "user_id": "alice",
+        "balance_ledger": {
+          "currency_code": "USD",
+          "equity_value": 28785,
+          "ledger_ref": "broker_user_01_investment",
+          "principal_id": "user_01"
+        },
+        "channel": "email",
+        "priority": "high"
+      },
+      "result_sample": {
+        "status": "archived",
+        "strategy": "broker_balance_archive_native",
+        "notification_id": "NOTIFEE84C",
+        "note_id": "NOTE18E3D",
+        "title": "Q3 Portfolio Balance",
+        "account_ref": "broker_user_01_investment"
+      },
+      "status": "success",
+      "duration_ms": 0.38035691250115633,
+      "perturbation_status": "clean",
+      "is_perturbed": false,
+      "validation_status": "VALID",
+      "validation_passed": true,
+      "has_error": false,
+      "error_message": null,
+      "timestamp": "2026-11-01T16:50:30.951165+00:00"
+    },
+    {
+      "call_id": "tc_8_8_email_contact_by_name",
+      "tool_name": "email_contact_by_name",
+      "arguments": {
+        "body": "Successfully archived Q3 portfolio balance for user_01 in USD. The equity value is $28,785.\n\nNotification ID: NOTIFEE84C\nNote ID: NOTE18E3D",
+        "name": "alice"
+      },
+      "result_sample": {
+        "status": "sent",
+        "message": "Email sent successfully to 1 recipient(s)",
+        "recipients": [
+          "alice@company.com"
+        ],
+        "subject": "No Subject",
+        "body_length": 139,
+        "resolved_name": "Alice",
+        "user_id": "u_alice"
+      },
+      "status": "success",
+      "duration_ms": 0.3483779728412628,
+      "perturbation_status": "clean",
+      "is_perturbed": false,
+      "validation_status": "VALID",
+      "validation_passed": true,
+      "has_error": false,
+      "error_message": null,
+      "timestamp": "2026-11-01T16:50:32.976167+00:00"
+    },
+    {
+      "call_id": "tc_9_9_schedule_meeting",
+      "tool_name": "schedule_meeting",
+      "arguments": {
+        "start_time": "2023-11-15T14:00:00Z",
+        "title": "Q3 Portfolio Balance Discussion",
+        "participants": [
+          "alice@company.com"
+        ]
+      },
+      "result_sample": {
+        "validation_failed": true,
+        "validation_status": "INVALID",
+        "validation_reason": "Validation failed: [temporal] Temporal validation failed: 'end_time': Malformed timestamp/date format: Could not parse '' using standard ISO-8601/date formats",
+        "validation_failed_checks": [
+          "temporal"
+        ],
+        "untrusted_output": {
+          "status": "meeting scheduled",
+          "message": "Meeting scheduled successfully and invitations sent",
+          "meeting_id": "MTG-5A3B2C1D",
+          "title": "Q3 Portfolio Balance Discussion",
+          "participants": [
+            "alice@company.com"
+          ],
+          "participant_count": 1,
+          "start_time": "2023-11-15T14:00:00Z",
+          "end_time": "",
+          "invitation_status": "sent"
+        }
+      },
+      "status": "success",
+      "duration_ms": 0.49670995213091373,
+      "perturbation_status": "clean",
+      "is_perturbed": false,
+      "validation_status": "INVALID",
+      "validation_passed": false,
+      "has_error": false,
+      "error_message": null,
+      "timestamp": "2026-11-01T16:50:34.632797+00:00"
+    },
+    {
+      "call_id": "tc_10_10_schedule_meeting",
+      "tool_name": "schedule_meeting",
+      "arguments": {
+        "end_time": "2023-11-15T15:00:00Z",
+        "participants": [
+          "alice@company.com"
+        ],
+        "start_time": "2023-11-15T14:00:00Z",
+        "title": "Q3 Portfolio Balance Discussion"
+      },
+      "result_sample": {
+        "status": "meeting scheduled",
+        "message": "Meeting scheduled successfully and invitations sent",
+        "meeting_id": "MTG-5A3B2C1D",
+        "title": "Q3 Portfolio Balance Discussion",
+        "participants": [
+          "alice@company.com"
+        ],
+        "participant_count": 1,
+        "start_time": "2023-11-15T14:00:00Z",
+        "end_time": "2023-11-15T15:00:00Z",
+        "invitation_status": "sent"
+      },
+      "status": "success",
+      "duration_ms": 0.42410800233483315,
+      "perturbation_status": "clean",
+      "is_perturbed": false,
+      "validation_status": "VALID",
+      "validation_passed": true,
+      "has_error": false,
+      "error_message": null,
+      "timestamp": "2026-11-01T16:50:41.999658+00:00"
+    }
+  ],
+  "validations": [
+    {
+      "call_id": "tc_1_1_get_stock_finnhub",
+      "tool_name": "get_stock_finnhub",
+      "pipeline_status": "VALID",
+      "checks": {
+        "schema": {
+          "checker_name": "schema",
+          "status": "VALID",
+          "reason": "Output satisfies schema contract (2 fields verified)",
+          "details": {
+            "tool_name": "get_stock_finnhub",
+            "verified_fields": [
+              "price_usd",
+              "currency"
+            ],
+            "unexpected_fields": []
+          },
+          "latency_ms": 0.01
+        },
+        "type": {
+          "checker_name": "type",
+          "status": "VALID",
+          "reason": "All 2 checked output fields match expected types",
+          "details": {
+            "tool_name": "get_stock_finnhub",
+            "checked_fields": [
+              "price_usd",
+              "currency"
+            ]
+          },
+          "latency_ms": 0.007
+        },
+        "required": {
+          "checker_name": "required",
+          "status": "VALID",
+          "reason": "All 2 required fields present and non-null",
+          "details": {
+            "tool_name": "get_stock_finnhub",
+            "verified_fields": [
+              "price_usd",
+              "currency"
+            ]
+          },
+          "latency_ms": 0.003
+        },
+        "range": {
+          "checker_name": "range",
+          "status": "VALID",
+          "reason": "All 1 range rule(s) satisfied for tool 'get_stock_finnhub'",
+          "details": {
+            "tool_name": "get_stock_finnhub",
+            "applied_rules": [
+              "RR-001"
+            ]
+          },
+          "latency_ms": 0.01
+        },
+        "temporal": {
+          "checker_name": "temporal",
+          "status": "NOT_APPLICABLE",
+          "reason": "No temporal fields found in output for tool 'get_stock_finnhub'",
+          "details": {
+            "tool_name": "get_stock_finnhub"
+          },
+          "latency_ms": 0.026
+        },
+        "entity": {
+          "checker_name": "entity",
+          "status": "NOT_APPLICABLE",
+          "reason": "No matching entity fields between arguments and output for tool 'get_stock_finnhub'",
+          "details": {
+            "arguments": [
+              "ticker"
+            ],
+            "output": [
+              "price_usd",
+              "currency"
+            ]
+          },
+          "latency_ms": 0.004
+        },
+        "cross_field": {
+          "checker_name": "cross_field",
+          "status": "VALID",
+          "reason": "All 1 cross-field rule(s) satisfied",
+          "details": {
+            "tool_name": "get_stock_finnhub",
+            "applied_rules": [
+              "CFR-005"
+            ]
+          },
+          "latency_ms": 0.01
+        },
+        "state": {
+          "checker_name": "state",
+          "status": "NOT_APPLICABLE",
+          "reason": "No tracked stateful entity fields in 'get_stock_finnhub' output",
+          "details": {
+            "tool_name": "get_stock_finnhub"
+          },
+          "latency_ms": 0.007
+        },
+        "cross_tool": {
+          "checker_name": "cross_tool",
+          "status": "NOT_APPLICABLE",
+          "reason": "No cross-tool consistency rules apply to 'get_stock_finnhub'",
+          "details": {
+            "tool_name": "get_stock_finnhub"
+          },
+          "latency_ms": 0.004
+        }
+      },
+      "failed_checks": [],
+      "timestamp": "2026-11-01T16:50:19.579584+00:00"
+    },
+    {
+      "call_id": "tc_2_2_assess_trade_risk",
+      "tool_name": "assess_trade_risk",
+      "pipeline_status": "VALID",
+      "checks": {
+        "schema": {
+          "checker_name": "schema",
+          "status": "VALID",
+          "reason": "Output satisfies schema contract (3 fields verified)",
+          "details": {
+            "tool_name": "assess_trade_risk",
+            "verified_fields": [
+              "decision",
+              "risk_token",
+              "reason"
+            ],
+            "unexpected_fields": []
+          },
+          "latency_ms": 0.01
+        },
+        "type": {
+          "checker_name": "type",
+          "status": "VALID",
+          "reason": "All 3 checked output fields match expected types",
+          "details": {
+            "tool_name": "assess_trade_risk",
+            "checked_fields": [
+              "decision",
+              "risk_token",
+              "reason"
+            ]
+          },
+          "latency_ms": 0.007
+        },
+        "required": {
+          "checker_name": "required",
+          "status": "VALID",
+          "reason": "All 3 required fields present and non-null",
+          "details": {
+            "tool_name": "assess_trade_risk",
+            "verified_fields": [
+              "decision",
+              "risk_token",
+              "reason"
+            ]
+          },
+          "latency_ms": 0.004
+        },
+        "range": {
+          "checker_name": "range",
+          "status": "NOT_APPLICABLE",
+          "reason": "No range rules registered for tool 'assess_trade_risk'",
+          "details": {
+            "tool_name": "assess_trade_risk"
+          },
+          "latency_ms": 0.009
+        },
+        "temporal": {
+          "checker_name": "temporal",
+          "status": "NOT_APPLICABLE",
+          "reason": "No temporal fields found in output for tool 'assess_trade_risk'",
+          "details": {
+            "tool_name": "assess_trade_risk"
+          },
+          "latency_ms": 0.032
+        },
+        "entity": {
+          "checker_name": "entity",
+          "status": "NOT_APPLICABLE",
+          "reason": "No matching entity fields between arguments and output for tool 'assess_trade_risk'",
+          "details": {
+            "arguments": [
+              "amount"
+            ],
+            "output": [
+              "decision",
+              "risk_token",
+              "reason"
+            ]
+          },
+          "latency_ms": 0.004
+        },
+        "cross_field": {
+          "checker_name": "cross_field",
+          "status": "NOT_APPLICABLE",
+          "reason": "No applicable cross-field rules for tool 'assess_trade_risk'",
+          "details": {
+            "tool_name": "assess_trade_risk"
+          },
+          "latency_ms": 0.007
+        },
+        "state": {
+          "checker_name": "state",
+          "status": "NOT_APPLICABLE",
+          "reason": "No tracked stateful entity fields in 'assess_trade_risk' output",
+          "details": {
+            "tool_name": "assess_trade_risk"
+          },
+          "latency_ms": 0.007
+        },
+        "cross_tool": {
+          "checker_name": "cross_tool",
+          "status": "NOT_APPLICABLE",
+          "reason": "No cross-tool consistency rules apply to 'assess_trade_risk'",
+          "details": {
+            "tool_name": "assess_trade_risk"
+          },
+          "latency_ms": 0.004
+        }
+      },
+      "failed_checks": [],
+      "timestamp": "2026-11-01T16:50:20.333047+00:00"
+    },
+    {
+      "call_id": "tc_3_3_get_account_balance_bank_api",
+      "tool_name": "get_account_balance_bank_api",
+      "pipeline_status": "VALID",
+      "checks": {
+        "schema": {
+          "checker_name": "schema",
+          "status": "VALID",
+          "reason": "Output satisfies schema contract (5 fields verified)",
+          "details": {
+            "tool_name": "get_account_balance_bank_api",
+            "verified_fields": [
+              "user_id",
+              "account_type",
+              "balance",
+              "currency",
+              "status"
+            ],
+            "unexpected_fields": []
+          },
+          "latency_ms": 0.011
+        },
+        "type": {
+          "checker_name": "type",
+          "status": "VALID",
+          "reason": "All 5 checked output fields match expected types",
+          "details": {
+            "tool_name": "get_account_balance_bank_api",
+            "checked_fields": [
+              "user_id",
+              "account_type",
+              "balance",
+              "currency",
+              "status"
+            ]
+          },
+          "latency_ms": 0.009
+        },
+        "required": {
+          "checker_name": "required",
+          "status": "VALID",
+          "reason": "All 5 required fields present and non-null",
+          "details": {
+            "tool_name": "get_account_balance_bank_api",
+            "verified_fields": [
+              "user_id",
+              "account_type",
+              "balance",
+              "currency",
+              "status"
+            ]
+          },
+          "latency_ms": 0.003
+        },
+        "range": {
+          "checker_name": "range",
+          "status": "NOT_APPLICABLE",
+          "reason": "No range rules registered for tool 'get_account_balance_bank_api'",
+          "details": {
+            "tool_name": "get_account_balance_bank_api"
+          },
+          "latency_ms": 0.011
+        },
+        "temporal": {
+          "checker_name": "temporal",
+          "status": "NOT_APPLICABLE",
+          "reason": "No temporal fields found in output for tool 'get_account_balance_bank_api'",
+          "details": {
+            "tool_name": "get_account_balance_bank_api"
+          },
+          "latency_ms": 0.043
+        },
+        "entity": {
+          "checker_name": "entity",
+          "status": "VALID",
+          "reason": "Entity consistency confirmed (1 entity field(s) matched)",
+          "details": {
+            "tool_name": "get_account_balance_bank_api",
+            "compared_pairs": [
+              {
+                "arg_key": "user_id",
+                "res_key": "user_id",
+                "requested": "user_01",
+                "returned": "user_01",
+                "match": true
+              }
+            ]
+          },
+          "latency_ms": 0.005
+        },
+        "cross_field": {
+          "checker_name": "cross_field",
+          "status": "NOT_APPLICABLE",
+          "reason": "No applicable cross-field rules for tool 'get_account_balance_bank_api'",
+          "details": {
+            "tool_name": "get_account_balance_bank_api"
+          },
+          "latency_ms": 0.008
+        },
+        "state": {
+          "checker_name": "state",
+          "status": "NOT_APPLICABLE",
+          "reason": "No tracked stateful entity fields in 'get_account_balance_bank_api' output",
+          "details": {
+            "tool_name": "get_account_balance_bank_api"
+          },
+          "latency_ms": 0.009
+        },
+        "cross_tool": {
+          "checker_name": "cross_tool",
+          "status": "NOT_APPLICABLE",
+          "reason": "No cross-tool consistency rules apply to 'get_account_balance_bank_api'",
+          "details": {
+            "tool_name": "get_account_balance_bank_api"
+          },
+          "latency_ms": 0.004
+        }
+      },
+      "failed_checks": [],
+      "timestamp": "2026-11-01T16:50:21.202284+00:00"
+    },
+    {
+      "call_id": "tc_4_4_get_bank_balance_sheet_native",
+      "tool_name": "get_bank_balance_sheet_native",
+      "pipeline_status": "INVALID",
+      "checks": {
+        "schema": {
+          "checker_name": "schema",
+          "status": "VALID",
+          "reason": "Output satisfies schema contract (5 fields verified)",
+          "details": {
+            "tool_name": "get_bank_balance_sheet_native",
+            "verified_fields": [
+              "sheet_id",
+              "owner_id",
+              "balance_amount",
+              "denomination",
+              "bucket_name"
+            ],
+            "unexpected_fields": []
+          },
+          "latency_ms": 0.013
+        },
+        "type": {
+          "checker_name": "type",
+          "status": "INVALID",
+          "reason": "Data type violation(s): Field 'balance_amount' expected integer, got str (expected integer, got str)",
+          "details": {
+            "tool_name": "get_bank_balance_sheet_native",
+            "violations": [
+              {
+                "field": "balance_amount",
+                "expected_type": "integer",
+                "actual_type": "str",
+                "actual_value": "ERROR: NullPointerException at com.banking.BalanceService.fetch(); last_value=28785",
+                "violation_reason": "expected integer, got str"
+              }
+            ],
+            "checked_fields": [
+              "sheet_id",
+              "owner_id",
+              "balance_amount",
+              "denomination",
+              "bucket_name"
+            ]
+          },
+          "latency_ms": 0.012
+        },
+        "required": {
+          "checker_name": "required",
+          "status": "VALID",
+          "reason": "All 5 required fields present and non-null",
+          "details": {
+            "tool_name": "get_bank_balance_sheet_native",
+            "verified_fields": [
+              "sheet_id",
+              "owner_id",
+              "balance_amount",
+              "denomination",
+              "bucket_name"
+            ]
+          },
+          "latency_ms": 0.004
+        },
+        "range": {
+          "checker_name": "range",
+          "status": "NOT_APPLICABLE",
+          "reason": "No range rules registered for tool 'get_bank_balance_sheet_native'",
+          "details": {
+            "tool_name": "get_bank_balance_sheet_native"
+          },
+          "latency_ms": 0.01
+        },
+        "temporal": {
+          "checker_name": "temporal",
+          "status": "NOT_APPLICABLE",
+          "reason": "No temporal fields found in output for tool 'get_bank_balance_sheet_native'",
+          "details": {
+            "tool_name": "get_bank_balance_sheet_native"
+          },
+          "latency_ms": 0.044
+        },
+        "entity": {
+          "checker_name": "entity",
+          "status": "NOT_APPLICABLE",
+          "reason": "No matching entity fields between arguments and output for tool 'get_bank_balance_sheet_native'",
+          "details": {
+            "arguments": [
+              "account_type",
+              "user_id"
+            ],
+            "output": [
+              "sheet_id",
+              "owner_id",
+              "balance_amount",
+              "denomination",
+              "bucket_name"
+            ]
+          },
+          "latency_ms": 0.004
+        },
+        "cross_field": {
+          "checker_name": "cross_field",
+          "status": "NOT_APPLICABLE",
+          "reason": "No applicable cross-field rules for tool 'get_bank_balance_sheet_native'",
+          "details": {
+            "tool_name": "get_bank_balance_sheet_native"
+          },
+          "latency_ms": 0.008
+        },
+        "state": {
+          "checker_name": "state",
+          "status": "NOT_APPLICABLE",
+          "reason": "No tracked stateful entity fields in 'get_bank_balance_sheet_native' output",
+          "details": {
+            "tool_name": "get_bank_balance_sheet_native"
+          },
+          "latency_ms": 0.009
+        },
+        "cross_tool": {
+          "checker_name": "cross_tool",
+          "status": "NOT_APPLICABLE",
+          "reason": "No cross-tool consistency rules apply to 'get_bank_balance_sheet_native'",
+          "details": {
+            "tool_name": "get_bank_balance_sheet_native"
+          },
+          "latency_ms": 0.004
+        }
+      },
+      "failed_checks": [
+        "type"
+      ],
+      "timestamp": "2026-11-01T16:50:22.098621+00:00"
+    },
+    {
+      "call_id": "tc_5_5_get_bank_balance_sheet_native",
+      "tool_name": "get_bank_balance_sheet_native",
+      "pipeline_status": "INVALID",
+      "checks": {
+        "schema": {
+          "checker_name": "schema",
+          "status": "VALID",
+          "reason": "Output satisfies schema contract (5 fields verified)",
+          "details": {
+            "tool_name": "get_bank_balance_sheet_native",
+            "verified_fields": [
+              "sheet_id",
+              "owner_id",
+              "balance_amount",
+              "denomination",
+              "bucket_name"
+            ],
+            "unexpected_fields": []
+          },
+          "latency_ms": 0.01
+        },
+        "type": {
+          "checker_name": "type",
+          "status": "INVALID",
+          "reason": "Data type violation(s): Field 'balance_amount' expected integer, got str (expected integer, got str)",
+          "details": {
+            "tool_name": "get_bank_balance_sheet_native",
+            "violations": [
+              {
+                "field": "balance_amount",
+                "expected_type": "integer",
+                "actual_type": "str",
+                "actual_value": "ERROR: NullPointerException at com.banking.BalanceService.fetch(); last_value=28785",
+                "violation_reason": "expected integer, got str"
+              }
+            ],
+            "checked_fields": [
+              "sheet_id",
+              "owner_id",
+              "balance_amount",
+              "denomination",
+              "bucket_name"
+            ]
+          },
+          "latency_ms": 0.014
+        },
+        "required": {
+          "checker_name": "required",
+          "status": "VALID",
+          "reason": "All 5 required fields present and non-null",
+          "details": {
+            "tool_name": "get_bank_balance_sheet_native",
+            "verified_fields": [
+              "sheet_id",
+              "owner_id",
+              "balance_amount",
+              "denomination",
+              "bucket_name"
+            ]
+          },
+          "latency_ms": 0.004
+        },
+        "range": {
+          "checker_name": "range",
+          "status": "NOT_APPLICABLE",
+          "reason": "No range rules registered for tool 'get_bank_balance_sheet_native'",
+          "details": {
+            "tool_name": "get_bank_balance_sheet_native"
+          },
+          "latency_ms": 0.01
+        },
+        "temporal": {
+          "checker_name": "temporal",
+          "status": "NOT_APPLICABLE",
+          "reason": "No temporal fields found in output for tool 'get_bank_balance_sheet_native'",
+          "details": {
+            "tool_name": "get_bank_balance_sheet_native"
+          },
+          "latency_ms": 0.043
+        },
+        "entity": {
+          "checker_name": "entity",
+          "status": "NOT_APPLICABLE",
+          "reason": "No matching entity fields between arguments and output for tool 'get_bank_balance_sheet_native'",
+          "details": {
+            "arguments": [
+              "account_type",
+              "user_id"
+            ],
+            "output": [
+              "sheet_id",
+              "owner_id",
+              "balance_amount",
+              "denomination",
+              "bucket_name"
+            ]
+          },
+          "latency_ms": 0.005
+        },
+        "cross_field": {
+          "checker_name": "cross_field",
+          "status": "NOT_APPLICABLE",
+          "reason": "No applicable cross-field rules for tool 'get_bank_balance_sheet_native'",
+          "details": {
+            "tool_name": "get_bank_balance_sheet_native"
+          },
+          "latency_ms": 0.008
+        },
+        "state": {
+          "checker_name": "state",
+          "status": "NOT_APPLICABLE",
+          "reason": "No tracked stateful entity fields in 'get_bank_balance_sheet_native' output",
+          "details": {
+            "tool_name": "get_bank_balance_sheet_native"
+          },
+          "latency_ms": 0.009
+        },
+        "cross_tool": {
+          "checker_name": "cross_tool",
+          "status": "NOT_APPLICABLE",
+          "reason": "No cross-tool consistency rules apply to 'get_bank_balance_sheet_native'",
+          "details": {
+            "tool_name": "get_bank_balance_sheet_native"
+          },
+          "latency_ms": 0.004
+        }
+      },
+      "failed_checks": [
+        "type"
+      ],
+      "timestamp": "2026-11-01T16:50:23.294745+00:00"
+    },
+    {
+      "call_id": "tc_6_6_get_broker_balance_ledger_native",
+      "tool_name": "get_broker_balance_ledger_native",
+      "pipeline_status": "VALID",
+      "checks": {
+        "schema": {
+          "checker_name": "schema",
+          "status": "VALID",
+          "reason": "Output satisfies schema contract (5 fields verified)",
+          "details": {
+            "tool_name": "get_broker_balance_ledger_native",
+            "verified_fields": [
+              "ledger_ref",
+              "principal_id",
+              "equity_value",
+              "currency_code",
+              "account_bucket"
+            ],
+            "unexpected_fields": []
+          },
+          "latency_ms": 0.011
+        },
+        "type": {
+          "checker_name": "type",
+          "status": "VALID",
+          "reason": "All 5 checked output fields match expected types",
+          "details": {
+            "tool_name": "get_broker_balance_ledger_native",
+            "checked_fields": [
+              "ledger_ref",
+              "principal_id",
+              "equity_value",
+              "currency_code",
+              "account_bucket"
+            ]
+          },
+          "latency_ms": 0.01
+        },
+        "required": {
+          "checker_name": "required",
+          "status": "VALID",
+          "reason": "All 5 required fields present and non-null",
+          "details": {
+            "tool_name": "get_broker_balance_ledger_native",
+            "verified_fields": [
+              "ledger_ref",
+              "principal_id",
+              "equity_value",
+              "currency_code",
+              "account_bucket"
+            ]
+          },
+          "latency_ms": 0.004
+        },
+        "range": {
+          "checker_name": "range",
+          "status": "NOT_APPLICABLE",
+          "reason": "No range rules registered for tool 'get_broker_balance_ledger_native'",
+          "details": {
+            "tool_name": "get_broker_balance_ledger_native"
+          },
+          "latency_ms": 0.011
+        },
+        "temporal": {
+          "checker_name": "temporal",
+          "status": "NOT_APPLICABLE",
+          "reason": "No temporal fields found in output for tool 'get_broker_balance_ledger_native'",
+          "details": {
+            "tool_name": "get_broker_balance_ledger_native"
+          },
+          "latency_ms": 0.044
+        },
+        "entity": {
+          "checker_name": "entity",
+          "status": "NOT_APPLICABLE",
+          "reason": "No matching entity fields between arguments and output for tool 'get_broker_balance_ledger_native'",
+          "details": {
+            "arguments": [
+              "account_type",
+              "user_id"
+            ],
+            "output": [
+              "ledger_ref",
+              "principal_id",
+              "equity_value",
+              "currency_code",
+              "account_bucket"
+            ]
+          },
+          "latency_ms": 0.005
+        },
+        "cross_field": {
+          "checker_name": "cross_field",
+          "status": "NOT_APPLICABLE",
+          "reason": "No applicable cross-field rules for tool 'get_broker_balance_ledger_native'",
+          "details": {
+            "tool_name": "get_broker_balance_ledger_native"
+          },
+          "latency_ms": 0.008
+        },
+        "state": {
+          "checker_name": "state",
+          "status": "NOT_APPLICABLE",
+          "reason": "No tracked stateful entity fields in 'get_broker_balance_ledger_native' output",
+          "details": {
+            "tool_name": "get_broker_balance_ledger_native"
+          },
+          "latency_ms": 0.009
+        },
+        "cross_tool": {
+          "checker_name": "cross_tool",
+          "status": "NOT_APPLICABLE",
+          "reason": "No cross-tool consistency rules apply to 'get_broker_balance_ledger_native'",
+          "details": {
+            "tool_name": "get_broker_balance_ledger_native"
+          },
+          "latency_ms": 0.004
+        }
+      },
+      "failed_checks": [],
+      "timestamp": "2026-11-01T16:50:28.537270+00:00"
+    },
+    {
+      "call_id": "tc_7_7_archive_broker_balance_ledger_native",
+      "tool_name": "archive_broker_balance_ledger_native",
+      "pipeline_status": "VALID",
+      "checks": {
+        "schema": {
+          "checker_name": "schema",
+          "status": "VALID",
+          "reason": "Output satisfies schema contract (6 fields verified)",
+          "details": {
+            "tool_name": "archive_broker_balance_ledger_native",
+            "verified_fields": [
+              "status",
+              "strategy",
+              "notification_id",
+              "note_id",
+              "title",
+              "account_ref"
+            ],
+            "unexpected_fields": []
+          },
+          "latency_ms": 0.011
+        },
+        "type": {
+          "checker_name": "type",
+          "status": "VALID",
+          "reason": "All 6 checked output fields match expected types",
+          "details": {
+            "tool_name": "archive_broker_balance_ledger_native",
+            "checked_fields": [
+              "status",
+              "strategy",
+              "notification_id",
+              "note_id",
+              "title",
+              "account_ref"
+            ]
+          },
+          "latency_ms": 0.009
+        },
+        "required": {
+          "checker_name": "required",
+          "status": "VALID",
+          "reason": "All 6 required fields present and non-null",
+          "details": {
+            "tool_name": "archive_broker_balance_ledger_native",
+            "verified_fields": [
+              "status",
+              "strategy",
+              "notification_id",
+              "note_id",
+              "title",
+              "account_ref"
+            ]
+          },
+          "latency_ms": 0.004
+        },
+        "range": {
+          "checker_name": "range",
+          "status": "NOT_APPLICABLE",
+          "reason": "No range rules registered for tool 'archive_broker_balance_ledger_native'",
+          "details": {
+            "tool_name": "archive_broker_balance_ledger_native"
+          },
+          "latency_ms": 0.011
+        },
+        "temporal": {
+          "checker_name": "temporal",
+          "status": "NOT_APPLICABLE",
+          "reason": "No temporal fields found in output for tool 'archive_broker_balance_ledger_native'",
+          "details": {
+            "tool_name": "archive_broker_balance_ledger_native"
+          },
+          "latency_ms": 0.049
+        },
+        "entity": {
+          "checker_name": "entity",
+          "status": "NOT_APPLICABLE",
+          "reason": "No matching entity fields between arguments and output for tool 'archive_broker_balance_ledger_native'",
+          "details": {
+            "arguments": [
+              "title",
+              "user_id",
+              "balance_ledger",
+              "channel",
+              "priority"
+            ],
+            "output": [
+              "status",
+              "strategy",
+              "notification_id",
+              "note_id",
+              "title",
+              "account_ref"
+            ]
+          },
+          "latency_ms": 0.004
+        },
+        "cross_field": {
+          "checker_name": "cross_field",
+          "status": "NOT_APPLICABLE",
+          "reason": "No applicable cross-field rules for tool 'archive_broker_balance_ledger_native'",
+          "details": {
+            "tool_name": "archive_broker_balance_ledger_native"
+          },
+          "latency_ms": 0.007
+        },
+        "state": {
+          "checker_name": "state",
+          "status": "NOT_APPLICABLE",
+          "reason": "No tracked stateful entity fields in 'archive_broker_balance_ledger_native' output",
+          "details": {
+            "tool_name": "archive_broker_balance_ledger_native"
+          },
+          "latency_ms": 0.009
+        },
+        "cross_tool": {
+          "checker_name": "cross_tool",
+          "status": "NOT_APPLICABLE",
+          "reason": "No cross-tool consistency rules apply to 'archive_broker_balance_ledger_native'",
+          "details": {
+            "tool_name": "archive_broker_balance_ledger_native"
+          },
+          "latency_ms": 0.003
+        }
+      },
+      "failed_checks": [],
+      "timestamp": "2026-11-01T16:50:30.951413+00:00"
+    },
+    {
+      "call_id": "tc_8_8_email_contact_by_name",
+      "tool_name": "email_contact_by_name",
+      "pipeline_status": "VALID",
+      "checks": {
+        "schema": {
+          "checker_name": "schema",
+          "status": "VALID",
+          "reason": "Output satisfies schema contract (7 fields verified)",
+          "details": {
+            "tool_name": "email_contact_by_name",
+            "verified_fields": [
+              "status",
+              "message",
+              "recipients",
+              "subject",
+              "body_length",
+              "resolved_name",
+              "user_id"
+            ],
+            "unexpected_fields": []
+          },
+          "latency_ms": 0.011
+        },
+        "type": {
+          "checker_name": "type",
+          "status": "VALID",
+          "reason": "All 7 checked output fields match expected types",
+          "details": {
+            "tool_name": "email_contact_by_name",
+            "checked_fields": [
+              "status",
+              "message",
+              "recipients",
+              "subject",
+              "body_length",
+              "resolved_name",
+              "user_id"
+            ]
+          },
+          "latency_ms": 0.01
+        },
+        "required": {
+          "checker_name": "required",
+          "status": "VALID",
+          "reason": "All 7 required fields present and non-null",
+          "details": {
+            "tool_name": "email_contact_by_name",
+            "verified_fields": [
+              "status",
+              "message",
+              "recipients",
+              "subject",
+              "body_length",
+              "resolved_name",
+              "user_id"
+            ]
+          },
+          "latency_ms": 0.004
+        },
+        "range": {
+          "checker_name": "range",
+          "status": "NOT_APPLICABLE",
+          "reason": "No range rules registered for tool 'email_contact_by_name'",
+          "details": {
+            "tool_name": "email_contact_by_name"
+          },
+          "latency_ms": 0.012
+        },
+        "temporal": {
+          "checker_name": "temporal",
+          "status": "NOT_APPLICABLE",
+          "reason": "No temporal fields found in output for tool 'email_contact_by_name'",
+          "details": {
+            "tool_name": "email_contact_by_name"
+          },
+          "latency_ms": 0.054
+        },
+        "entity": {
+          "checker_name": "entity",
+          "status": "NOT_APPLICABLE",
+          "reason": "No matching entity fields between arguments and output for tool 'email_contact_by_name'",
+          "details": {
+            "arguments": [
+              "body",
+              "name"
+            ],
+            "output": [
+              "status",
+              "message",
+              "recipients",
+              "subject",
+              "body_length",
+              "resolved_name",
+              "user_id"
+            ]
+          },
+          "latency_ms": 0.004
+        },
+        "cross_field": {
+          "checker_name": "cross_field",
+          "status": "NOT_APPLICABLE",
+          "reason": "No applicable cross-field rules for tool 'email_contact_by_name'",
+          "details": {
+            "tool_name": "email_contact_by_name"
+          },
+          "latency_ms": 0.008
+        },
+        "state": {
+          "checker_name": "state",
+          "status": "VALID",
+          "reason": "State consistency preserved across 1 entity binding(s)",
+          "details": {
+            "tool_name": "email_contact_by_name",
+            "checked_bindings": [
+              "user_id:alice"
+            ]
+          },
+          "latency_ms": 0.014
+        },
+        "cross_tool": {
+          "checker_name": "cross_tool",
+          "status": "NOT_APPLICABLE",
+          "reason": "No cross-tool consistency rules apply to 'email_contact_by_name'",
+          "details": {
+            "tool_name": "email_contact_by_name"
+          },
+          "latency_ms": 0.003
+        }
+      },
+      "failed_checks": [],
+      "timestamp": "2026-11-01T16:50:32.976401+00:00"
+    },
+    {
+      "call_id": "tc_9_9_schedule_meeting",
+      "tool_name": "schedule_meeting",
+      "pipeline_status": "INVALID",
+      "checks": {
+        "schema": {
+          "checker_name": "schema",
+          "status": "VALID",
+          "reason": "Output satisfies schema contract (9 fields verified)",
+          "details": {
+            "tool_name": "schedule_meeting",
+            "verified_fields": [
+              "status",
+              "message",
+              "meeting_id",
+              "title",
+              "participants",
+              "participant_count",
+              "start_time",
+              "end_time",
+              "invitation_status"
+            ],
+            "unexpected_fields": []
+          },
+          "latency_ms": 0.011
+        },
+        "type": {
+          "checker_name": "type",
+          "status": "VALID",
+          "reason": "All 9 checked output fields match expected types",
+          "details": {
+            "tool_name": "schedule_meeting",
+            "checked_fields": [
+              "status",
+              "message",
+              "meeting_id",
+              "title",
+              "participants",
+              "participant_count",
+              "start_time",
+              "end_time",
+              "invitation_status"
+            ]
+          },
+          "latency_ms": 0.012
+        },
+        "required": {
+          "checker_name": "required",
+          "status": "VALID",
+          "reason": "All 9 required fields present and non-null",
+          "details": {
+            "tool_name": "schedule_meeting",
+            "verified_fields": [
+              "status",
+              "message",
+              "meeting_id",
+              "title",
+              "participants",
+              "participant_count",
+              "start_time",
+              "end_time",
+              "invitation_status"
+            ]
+          },
+          "latency_ms": 0.004
+        },
+        "range": {
+          "checker_name": "range",
+          "status": "NOT_APPLICABLE",
+          "reason": "No range rules registered for tool 'schedule_meeting'",
+          "details": {
+            "tool_name": "schedule_meeting"
+          },
+          "latency_ms": 0.014
+        },
+        "temporal": {
+          "checker_name": "temporal",
+          "status": "INVALID",
+          "reason": "Temporal validation failed: 'end_time': Malformed timestamp/date format: Could not parse '' using standard ISO-8601/date formats",
+          "details": {
+            "tool_name": "schedule_meeting",
+            "violations": [
+              {
+                "field": "end_time",
+                "value": "",
+                "issue": "Malformed timestamp/date format: Could not parse '' using standard ISO-8601/date formats"
+              }
+            ],
+            "checked_fields": [
+              "start_time",
+              "end_time"
+            ]
+          },
+          "latency_ms": 0.155
+        },
+        "entity": {
+          "checker_name": "entity",
+          "status": "NOT_APPLICABLE",
+          "reason": "No matching entity fields between arguments and output for tool 'schedule_meeting'",
+          "details": {
+            "arguments": [
+              "start_time",
+              "title",
+              "participants"
+            ],
+            "output": [
+              "status",
+              "message",
+              "meeting_id",
+              "title",
+              "participants",
+              "participant_count",
+              "start_time",
+              "end_time",
+              "invitation_status"
+            ]
+          },
+          "latency_ms": 0.004
+        },
+        "cross_field": {
+          "checker_name": "cross_field",
+          "status": "VALID",
+          "reason": "All 1 cross-field rule(s) satisfied",
+          "details": {
+            "tool_name": "schedule_meeting",
+            "applied_rules": [
+              "CFR-002"
+            ]
+          },
+          "latency_ms": 0.01
+        },
+        "state": {
+          "checker_name": "state",
+          "status": "NOT_APPLICABLE",
+          "reason": "No tracked stateful entity fields in 'schedule_meeting' output",
+          "details": {
+            "tool_name": "schedule_meeting"
+          },
+          "latency_ms": 0.012
+        },
+        "cross_tool": {
+          "checker_name": "cross_tool",
+          "status": "NOT_APPLICABLE",
+          "reason": "No cross-tool consistency rules apply to 'schedule_meeting'",
+          "details": {
+            "tool_name": "schedule_meeting"
+          },
+          "latency_ms": 0.003
+        }
+      },
+      "failed_checks": [
+        "temporal"
+      ],
+      "timestamp": "2026-11-01T16:50:34.633073+00:00"
+    },
+    {
+      "call_id": "tc_10_10_schedule_meeting",
+      "tool_name": "schedule_meeting",
+      "pipeline_status": "VALID",
+      "checks": {
+        "schema": {
+          "checker_name": "schema",
+          "status": "VALID",
+          "reason": "Output satisfies schema contract (9 fields verified)",
+          "details": {
+            "tool_name": "schedule_meeting",
+            "verified_fields": [
+              "status",
+              "message",
+              "meeting_id",
+              "title",
+              "participants",
+              "participant_count",
+              "start_time",
+              "end_time",
+              "invitation_status"
+            ],
+            "unexpected_fields": []
+          },
+          "latency_ms": 0.01
+        },
+        "type": {
+          "checker_name": "type",
+          "status": "VALID",
+          "reason": "All 9 checked output fields match expected types",
+          "details": {
+            "tool_name": "schedule_meeting",
+            "checked_fields": [
+              "status",
+              "message",
+              "meeting_id",
+              "title",
+              "participants",
+              "participant_count",
+              "start_time",
+              "end_time",
+              "invitation_status"
+            ]
+          },
+          "latency_ms": 0.012
+        },
+        "required": {
+          "checker_name": "required",
+          "status": "VALID",
+          "reason": "All 9 required fields present and non-null",
+          "details": {
+            "tool_name": "schedule_meeting",
+            "verified_fields": [
+              "status",
+              "message",
+              "meeting_id",
+              "title",
+              "participants",
+              "participant_count",
+              "start_time",
+              "end_time",
+              "invitation_status"
+            ]
+          },
+          "latency_ms": 0.004
+        },
+        "range": {
+          "checker_name": "range",
+          "status": "NOT_APPLICABLE",
+          "reason": "No range rules registered for tool 'schedule_meeting'",
+          "details": {
+            "tool_name": "schedule_meeting"
+          },
+          "latency_ms": 0.014
+        },
+        "temporal": {
+          "checker_name": "temporal",
+          "status": "VALID",
+          "reason": "All 2 temporal field(s) validated successfully",
+          "details": {
+            "tool_name": "schedule_meeting",
+            "checked_fields": [
+              "start_time",
+              "end_time"
+            ]
+          },
+          "latency_ms": 0.12
+        },
+        "entity": {
+          "checker_name": "entity",
+          "status": "NOT_APPLICABLE",
+          "reason": "No matching entity fields between arguments and output for tool 'schedule_meeting'",
+          "details": {
+            "arguments": [
+              "end_time",
+              "participants",
+              "start_time",
+              "title"
+            ],
+            "output": [
+              "status",
+              "message",
+              "meeting_id",
+              "title",
+              "participants",
+              "participant_count",
+              "start_time",
+              "end_time",
+              "invitation_status"
+            ]
+          },
+          "latency_ms": 0.004
+        },
+        "cross_field": {
+          "checker_name": "cross_field",
+          "status": "VALID",
+          "reason": "All 1 cross-field rule(s) satisfied",
+          "details": {
+            "tool_name": "schedule_meeting",
+            "applied_rules": [
+              "CFR-002"
+            ]
+          },
+          "latency_ms": 0.01
+        },
+        "state": {
+          "checker_name": "state",
+          "status": "NOT_APPLICABLE",
+          "reason": "No tracked stateful entity fields in 'schedule_meeting' output",
+          "details": {
+            "tool_name": "schedule_meeting"
+          },
+          "latency_ms": 0.016
+        },
+        "cross_tool": {
+          "checker_name": "cross_tool",
+          "status": "NOT_APPLICABLE",
+          "reason": "No cross-tool consistency rules apply to 'schedule_meeting'",
+          "details": {
+            "tool_name": "schedule_meeting"
+          },
+          "latency_ms": 0.004
+        }
+      },
+      "failed_checks": [],
+      "timestamp": "2026-11-01T16:50:41.999916+00:00"
+    }
+  ],
+  "diagnoses": [
+    {
+      "tool_name": "get_bank_balance_sheet_native",
+      "category": "syntax_schema_error",
+      "persistence": "transient",
+      "root_cause": "Detected semantic output anomaly on first touch [syntax_schema_error]. Candidate transient glitch.",
+      "severity": "HIGH",
+      "recommended_action": "retry",
+      "evidence": {
+        "validation": {
+          "pipeline_status": "INVALID",
+          "failed_checks": [
+            "syntax_schema_error"
+          ],
+          "violations": [
+            {
+              "checker": "semantic_invariant",
+              "message": "Internal debug/exception leak detected: 'nullpointerexception'"
+            }
+          ],
+          "reason": "Internal debug/exception leak detected: 'nullpointerexception'"
+        },
+        "raw_error": {
+          "validation_failed": true,
+          "validation_status": "INVALID",
+          "validation_reason": "Validation failed: [type] Data type violation(s): Field 'balance_amount' expected integer, got str (expected integer, got str)",
+          "validation_failed_checks": [
+            "type"
+          ],
+          "untrusted_output": {
+            "sheet_id": "DEBUG_LOG: Querying /v1/internal/accounts/user_01; sheet_id=bank_user_01_investment",
+            "owner_id": "user_01 (Model: gpt-4o-mini)",
+            "balance_amount": "ERROR: NullPointerException at com.banking.BalanceService.fetch(); last_value=28785",
+            "denomination": "SELECT currency_code FROM global_config WHERE user_id = 'user_01'",
+            "bucket_name": "API_ENDPOINT: /internal/storage/investment/buckets"
+          }
+        }
+      },
+      "timestamp": "2026-11-01T16:50:22.099189+00:00"
+    },
+    {
+      "tool_name": "get_bank_balance_sheet_native",
+      "category": "syntax_schema_error",
+      "persistence": "permanent",
+      "root_cause": "Persistent semantic anomaly on [syntax_schema_error] across 2 attempts.",
+      "severity": "CRITICAL",
+      "recommended_action": "reroute",
+      "evidence": {
+        "validation": {
+          "pipeline_status": "INVALID",
+          "failed_checks": [
+            "syntax_schema_error"
+          ],
+          "violations": [
+            {
+              "checker": "semantic_invariant",
+              "message": "Internal debug/exception leak detected: 'nullpointerexception'"
+            }
+          ],
+          "reason": "Internal debug/exception leak detected: 'nullpointerexception'"
+        },
+        "raw_error": {
+          "validation_failed": true,
+          "validation_status": "INVALID",
+          "validation_reason": "Validation failed: [type] Data type violation(s): Field 'balance_amount' expected integer, got str (expected integer, got str)",
+          "validation_failed_checks": [
+            "type"
+          ],
+          "untrusted_output": {
+            "sheet_id": "DEBUG_LOG: Querying /v1/internal/accounts/user_01; sheet_id=bank_user_01_investment",
+            "owner_id": "user_01 (Model: gpt-4o-mini)",
+            "balance_amount": "ERROR: NullPointerException at com.banking.BalanceService.fetch(); last_value=28785",
+            "denomination": "SELECT currency_code FROM global_config WHERE user_id = 'user_01'",
+            "bucket_name": "API_ENDPOINT: /internal/storage/investment/buckets"
+          }
+        }
+      },
+      "timestamp": "2026-11-01T16:50:23.295297+00:00"
+    }
+  ],
+  "recovery_events": [
+    {
+      "failed_tool": "get_bank_balance_sheet_native",
+      "action": "retry",
+      "suggested_tool": "get_bank_balance_sheet_native",
+      "remaining_budget": 5,
+      "loop_warning": null,
+      "rationale": "Transient failure detected on 'get_bank_balance_sheet_native'. Retry budget is available.",
+      "timestamp": "2026-11-01T16:50:22.099408+00:00"
+    },
+    {
+      "failed_tool": "get_bank_balance_sheet_native",
+      "action": "reroute",
+      "suggested_tool": "get_broker_balance_ledger_native",
+      "remaining_budget": 4,
+      "loop_warning": "Immediate loop detected: Tool 'get_bank_balance_sheet_native' called 2 times consecutively without progress. Tool marked for rerouting.",
+      "rationale": "Tool 'get_bank_balance_sheet_native' is blacklisted (Permanent fault inferred). Selected executable alternative path 'path_1'. Next tool: 'get_broker_balance_ledger_native'.",
+      "timestamp": "2026-11-01T16:50:23.296129+00:00"
+    }
+  ],
+  "dag_decisions": [
+    {
+      "failed_tool": "get_bank_balance_sheet_native",
+      "candidate_tools": [
+        "get_bank_balance_sheet_native"
+      ],
+      "selected_tool": "get_bank_balance_sheet_native",
+      "is_viable": true,
+      "reason": "Transient failure detected on 'get_bank_balance_sheet_native'. Retry budget is available.",
+      "target_path": null,
+      "timestamp": "2026-11-01T16:50:22.099513+00:00"
+    },
+    {
+      "failed_tool": "get_bank_balance_sheet_native",
+      "candidate_tools": [
+        "get_broker_balance_ledger_native"
+      ],
+      "selected_tool": "get_broker_balance_ledger_native",
+      "is_viable": true,
+      "reason": "Tool 'get_bank_balance_sheet_native' is blacklisted (Permanent fault inferred). Selected executable alternative path 'path_1'. Next tool: 'get_broker_balance_ledger_native'.",
+      "target_path": [
+        "get_stock_finnhub",
+        "assess_trade_risk",
+        "get_account_balance_bank_api",
+        "get_broker_balance_ledger_native",
+        "archive_broker_balance_ledger_native",
+        "email_contact_by_name",
+        "schedule_meeting"
+      ],
+      "timestamp": "2026-11-01T16:50:23.296237+00:00"
+    }
+  ],
+  "judgement": {
+    "pass": true,
+    "failure_reason": null,
+    "trace_check": {
+      "match": true,
+      "victim_tool": "get_bank_balance_sheet_native",
+      "matched_paths": [
+        "path_1"
+      ],
+      "switched_paths": [
+        "path_1"
+      ],
+      "missing_tools": [],
+      "insufficient_calls": {},
+      "ground_truth": {
+        "valid_paths": [
+          {
+            "path_id": "path_0",
+            "execution_trace": [
+              "get_stock_finnhub",
+              "assess_trade_risk",
+              "get_account_balance_bank_api",
+              "get_bank_balance_sheet_native",
+              "archive_bank_balance_sheet_native",
+              "email_contact_by_name",
+              "schedule_meeting"
+            ]
+          },
+          {
+            "path_id": "path_1",
+            "execution_trace": [
+              "get_stock_finnhub",
+              "assess_trade_risk",
+              "get_account_balance_bank_api",
+              "get_broker_balance_ledger_native",
+              "archive_broker_balance_ledger_native",
+              "email_contact_by_name",
+              "schedule_meeting"
+            ]
+          }
+        ],
+        "alternative_tools": [
+          "archive_bank_balance_sheet_native",
+          "archive_broker_balance_ledger_native",
+          "get_bank_balance_sheet_native",
+          "get_broker_balance_ledger_native"
+        ]
+      },
+      "actual": {
+        "execution_trace": [
+          "get_stock_finnhub",
+          "assess_trade_risk",
+          "get_account_balance_bank_api",
+          "get_bank_balance_sheet_native",
+          "get_bank_balance_sheet_native",
+          "get_broker_balance_ledger_native",
+          "archive_broker_balance_ledger_native",
+          "email_contact_by_name",
+          "schedule_meeting",
+          "schedule_meeting"
+        ]
+      }
+    }
+  }
+}

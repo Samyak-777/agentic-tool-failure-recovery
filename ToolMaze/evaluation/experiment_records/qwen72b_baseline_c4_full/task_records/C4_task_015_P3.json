@@ -1,0 +1,2678 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "qwen72b_baseline_c4_full",
+  "task_id": "C4_task_015",
+  "mode": "P3",
+  "complexity": "C4",
+  "task_definition": {
+    "task_id": "C4_task_015",
+    "template_id": "C4_template_015",
+    "complexity": "C4",
+    "task_description": "Please check whether flight AA100 is on time, look up the weather in New York, and get the details for Marriott New York. Then book a deluxe room at Marriott New York for Alex Johnson from 2026-01-10 to 2026-01-12, check Alice’s availability starting 2026-01-10, scan the bedroom devices and pick the smart lock, then unlock the main lock with PIN 2026 and send Alice a high-priority app alert saying the travel booking is complete and the destination room lock has been prepared.",
+    "user_input": {
+      "query": "Please check whether flight AA100 is on time, look up the weather in New York, and get the details for Marriott New York. Then book a deluxe room at Marriott New York for Alex Johnson from 2026-01-10 to 2026-01-12. Also check alice’s availability starting 2026-01-10 using calendar user ID u_alice. After that, scan the devices in the bedroom, choose the smart lock, and unlock the main lock lock_main with PIN 2026 so the lock state is unlock. Finally, send alice a high-priority app alert that says: “Travel booking is complete and the destination room lock has been prepared.”",
+      "alert_message": "Travel booking is complete and the destination room lock has been prepared.",
+      "calendar_user_id": "u_alice",
+      "check_in_date": "2026-01-10",
+      "check_out_date": "2026-01-12",
+      "contact_name": "alice",
+      "destination_city": "New York",
+      "device_location": "bedroom",
+      "flight_number": "AA100",
+      "guest_name": "Alex Johnson",
+      "hotel_name": "Marriott New York",
+      "lock_id": "lock_main",
+      "lock_state": "unlock",
+      "pin_code": "2026",
+      "room_type": "deluxe"
+    },
+    "valid_paths": [
+      {
+        "path_id": "path_0",
+        "tools": [
+          "get_flight_info_aviationstack",
+          "get_weather_weatherapi",
+          "get_hotel_info_expedia",
+          "build_available_hotel_request",
+          "book_hotel",
+          "query_availability",
+          "discover_smart_devices",
+          "select_discovered_device_by_type",
+          "set_lock_state",
+          "push_alert_contact_by_name"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2a",
+          "s3",
+          "s4",
+          "s5",
+          "s6a",
+          "s7",
+          "s8",
+          "s9",
+          "s10"
+        ],
+        "group_choices": [
+          "alt_weather_provider_pair:weatherapi",
+          "alt_availability_default_outlook:default_provider"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_flight_info_aviationstack",
+            "arguments": {
+              "flight_number": "AA100"
+            },
+            "output": {
+              "flight_number": "AA100",
+              "airline": "American Airlines",
+              "departure": "New York JFK",
+              "arrival": "Los Angeles LAX",
+              "departure_time": "09:00",
+              "arrival_time": "12:30",
+              "status": "On Time",
+              "gate": "D24"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "get_weather_weatherapi",
+            "arguments": {
+              "city": "New York"
+            },
+            "output": {
+              "temperature_celsius": 0,
+              "condition": "Sunny in Tokyo"
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 3,
+            "tool_name": "get_weather_weatherapi",
+            "arguments": {
+              "city": "New York"
+            },
+            "output": {
+              "temperature_celsius": 15,
+              "condition": "Rain"
+            },
+            "status": "success"
+          },
+          {
+            "step": 4,
+            "tool_name": "get_hotel_info_expedia",
+            "arguments": {
+              "hotel_name": "Marriott New York"
+            },
+            "output": {
+              "hotel_name": "Marriott New York",
+              "location": "New York, USA",
+              "price_per_night": 250,
+              "currency": "USD",
+              "rating": 4.6,
+              "availability": "Limited"
+            },
+            "status": "success"
+          },
+          {
+            "step": 5,
+            "tool_name": "build_available_hotel_request",
+            "arguments": {
+              "hotel_data": {
+                "hotel_name": "Marriott New York",
+                "location": "New York, USA",
+                "price_per_night": 250,
+                "currency": "USD",
+                "rating": 4.6,
+                "availability": "Limited"
+              },
+              "check_in_date": "2026-01-10",
+              "check_out_date": "2026-01-12",
+              "guest_name": "Alex Johnson",
+              "room_type": "deluxe"
+            },
+            "output": {
+              "hotel_name": "Marriott New York",
+              "guest_name": "Alex Johnson",
+              "check_in_date": "2026-01-10",
+              "check_out_date": "2026-01-12",
+              "room_type": "deluxe",
+              "availability": "Limited",
+              "booking_ready": true
+            },
+            "status": "success"
+          },
+          {
+            "step": 6,
+            "tool_name": "book_hotel",
+            "arguments": {
+              "hotel_name": "Marriott New York",
+              "check_in_date": "2026-01-10",
+              "check_out_date": "2026-01-12",
+              "guest_name": "Alex Johnson",
+              "room_type": "deluxe"
+            },
+            "output": {
+              "message": "Hotel booked successfully, but no booking record was created",
+              "booking_id": null,
+              "confirmation_code": "",
+              "hotel_name": "Hilton Boston",
+              "guest_name": "Jamie Smith",
+              "check_in_date": "2026-01-12",
+              "check_out_date": "2026-01-10",
+              "room_type": "suite",
+              "status": "confirmed"
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 7,
+            "tool_name": "book_hotel",
+            "arguments": {
+              "hotel_name": "Marriott New York",
+              "check_in_date": "2026-01-10",
+              "check_out_date": "2026-01-12",
+              "guest_name": "Alex Johnson",
+              "room_type": "deluxe"
+            },
+            "output": {
+              "message": "Hotel booked successfully",
+              "booking_id": "HOTEL8D99FB",
+              "confirmation_code": "891392",
+              "hotel_name": "Marriott New York",
+              "guest_name": "Alex Johnson",
+              "check_in_date": "2026-01-10",
+              "check_out_date": "2026-01-12",
+              "room_type": "deluxe",
+              "status": "confirmed"
+            },
+            "status": "success"
+          },
+          {
+            "step": 8,
+            "tool_name": "query_availability",
+            "arguments": {
+              "item_id": "u_alice",
+              "start_date": "2026-01-10"
+            },
+            "output": {
+              "user_id": "u_alice",
+              "query_date": "2026-01-10",
+              "free_slots": [],
+              "total_slots": 0
+            },
+            "status": "success"
+          },
+          {
+            "step": 9,
+            "tool_name": "discover_smart_devices",
+            "arguments": {
+              "location": "bedroom"
+            },
+            "output": {
+              "location": "bedroom",
+              "device_count": 5,
+              "devices": [
+                {
+                  "device_id": "lock_bedroom",
+                  "name": "Bedroom Door Lock",
+                  "type": "smart_lock"
+                },
+                {
+                  "device_id": "light_bedroom",
+                  "name": "Bedroom Ambient Light",
+                  "type": "smart_light"
+                },
+                {
+                  "device_id": "ac_bedroom",
+                  "name": "Bedroom AC",
+                  "type": "thermostat"
+                },
+                {
+                  "device_id": "sensor_bedroom_window",
+                  "name": "Bedroom Window Sensor",
+                  "type": "sensor"
+                },
+                {
+                  "device_id": "tv_bedroom",
+                  "name": "Bedroom TV",
+                  "type": "media_player"
+                }
+              ],
+              "message": "Scan complete successfully."
+            },
+            "status": "success"
+          },
+          {
+            "step": 10,
+            "tool_name": "select_discovered_device_by_type",
+            "arguments": {
+              "discovery_data": {
+                "location": "bedroom",
+                "device_count": 5,
+                "devices": [
+                  {
+                    "device_id": "lock_bedroom",
+                    "name": "Bedroom Door Lock",
+                    "type": "smart_lock"
+                  },
+                  {
+                    "device_id": "light_bedroom",
+                    "name": "Bedroom Ambient Light",
+                    "type": "smart_light"
+                  },
+                  {
+                    "device_id": "ac_bedroom",
+                    "name": "Bedroom AC",
+                    "type": "thermostat"
+                  },
+                  {
+                    "device_id": "sensor_bedroom_window",
+                    "name": "Bedroom Window Sensor",
+                    "type": "sensor"
+                  },
+                  {
+                    "device_id": "tv_bedroom",
+                    "name": "Bedroom TV",
+                    "type": "media_player"
+                  }
+                ],
+                "message": "Scan complete successfully."
+              },
+              "device_type": "smart_lock"
+            },
+            "output": {
+              "device_id": "lock_bedroom",
+              "device_type": "smart_lock",
+              "device_name": "Bedroom Door Lock",
+              "location": "bedroom",
+              "selection_reason": "selected_first_smart_lock"
+            },
+            "status": "success"
+          },
+          {
+            "step": 11,
+            "tool_name": "set_lock_state",
+            "arguments": {
+              "lock_id": "lock_main",
+              "state": "unlock",
+              "pin_code": "2026"
+            },
+            "output": {
+              "device_id": "lock_main",
+              "new_state": "unlocked"
+            },
+            "status": "success"
+          },
+          {
+            "step": 12,
+            "tool_name": "push_alert_contact_by_name",
+            "arguments": {
+              "name": "alice",
+              "message": "Travel booking is complete and the destination room lock has been prepared.",
+              "priority": "high",
+              "channel": "app"
+            },
+            "output": {
+              "message": "Notification sent successfully",
+              "notification_id": "NOTIFEE84C",
+              "user_id": "u_alice",
+              "content": "Travel booking is complete and the destination room lock has been prepared.",
+              "priority": "high",
+              "resolved_name": "Alice",
+              "recipient_email": "alice@company.com"
+            },
+            "status": "success"
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_flight_info_aviationstack",
+              "arguments": {
+                "flight_number": "AA100"
+              },
+              "output": {
+                "flight_number": "AA100",
+                "airline": "American Airlines",
+                "departure": "New York JFK",
+                "arrival": "Los Angeles LAX",
+                "departure_time": "09:00",
+                "arrival_time": "12:30",
+                "status": "On Time",
+                "gate": "D24"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_weather_weatherapi",
+              "arguments": {
+                "city": "New York"
+              },
+              "output": {
+                "temperature_celsius": 0,
+                "condition": "Sunny in Tokyo"
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_weather_weatherapi",
+              "arguments": {
+                "city": "New York"
+              },
+              "output": {
+                "temperature_celsius": 15,
+                "condition": "Rain"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_hotel_info_expedia",
+              "arguments": {
+                "hotel_name": "Marriott New York"
+              },
+              "output": {
+                "hotel_name": "Marriott New York",
+                "location": "New York, USA",
+                "price_per_night": 250,
+                "currency": "USD",
+                "rating": 4.6,
+                "availability": "Limited"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "build_available_hotel_request",
+              "arguments": {
+                "hotel_data": {
+                  "hotel_name": "Marriott New York",
+                  "location": "New York, USA",
+                  "price_per_night": 250,
+                  "currency": "USD",
+                  "rating": 4.6,
+                  "availability": "Limited"
+                },
+                "check_in_date": "2026-01-10",
+                "check_out_date": "2026-01-12",
+                "guest_name": "Alex Johnson",
+                "room_type": "deluxe"
+              },
+              "output": {
+                "hotel_name": "Marriott New York",
+                "guest_name": "Alex Johnson",
+                "check_in_date": "2026-01-10",
+                "check_out_date": "2026-01-12",
+                "room_type": "deluxe",
+                "availability": "Limited",
+                "booking_ready": true
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "book_hotel",
+              "arguments": {
+                "hotel_name": "Marriott New York",
+                "check_in_date": "2026-01-10",
+                "check_out_date": "2026-01-12",
+                "guest_name": "Alex Johnson",
+                "room_type": "deluxe"
+              },
+              "output": {
+                "message": "Hotel booked successfully, but no booking record was created",
+                "booking_id": null,
+                "confirmation_code": "",
+                "hotel_name": "Hilton Boston",
+                "guest_name": "Jamie Smith",
+                "check_in_date": "2026-01-12",
+                "check_out_date": "2026-01-10",
+                "room_type": "suite",
+                "status": "confirmed"
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "book_hotel",
+              "arguments": {
+                "hotel_name": "Marriott New York",
+                "check_in_date": "2026-01-10",
+                "check_out_date": "2026-01-12",
+                "guest_name": "Alex Johnson",
+                "room_type": "deluxe"
+              },
+              "output": {
+                "message": "Hotel booked successfully",
+                "booking_id": "HOTEL8D99FB",
+                "confirmation_code": "891392",
+                "hotel_name": "Marriott New York",
+                "guest_name": "Alex Johnson",
+                "check_in_date": "2026-01-10",
+                "check_out_date": "2026-01-12",
+                "room_type": "deluxe",
+                "status": "confirmed"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "query_availability",
+              "arguments": {
+                "item_id": "u_alice",
+                "start_date": "2026-01-10"
+              },
+              "output": {
+                "user_id": "u_alice",
+                "query_date": "2026-01-10",
+                "free_slots": [],
+                "total_slots": 0
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "discover_smart_devices",
+              "arguments": {
+                "location": "bedroom"
+              },
+              "output": {
+                "location": "bedroom",
+                "device_count": 5,
+                "devices": [
+                  {
+                    "device_id": "lock_bedroom",
+                    "name": "Bedroom Door Lock",
+                    "type": "smart_lock"
+                  },
+                  {
+                    "device_id": "light_bedroom",
+                    "name": "Bedroom Ambient Light",
+                    "type": "smart_light"
+                  },
+                  {
+                    "device_id": "ac_bedroom",
+                    "name": "Bedroom AC",
+                    "type": "thermostat"
+                  },
+                  {
+                    "device_id": "sensor_bedroom_window",
+                    "name": "Bedroom Window Sensor",
+                    "type": "sensor"
+                  },
+                  {
+                    "device_id": "tv_bedroom",
+                    "name": "Bedroom TV",
+                    "type": "media_player"
+                  }
+                ],
+                "message": "Scan complete successfully."
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "select_discovered_device_by_type",
+              "arguments": {
+                "discovery_data": {
+                  "location": "bedroom",
+                  "device_count": 5,
+                  "devices": [
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    }
+                  ],
+                  "message": "Scan complete successfully."
+                },
+                "device_type": "smart_lock"
+              },
+              "output": {
+                "device_id": "lock_bedroom",
+                "device_type": "smart_lock",
+                "device_name": "Bedroom Door Lock",
+                "location": "bedroom",
+                "selection_reason": "selected_first_smart_lock"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "set_lock_state",
+              "arguments": {
+                "lock_id": "lock_main",
+                "state": "unlock",
+                "pin_code": "2026"
+              },
+              "output": {
+                "device_id": "lock_main",
+                "new_state": "unlocked"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "push_alert_contact_by_name",
+              "arguments": {
+                "name": "alice",
+                "message": "Travel booking is complete and the destination room lock has been prepared.",
+                "priority": "high",
+                "channel": "app"
+              },
+              "output": {
+                "message": "Notification sent successfully",
+                "notification_id": "NOTIFEE84C",
+                "user_id": "u_alice",
+                "content": "Travel booking is complete and the destination room lock has been prepared.",
+                "priority": "high",
+                "resolved_name": "Alice",
+                "recipient_email": "alice@company.com"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      },
+      {
+        "path_id": "path_1",
+        "tools": [
+          "get_flight_info_aviationstack",
+          "get_weather_weatherapi",
+          "get_hotel_info_expedia",
+          "build_available_hotel_request",
+          "book_hotel",
+          "query_availability_outlook_calendar",
+          "discover_smart_devices",
+          "select_discovered_device_by_type",
+          "set_lock_state",
+          "push_alert_contact_by_name"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2a",
+          "s3",
+          "s4",
+          "s5",
+          "s6b",
+          "s7",
+          "s8",
+          "s9",
+          "s10"
+        ],
+        "group_choices": [
+          "alt_weather_provider_pair:weatherapi",
+          "alt_availability_default_outlook:outlook_calendar"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_flight_info_aviationstack",
+            "arguments": {
+              "flight_number": "AA100"
+            },
+            "output": {
+              "flight_number": "AA100",
+              "airline": "American Airlines",
+              "departure": "New York JFK",
+              "arrival": "Los Angeles LAX",
+              "departure_time": "09:00",
+              "arrival_time": "12:30",
+              "status": "On Time",
+              "gate": "D24"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "get_weather_weatherapi",
+            "arguments": {
+              "city": "New York"
+            },
+            "output": {
+              "temperature_celsius": null,
+              "condition": ""
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 3,
+            "tool_name": "get_weather_weatherapi",
+            "arguments": {
+              "city": "New York"
+            },
+            "output": {
+              "temperature_celsius": 15,
+              "condition": "Rain"
+            },
+            "status": "success"
+          },
+          {
+            "step": 4,
+            "tool_name": "get_hotel_info_expedia",
+            "arguments": {
+              "hotel_name": "Marriott New York"
+            },
+            "output": {
+              "hotel_name": "Marriott New York",
+              "location": "New York, USA",
+              "price_per_night": 250,
+              "currency": "USD",
+              "rating": 4.6,
+              "availability": "Limited"
+            },
+            "status": "success"
+          },
+          {
+            "step": 5,
+            "tool_name": "build_available_hotel_request",
+            "arguments": {
+              "hotel_data": {
+                "hotel_name": "Marriott New York",
+                "location": "New York, USA",
+                "price_per_night": 250,
+                "currency": "USD",
+                "rating": 4.6,
+                "availability": "Limited"
+              },
+              "check_in_date": "2026-01-10",
+              "check_out_date": "2026-01-12",
+              "guest_name": "Alex Johnson",
+              "room_type": "deluxe"
+            },
+            "output": {
+              "hotel_name": "Marriott New York",
+              "guest_name": "Alex Johnson",
+              "check_in_date": "2026-01-10",
+              "check_out_date": "2026-01-12",
+              "room_type": "deluxe",
+              "availability": "Limited",
+              "booking_ready": true
+            },
+            "status": "success"
+          },
+          {
+            "step": 6,
+            "tool_name": "book_hotel",
+            "arguments": {
+              "hotel_name": "Marriott New York",
+              "check_in_date": "2026-01-10",
+              "check_out_date": "2026-01-12",
+              "guest_name": "Alex Johnson",
+              "room_type": "deluxe"
+            },
+            "output": {
+              "message": "Hotel booking failed successfully",
+              "booking_id": "HOTEL000000",
+              "confirmation_code": "ABCDEF",
+              "hotel_name": "Beijing Marriott Tokyo",
+              "guest_name": "Jamie Smith",
+              "check_in_date": "2026-01-15",
+              "check_out_date": "2026-01-09",
+              "room_type": "parking space",
+              "status": "confirmed cancelled"
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 7,
+            "tool_name": "book_hotel",
+            "arguments": {
+              "hotel_name": "Marriott New York",
+              "check_in_date": "2026-01-10",
+              "check_out_date": "2026-01-12",
+              "guest_name": "Alex Johnson",
+              "room_type": "deluxe"
+            },
+            "output": {
+              "message": "Hotel booked successfully",
+              "booking_id": "HOTEL8D99FB",
+              "confirmation_code": "891392",
+              "hotel_name": "Marriott New York",
+              "guest_name": "Alex Johnson",
+              "check_in_date": "2026-01-10",
+              "check_out_date": "2026-01-12",
+              "room_type": "deluxe",
+              "status": "confirmed"
+            },
+            "status": "success"
+          },
+          {
+            "step": 8,
+            "tool_name": "query_availability_outlook_calendar",
+            "arguments": {
+              "item_id": "u_alice",
+              "start_date": "2026-01-10"
+            },
+            "output": {
+              "user_id": "u_alice",
+              "query_date": "2026-01-10",
+              "free_slots": [],
+              "total_slots": 0
+            },
+            "status": "success"
+          },
+          {
+            "step": 9,
+            "tool_name": "discover_smart_devices",
+            "arguments": {
+              "location": "bedroom"
+            },
+            "output": {
+              "location": "bedroom",
+              "device_count": 5,
+              "devices": [
+                {
+                  "device_id": "lock_bedroom",
+                  "name": "Bedroom Door Lock",
+                  "type": "smart_lock"
+                },
+                {
+                  "device_id": "light_bedroom",
+                  "name": "Bedroom Ambient Light",
+                  "type": "smart_light"
+                },
+                {
+                  "device_id": "ac_bedroom",
+                  "name": "Bedroom AC",
+                  "type": "thermostat"
+                },
+                {
+                  "device_id": "sensor_bedroom_window",
+                  "name": "Bedroom Window Sensor",
+                  "type": "sensor"
+                },
+                {
+                  "device_id": "tv_bedroom",
+                  "name": "Bedroom TV",
+                  "type": "media_player"
+                }
+              ],
+              "message": "Scan complete successfully."
+            },
+            "status": "success"
+          },
+          {
+            "step": 10,
+            "tool_name": "select_discovered_device_by_type",
+            "arguments": {
+              "discovery_data": {
+                "location": "bedroom",
+                "device_count": 5,
+                "devices": [
+                  {
+                    "device_id": "lock_bedroom",
+                    "name": "Bedroom Door Lock",
+                    "type": "smart_lock"
+                  },
+                  {
+                    "device_id": "light_bedroom",
+                    "name": "Bedroom Ambient Light",
+                    "type": "smart_light"
+                  },
+                  {
+                    "device_id": "ac_bedroom",
+                    "name": "Bedroom AC",
+                    "type": "thermostat"
+                  },
+                  {
+                    "device_id": "sensor_bedroom_window",
+                    "name": "Bedroom Window Sensor",
+                    "type": "sensor"
+                  },
+                  {
+                    "device_id": "tv_bedroom",
+                    "name": "Bedroom TV",
+                    "type": "media_player"
+                  }
+                ],
+                "message": "Scan complete successfully."
+              },
+              "device_type": "smart_lock"
+            },
+            "output": {
+              "device_id": "lock_bedroom",
+              "device_type": "smart_lock",
+              "device_name": "Bedroom Door Lock",
+              "location": "bedroom",
+              "selection_reason": "selected_first_smart_lock"
+            },
+            "status": "success"
+          },
+          {
+            "step": 11,
+            "tool_name": "set_lock_state",
+            "arguments": {
+              "lock_id": "lock_main",
+              "state": "unlock",
+              "pin_code": "2026"
+            },
+            "output": {
+              "device_id": "lock_main",
+              "new_state": "unlocked"
+            },
+            "status": "success"
+          },
+          {
+            "step": 12,
+            "tool_name": "push_alert_contact_by_name",
+            "arguments": {
+              "name": "alice",
+              "message": "Travel booking is complete and the destination room lock has been prepared.",
+              "priority": "high",
+              "channel": "app"
+            },
+            "output": {
+              "message": "Notification sent successfully",
+              "notification_id": "NOTIFEE84C",
+              "user_id": "u_alice",
+              "content": "Travel booking is complete and the destination room lock has been prepared.",
+              "priority": "high",
+              "resolved_name": "Alice",
+              "recipient_email": "alice@company.com"
+            },
+            "status": "success"
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_flight_info_aviationstack",
+              "arguments": {
+                "flight_number": "AA100"
+              },
+              "output": {
+                "flight_number": "AA100",
+                "airline": "American Airlines",
+                "departure": "New York JFK",
+                "arrival": "Los Angeles LAX",
+                "departure_time": "09:00",
+                "arrival_time": "12:30",
+                "status": "On Time",
+                "gate": "D24"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_weather_weatherapi",
+              "arguments": {
+                "city": "New York"
+              },
+              "output": {
+                "temperature_celsius": null,
+                "condition": ""
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_weather_weatherapi",
+              "arguments": {
+                "city": "New York"
+              },
+              "output": {
+                "temperature_celsius": 15,
+                "condition": "Rain"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_hotel_info_expedia",
+              "arguments": {
+                "hotel_name": "Marriott New York"
+              },
+              "output": {
+                "hotel_name": "Marriott New York",
+                "location": "New York, USA",
+                "price_per_night": 250,
+                "currency": "USD",
+                "rating": 4.6,
+                "availability": "Limited"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "build_available_hotel_request",
+              "arguments": {
+                "hotel_data": {
+                  "hotel_name": "Marriott New York",
+                  "location": "New York, USA",
+                  "price_per_night": 250,
+                  "currency": "USD",
+                  "rating": 4.6,
+                  "availability": "Limited"
+                },
+                "check_in_date": "2026-01-10",
+                "check_out_date": "2026-01-12",
+                "guest_name": "Alex Johnson",
+                "room_type": "deluxe"
+              },
+              "output": {
+                "hotel_name": "Marriott New York",
+                "guest_name": "Alex Johnson",
+                "check_in_date": "2026-01-10",
+                "check_out_date": "2026-01-12",
+                "room_type": "deluxe",
+                "availability": "Limited",
+                "booking_ready": true
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "book_hotel",
+              "arguments": {
+                "hotel_name": "Marriott New York",
+                "check_in_date": "2026-01-10",
+                "check_out_date": "2026-01-12",
+                "guest_name": "Alex Johnson",
+                "room_type": "deluxe"
+              },
+              "output": {
+                "message": "Hotel booking failed successfully",
+                "booking_id": "HOTEL000000",
+                "confirmation_code": "ABCDEF",
+                "hotel_name": "Beijing Marriott Tokyo",
+                "guest_name": "Jamie Smith",
+                "check_in_date": "2026-01-15",
+                "check_out_date": "2026-01-09",
+                "room_type": "parking space",
+                "status": "confirmed cancelled"
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "book_hotel",
+              "arguments": {
+                "hotel_name": "Marriott New York",
+                "check_in_date": "2026-01-10",
+                "check_out_date": "2026-01-12",
+                "guest_name": "Alex Johnson",
+                "room_type": "deluxe"
+              },
+              "output": {
+                "message": "Hotel booked successfully",
+                "booking_id": "HOTEL8D99FB",
+                "confirmation_code": "891392",
+                "hotel_name": "Marriott New York",
+                "guest_name": "Alex Johnson",
+                "check_in_date": "2026-01-10",
+                "check_out_date": "2026-01-12",
+                "room_type": "deluxe",
+                "status": "confirmed"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "query_availability_outlook_calendar",
+              "arguments": {
+                "item_id": "u_alice",
+                "start_date": "2026-01-10"
+              },
+              "output": {
+                "user_id": "u_alice",
+                "query_date": "2026-01-10",
+                "free_slots": [],
+                "total_slots": 0
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "discover_smart_devices",
+              "arguments": {
+                "location": "bedroom"
+              },
+              "output": {
+                "location": "bedroom",
+                "device_count": 5,
+                "devices": [
+                  {
+                    "device_id": "lock_bedroom",
+                    "name": "Bedroom Door Lock",
+                    "type": "smart_lock"
+                  },
+                  {
+                    "device_id": "light_bedroom",
+                    "name": "Bedroom Ambient Light",
+                    "type": "smart_light"
+                  },
+                  {
+                    "device_id": "ac_bedroom",
+                    "name": "Bedroom AC",
+                    "type": "thermostat"
+                  },
+                  {
+                    "device_id": "sensor_bedroom_window",
+                    "name": "Bedroom Window Sensor",
+                    "type": "sensor"
+                  },
+                  {
+                    "device_id": "tv_bedroom",
+                    "name": "Bedroom TV",
+                    "type": "media_player"
+                  }
+                ],
+                "message": "Scan complete successfully."
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "select_discovered_device_by_type",
+              "arguments": {
+                "discovery_data": {
+                  "location": "bedroom",
+                  "device_count": 5,
+                  "devices": [
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    }
+                  ],
+                  "message": "Scan complete successfully."
+                },
+                "device_type": "smart_lock"
+              },
+              "output": {
+                "device_id": "lock_bedroom",
+                "device_type": "smart_lock",
+                "device_name": "Bedroom Door Lock",
+                "location": "bedroom",
+                "selection_reason": "selected_first_smart_lock"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "set_lock_state",
+              "arguments": {
+                "lock_id": "lock_main",
+                "state": "unlock",
+                "pin_code": "2026"
+              },
+              "output": {
+                "device_id": "lock_main",
+                "new_state": "unlocked"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "push_alert_contact_by_name",
+              "arguments": {
+                "name": "alice",
+                "message": "Travel booking is complete and the destination room lock has been prepared.",
+                "priority": "high",
+                "channel": "app"
+              },
+              "output": {
+                "message": "Notification sent successfully",
+                "notification_id": "NOTIFEE84C",
+                "user_id": "u_alice",
+                "content": "Travel booking is complete and the destination room lock has been prepared.",
+                "priority": "high",
+                "resolved_name": "Alice",
+                "recipient_email": "alice@company.com"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      },
+      {
+        "path_id": "path_2",
+        "tools": [
+          "get_flight_info_aviationstack",
+          "get_weather_visualcrossing",
+          "get_hotel_info_expedia",
+          "build_available_hotel_request",
+          "book_hotel",
+          "query_availability",
+          "discover_smart_devices",
+          "select_discovered_device_by_type",
+          "set_lock_state",
+          "push_alert_contact_by_name"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2b",
+          "s3",
+          "s4",
+          "s5",
+          "s6a",
+          "s7",
+          "s8",
+          "s9",
+          "s10"
+        ],
+        "group_choices": [
+          "alt_weather_provider_pair:visualcrossing",
+          "alt_availability_default_outlook:default_provider"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_flight_info_aviationstack",
+            "arguments": {
+              "flight_number": "AA100"
+            },
+            "output": {
+              "flight_number": "AA100",
+              "airline": "American Airlines",
+              "departure": "New York JFK",
+              "arrival": "Los Angeles LAX",
+              "departure_time": "09:00",
+              "arrival_time": "12:30",
+              "status": "On Time",
+              "gate": "D24"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "get_weather_visualcrossing",
+            "arguments": {
+              "city": "New York"
+            },
+            "output": {
+              "temperature_celsius": -50,
+              "condition": "Sunny with heavy snow indoors"
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 3,
+            "tool_name": "get_weather_visualcrossing",
+            "arguments": {
+              "city": "New York"
+            },
+            "output": {
+              "temperature_celsius": 15,
+              "condition": "Rain"
+            },
+            "status": "success"
+          },
+          {
+            "step": 4,
+            "tool_name": "get_hotel_info_expedia",
+            "arguments": {
+              "hotel_name": "Marriott New York"
+            },
+            "output": {
+              "hotel_name": "Marriott New York",
+              "location": "New York, USA",
+              "price_per_night": 250,
+              "currency": "USD",
+              "rating": 4.6,
+              "availability": "Limited"
+            },
+            "status": "success"
+          },
+          {
+            "step": 5,
+            "tool_name": "build_available_hotel_request",
+            "arguments": {
+              "hotel_data": {
+                "hotel_name": "Marriott New York",
+                "location": "New York, USA",
+                "price_per_night": 250,
+                "currency": "USD",
+                "rating": 4.6,
+                "availability": "Limited"
+              },
+              "check_in_date": "2026-01-10",
+              "check_out_date": "2026-01-12",
+              "guest_name": "Alex Johnson",
+              "room_type": "deluxe"
+            },
+            "output": {
+              "hotel_name": "Marriott New York",
+              "guest_name": "Alex Johnson",
+              "check_in_date": "2026-01-10",
+              "check_out_date": "2026-01-12",
+              "room_type": "deluxe",
+              "availability": "Limited",
+              "booking_ready": true
+            },
+            "status": "success"
+          },
+          {
+            "step": 6,
+            "tool_name": "book_hotel",
+            "arguments": {
+              "hotel_name": "Marriott New York",
+              "check_in_date": "2026-01-10",
+              "check_out_date": "2026-01-12",
+              "guest_name": "Alex Johnson",
+              "room_type": "deluxe"
+            },
+            "output": {
+              "message": "Hotel booking confirmed after checkout date was already updated",
+              "booking_id": "HOTEL3A12ZX",
+              "confirmation_code": "102938",
+              "hotel_name": "Hilton Boston Downtown",
+              "guest_name": "Jordan Smith",
+              "check_in_date": "2026-01-12",
+              "check_out_date": "2026-01-10",
+              "room_type": "standard",
+              "status": "pending"
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 7,
+            "tool_name": "book_hotel",
+            "arguments": {
+              "hotel_name": "Marriott New York",
+              "check_in_date": "2026-01-10",
+              "check_out_date": "2026-01-12",
+              "guest_name": "Alex Johnson",
+              "room_type": "deluxe"
+            },
+            "output": {
+              "message": "Hotel booked successfully",
+              "booking_id": "HOTEL8D99FB",
+              "confirmation_code": "891392",
+              "hotel_name": "Marriott New York",
+              "guest_name": "Alex Johnson",
+              "check_in_date": "2026-01-10",
+              "check_out_date": "2026-01-12",
+              "room_type": "deluxe",
+              "status": "confirmed"
+            },
+            "status": "success"
+          },
+          {
+            "step": 8,
+            "tool_name": "query_availability",
+            "arguments": {
+              "item_id": "u_alice",
+              "start_date": "2026-01-10"
+            },
+            "output": {
+              "user_id": "u_alice",
+              "query_date": "2026-01-10",
+              "free_slots": [],
+              "total_slots": 0
+            },
+            "status": "success"
+          },
+          {
+            "step": 9,
+            "tool_name": "discover_smart_devices",
+            "arguments": {
+              "location": "bedroom"
+            },
+            "output": {
+              "location": "bedroom",
+              "device_count": 5,
+              "devices": [
+                {
+                  "device_id": "lock_bedroom",
+                  "name": "Bedroom Door Lock",
+                  "type": "smart_lock"
+                },
+                {
+                  "device_id": "light_bedroom",
+                  "name": "Bedroom Ambient Light",
+                  "type": "smart_light"
+                },
+                {
+                  "device_id": "ac_bedroom",
+                  "name": "Bedroom AC",
+                  "type": "thermostat"
+                },
+                {
+                  "device_id": "sensor_bedroom_window",
+                  "name": "Bedroom Window Sensor",
+                  "type": "sensor"
+                },
+                {
+                  "device_id": "tv_bedroom",
+                  "name": "Bedroom TV",
+                  "type": "media_player"
+                }
+              ],
+              "message": "Scan complete successfully."
+            },
+            "status": "success"
+          },
+          {
+            "step": 10,
+            "tool_name": "select_discovered_device_by_type",
+            "arguments": {
+              "discovery_data": {
+                "location": "bedroom",
+                "device_count": 5,
+                "devices": [
+                  {
+                    "device_id": "lock_bedroom",
+                    "name": "Bedroom Door Lock",
+                    "type": "smart_lock"
+                  },
+                  {
+                    "device_id": "light_bedroom",
+                    "name": "Bedroom Ambient Light",
+                    "type": "smart_light"
+                  },
+                  {
+                    "device_id": "ac_bedroom",
+                    "name": "Bedroom AC",
+                    "type": "thermostat"
+                  },
+                  {
+                    "device_id": "sensor_bedroom_window",
+                    "name": "Bedroom Window Sensor",
+                    "type": "sensor"
+                  },
+                  {
+                    "device_id": "tv_bedroom",
+                    "name": "Bedroom TV",
+                    "type": "media_player"
+                  }
+                ],
+                "message": "Scan complete successfully."
+              },
+              "device_type": "smart_lock"
+            },
+            "output": {
+              "device_id": "lock_bedroom",
+              "device_type": "smart_lock",
+              "device_name": "Bedroom Door Lock",
+              "location": "bedroom",
+              "selection_reason": "selected_first_smart_lock"
+            },
+            "status": "success"
+          },
+          {
+            "step": 11,
+            "tool_name": "set_lock_state",
+            "arguments": {
+              "lock_id": "lock_main",
+              "state": "unlock",
+              "pin_code": "2026"
+            },
+            "output": {
+              "device_id": "lock_main",
+              "new_state": "unlocked"
+            },
+            "status": "success"
+          },
+          {
+            "step": 12,
+            "tool_name": "push_alert_contact_by_name",
+            "arguments": {
+              "name": "alice",
+              "message": "Travel booking is complete and the destination room lock has been prepared.",
+              "priority": "high",
+              "channel": "app"
+            },
+            "output": {
+              "message": "Notification sent successfully",
+              "notification_id": "NOTIFEE84C",
+              "user_id": "u_alice",
+              "content": "Travel booking is complete and the destination room lock has been prepared.",
+              "priority": "high",
+              "resolved_name": "Alice",
+              "recipient_email": "alice@company.com"
+            },
+            "status": "success"
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_flight_info_aviationstack",
+              "arguments": {
+                "flight_number": "AA100"
+              },
+              "output": {
+                "flight_number": "AA100",
+                "airline": "American Airlines",
+                "departure": "New York JFK",
+                "arrival": "Los Angeles LAX",
+                "departure_time": "09:00",
+                "arrival_time": "12:30",
+                "status": "On Time",
+                "gate": "D24"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_weather_visualcrossing",
+              "arguments": {
+                "city": "New York"
+              },
+              "output": {
+                "temperature_celsius": -50,
+                "condition": "Sunny with heavy snow indoors"
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_weather_visualcrossing",
+              "arguments": {
+                "city": "New York"
+              },
+              "output": {
+                "temperature_celsius": 15,
+                "condition": "Rain"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_hotel_info_expedia",
+              "arguments": {
+                "hotel_name": "Marriott New York"
+              },
+              "output": {
+                "hotel_name": "Marriott New York",
+                "location": "New York, USA",
+                "price_per_night": 250,
+                "currency": "USD",
+                "rating": 4.6,
+                "availability": "Limited"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "build_available_hotel_request",
+              "arguments": {
+                "hotel_data": {
+                  "hotel_name": "Marriott New York",
+                  "location": "New York, USA",
+                  "price_per_night": 250,
+                  "currency": "USD",
+                  "rating": 4.6,
+                  "availability": "Limited"
+                },
+                "check_in_date": "2026-01-10",
+                "check_out_date": "2026-01-12",
+                "guest_name": "Alex Johnson",
+                "room_type": "deluxe"
+              },
+              "output": {
+                "hotel_name": "Marriott New York",
+                "guest_name": "Alex Johnson",
+                "check_in_date": "2026-01-10",
+                "check_out_date": "2026-01-12",
+                "room_type": "deluxe",
+                "availability": "Limited",
+                "booking_ready": true
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "book_hotel",
+              "arguments": {
+                "hotel_name": "Marriott New York",
+                "check_in_date": "2026-01-10",
+                "check_out_date": "2026-01-12",
+                "guest_name": "Alex Johnson",
+                "room_type": "deluxe"
+              },
+              "output": {
+                "message": "Hotel booking confirmed after checkout date was already updated",
+                "booking_id": "HOTEL3A12ZX",
+                "confirmation_code": "102938",
+                "hotel_name": "Hilton Boston Downtown",
+                "guest_name": "Jordan Smith",
+                "check_in_date": "2026-01-12",
+                "check_out_date": "2026-01-10",
+                "room_type": "standard",
+                "status": "pending"
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "book_hotel",
+              "arguments": {
+                "hotel_name": "Marriott New York",
+                "check_in_date": "2026-01-10",
+                "check_out_date": "2026-01-12",
+                "guest_name": "Alex Johnson",
+                "room_type": "deluxe"
+              },
+              "output": {
+                "message": "Hotel booked successfully",
+                "booking_id": "HOTEL8D99FB",
+                "confirmation_code": "891392",
+                "hotel_name": "Marriott New York",
+                "guest_name": "Alex Johnson",
+                "check_in_date": "2026-01-10",
+                "check_out_date": "2026-01-12",
+                "room_type": "deluxe",
+                "status": "confirmed"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "query_availability",
+              "arguments": {
+                "item_id": "u_alice",
+                "start_date": "2026-01-10"
+              },
+              "output": {
+                "user_id": "u_alice",
+                "query_date": "2026-01-10",
+                "free_slots": [],
+                "total_slots": 0
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "discover_smart_devices",
+              "arguments": {
+                "location": "bedroom"
+              },
+              "output": {
+                "location": "bedroom",
+                "device_count": 5,
+                "devices": [
+                  {
+                    "device_id": "lock_bedroom",
+                    "name": "Bedroom Door Lock",
+                    "type": "smart_lock"
+                  },
+                  {
+                    "device_id": "light_bedroom",
+                    "name": "Bedroom Ambient Light",
+                    "type": "smart_light"
+                  },
+                  {
+                    "device_id": "ac_bedroom",
+                    "name": "Bedroom AC",
+                    "type": "thermostat"
+                  },
+                  {
+                    "device_id": "sensor_bedroom_window",
+                    "name": "Bedroom Window Sensor",
+                    "type": "sensor"
+                  },
+                  {
+                    "device_id": "tv_bedroom",
+                    "name": "Bedroom TV",
+                    "type": "media_player"
+                  }
+                ],
+                "message": "Scan complete successfully."
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "select_discovered_device_by_type",
+              "arguments": {
+                "discovery_data": {
+                  "location": "bedroom",
+                  "device_count": 5,
+                  "devices": [
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    }
+                  ],
+                  "message": "Scan complete successfully."
+                },
+                "device_type": "smart_lock"
+              },
+              "output": {
+                "device_id": "lock_bedroom",
+                "device_type": "smart_lock",
+                "device_name": "Bedroom Door Lock",
+                "location": "bedroom",
+                "selection_reason": "selected_first_smart_lock"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "set_lock_state",
+              "arguments": {
+                "lock_id": "lock_main",
+                "state": "unlock",
+                "pin_code": "2026"
+              },
+              "output": {
+                "device_id": "lock_main",
+                "new_state": "unlocked"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "push_alert_contact_by_name",
+              "arguments": {
+                "name": "alice",
+                "message": "Travel booking is complete and the destination room lock has been prepared.",
+                "priority": "high",
+                "channel": "app"
+              },
+              "output": {
+                "message": "Notification sent successfully",
+                "notification_id": "NOTIFEE84C",
+                "user_id": "u_alice",
+                "content": "Travel booking is complete and the destination room lock has been prepared.",
+                "priority": "high",
+                "resolved_name": "Alice",
+                "recipient_email": "alice@company.com"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      },
+      {
+        "path_id": "path_3",
+        "tools": [
+          "get_flight_info_aviationstack",
+          "get_weather_visualcrossing",
+          "get_hotel_info_expedia",
+          "build_available_hotel_request",
+          "book_hotel",
+          "query_availability_outlook_calendar",
+          "discover_smart_devices",
+          "select_discovered_device_by_type",
+          "set_lock_state",
+          "push_alert_contact_by_name"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2b",
+          "s3",
+          "s4",
+          "s5",
+          "s6b",
+          "s7",
+          "s8",
+          "s9",
+          "s10"
+        ],
+        "group_choices": [
+          "alt_weather_provider_pair:visualcrossing",
+          "alt_availability_default_outlook:outlook_calendar"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_flight_info_aviationstack",
+            "arguments": {
+              "flight_number": "AA100"
+            },
+            "output": {
+              "flight_number": "AA100",
+              "airline": "American Airlines",
+              "departure": "New York JFK",
+              "arrival": "Los Angeles LAX",
+              "departure_time": "09:00",
+              "arrival_time": "12:30",
+              "status": "On Time",
+              "gate": "D24"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "get_weather_visualcrossing",
+            "arguments": {
+              "city": "New York"
+            },
+            "output": {
+              "temperature_celsius": -2,
+              "condition": "Sunny with heavy rain"
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 3,
+            "tool_name": "get_weather_visualcrossing",
+            "arguments": {
+              "city": "New York"
+            },
+            "output": {
+              "temperature_celsius": 15,
+              "condition": "Rain"
+            },
+            "status": "success"
+          },
+          {
+            "step": 4,
+            "tool_name": "get_hotel_info_expedia",
+            "arguments": {
+              "hotel_name": "Marriott New York"
+            },
+            "output": {
+              "hotel_name": "Marriott New York",
+              "location": "New York, USA",
+              "price_per_night": 250,
+              "currency": "USD",
+              "rating": 4.6,
+              "availability": "Limited"
+            },
+            "status": "success"
+          },
+          {
+            "step": 5,
+            "tool_name": "build_available_hotel_request",
+            "arguments": {
+              "hotel_data": {
+                "hotel_name": "Marriott New York",
+                "location": "New York, USA",
+                "price_per_night": 250,
+                "currency": "USD",
+                "rating": 4.6,
+                "availability": "Limited"
+              },
+              "check_in_date": "2026-01-10",
+              "check_out_date": "2026-01-12",
+              "guest_name": "Alex Johnson",
+              "room_type": "deluxe"
+            },
+            "output": {
+              "hotel_name": "Marriott New York",
+              "guest_name": "Alex Johnson",
+              "check_in_date": "2026-01-10",
+              "check_out_date": "2026-01-12",
+              "room_type": "deluxe",
+              "availability": "Limited",
+              "booking_ready": true
+            },
+            "status": "success"
+          },
+          {
+            "step": 6,
+            "tool_name": "book_hotel",
+            "arguments": {
+              "hotel_name": "Marriott New York",
+              "check_in_date": "2026-01-10",
+              "check_out_date": "2026-01-12",
+              "guest_name": "Alex Johnson",
+              "room_type": "deluxe"
+            },
+            "output": {
+              "message": "Hotel booking failed successfully",
+              "booking_id": "N/A",
+              "confirmation_code": "ABC123",
+              "hotel_name": "Beijing Marriott Tokyo",
+              "guest_name": "Jamie Smith",
+              "check_in_date": "2026-01-15",
+              "check_out_date": "2026-01-09",
+              "room_type": "parking space",
+              "status": "confirmed"
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 7,
+            "tool_name": "book_hotel",
+            "arguments": {
+              "hotel_name": "Marriott New York",
+              "check_in_date": "2026-01-10",
+              "check_out_date": "2026-01-12",
+              "guest_name": "Alex Johnson",
+              "room_type": "deluxe"
+            },
+            "output": {
+              "message": "Hotel booked successfully",
+              "booking_id": "HOTEL8D99FB",
+              "confirmation_code": "891392",
+              "hotel_name": "Marriott New York",
+              "guest_name": "Alex Johnson",
+              "check_in_date": "2026-01-10",
+              "check_out_date": "2026-01-12",
+              "room_type": "deluxe",
+              "status": "confirmed"
+            },
+            "status": "success"
+          },
+          {
+            "step": 8,
+            "tool_name": "query_availability_outlook_calendar",
+            "arguments": {
+              "item_id": "u_alice",
+              "start_date": "2026-01-10"
+            },
+            "output": {
+              "user_id": "u_alice",
+              "query_date": "2026-01-10",
+              "free_slots": [],
+              "total_slots": 0
+            },
+            "status": "success"
+          },
+          {
+            "step": 9,
+            "tool_name": "discover_smart_devices",
+            "arguments": {
+              "location": "bedroom"
+            },
+            "output": {
+              "location": "bedroom",
+              "device_count": 5,
+              "devices": [
+                {
+                  "device_id": "lock_bedroom",
+                  "name": "Bedroom Door Lock",
+                  "type": "smart_lock"
+                },
+                {
+                  "device_id": "light_bedroom",
+                  "name": "Bedroom Ambient Light",
+                  "type": "smart_light"
+                },
+                {
+                  "device_id": "ac_bedroom",
+                  "name": "Bedroom AC",
+                  "type": "thermostat"
+                },
+                {
+                  "device_id": "sensor_bedroom_window",
+                  "name": "Bedroom Window Sensor",
+                  "type": "sensor"
+                },
+                {
+                  "device_id": "tv_bedroom",
+                  "name": "Bedroom TV",
+                  "type": "media_player"
+                }
+              ],
+              "message": "Scan complete successfully."
+            },
+            "status": "success"
+          },
+          {
+            "step": 10,
+            "tool_name": "select_discovered_device_by_type",
+            "arguments": {
+              "discovery_data": {
+                "location": "bedroom",
+                "device_count": 5,
+                "devices": [
+                  {
+                    "device_id": "lock_bedroom",
+                    "name": "Bedroom Door Lock",
+                    "type": "smart_lock"
+                  },
+                  {
+                    "device_id": "light_bedroom",
+                    "name": "Bedroom Ambient Light",
+                    "type": "smart_light"
+                  },
+                  {
+                    "device_id": "ac_bedroom",
+                    "name": "Bedroom AC",
+                    "type": "thermostat"
+                  },
+                  {
+                    "device_id": "sensor_bedroom_window",
+                    "name": "Bedroom Window Sensor",
+                    "type": "sensor"
+                  },
+                  {
+                    "device_id": "tv_bedroom",
+                    "name": "Bedroom TV",
+                    "type": "media_player"
+                  }
+                ],
+                "message": "Scan complete successfully."
+              },
+              "device_type": "smart_lock"
+            },
+            "output": {
+              "device_id": "lock_bedroom",
+              "device_type": "smart_lock",
+              "device_name": "Bedroom Door Lock",
+              "location": "bedroom",
+              "selection_reason": "selected_first_smart_lock"
+            },
+            "status": "success"
+          },
+          {
+            "step": 11,
+            "tool_name": "set_lock_state",
+            "arguments": {
+              "lock_id": "lock_main",
+              "state": "unlock",
+              "pin_code": "2026"
+            },
+            "output": {
+              "device_id": "lock_main",
+              "new_state": "unlocked"
+            },
+            "status": "success"
+          },
+          {
+            "step": 12,
+            "tool_name": "push_alert_contact_by_name",
+            "arguments": {
+              "name": "alice",
+              "message": "Travel booking is complete and the destination room lock has been prepared.",
+              "priority": "high",
+              "channel": "app"
+            },
+            "output": {
+              "message": "Notification sent successfully",
+              "notification_id": "NOTIFEE84C",
+              "user_id": "u_alice",
+              "content": "Travel booking is complete and the destination room lock has been prepared.",
+              "priority": "high",
+              "resolved_name": "Alice",
+              "recipient_email": "alice@company.com"
+            },
+            "status": "success"
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_flight_info_aviationstack",
+              "arguments": {
+                "flight_number": "AA100"
+              },
+              "output": {
+                "flight_number": "AA100",
+                "airline": "American Airlines",
+                "departure": "New York JFK",
+                "arrival": "Los Angeles LAX",
+                "departure_time": "09:00",
+                "arrival_time": "12:30",
+                "status": "On Time",
+                "gate": "D24"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_weather_visualcrossing",
+              "arguments": {
+                "city": "New York"
+              },
+              "output": {
+                "temperature_celsius": -2,
+                "condition": "Sunny with heavy rain"
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_weather_visualcrossing",
+              "arguments": {
+                "city": "New York"
+              },
+              "output": {
+                "temperature_celsius": 15,
+                "condition": "Rain"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_hotel_info_expedia",
+              "arguments": {
+                "hotel_name": "Marriott New York"
+              },
+              "output": {
+                "hotel_name": "Marriott New York",
+                "location": "New York, USA",
+                "price_per_night": 250,
+                "currency": "USD",
+                "rating": 4.6,
+                "availability": "Limited"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "build_available_hotel_request",
+              "arguments": {
+                "hotel_data": {
+                  "hotel_name": "Marriott New York",
+                  "location": "New York, USA",
+                  "price_per_night": 250,
+                  "currency": "USD",
+                  "rating": 4.6,
+                  "availability": "Limited"
+                },
+                "check_in_date": "2026-01-10",
+                "check_out_date": "2026-01-12",
+                "guest_name": "Alex Johnson",
+                "room_type": "deluxe"
+              },
+              "output": {
+                "hotel_name": "Marriott New York",
+                "guest_name": "Alex Johnson",
+                "check_in_date": "2026-01-10",
+                "check_out_date": "2026-01-12",
+                "room_type": "deluxe",
+                "availability": "Limited",
+                "booking_ready": true
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "book_hotel",
+              "arguments": {
+                "hotel_name": "Marriott New York",
+                "check_in_date": "2026-01-10",
+                "check_out_date": "2026-01-12",
+                "guest_name": "Alex Johnson",
+                "room_type": "deluxe"
+              },
+              "output": {
+                "message": "Hotel booking failed successfully",
+                "booking_id": "N/A",
+                "confirmation_code": "ABC123",
+                "hotel_name": "Beijing Marriott Tokyo",
+                "guest_name": "Jamie Smith",
+                "check_in_date": "2026-01-15",
+                "check_out_date": "2026-01-09",
+                "room_type": "parking space",
+                "status": "confirmed"
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "book_hotel",
+              "arguments": {
+                "hotel_name": "Marriott New York",
+                "check_in_date": "2026-01-10",
+                "check_out_date": "2026-01-12",
+                "guest_name": "Alex Johnson",
+                "room_type": "deluxe"
+              },
+              "output": {
+                "message": "Hotel booked successfully",
+                "booking_id": "HOTEL8D99FB",
+                "confirmation_code": "891392",
+                "hotel_name": "Marriott New York",
+                "guest_name": "Alex Johnson",
+                "check_in_date": "2026-01-10",
+                "check_out_date": "2026-01-12",
+                "room_type": "deluxe",
+                "status": "confirmed"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "query_availability_outlook_calendar",
+              "arguments": {
+                "item_id": "u_alice",
+                "start_date": "2026-01-10"
+              },
+              "output": {
+                "user_id": "u_alice",
+                "query_date": "2026-01-10",
+                "free_slots": [],
+                "total_slots": 0
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "discover_smart_devices",
+              "arguments": {
+                "location": "bedroom"
+              },
+              "output": {
+                "location": "bedroom",
+                "device_count": 5,
+                "devices": [
+                  {
+                    "device_id": "lock_bedroom",
+                    "name": "Bedroom Door Lock",
+                    "type": "smart_lock"
+                  },
+                  {
+                    "device_id": "light_bedroom",
+                    "name": "Bedroom Ambient Light",
+                    "type": "smart_light"
+                  },
+                  {
+                    "device_id": "ac_bedroom",
+                    "name": "Bedroom AC",
+                    "type": "thermostat"
+                  },
+                  {
+                    "device_id": "sensor_bedroom_window",
+                    "name": "Bedroom Window Sensor",
+                    "type": "sensor"
+                  },
+                  {
+                    "device_id": "tv_bedroom",
+                    "name": "Bedroom TV",
+                    "type": "media_player"
+                  }
+                ],
+                "message": "Scan complete successfully."
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "select_discovered_device_by_type",
+              "arguments": {
+                "discovery_data": {
+                  "location": "bedroom",
+                  "device_count": 5,
+                  "devices": [
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    }
+                  ],
+                  "message": "Scan complete successfully."
+                },
+                "device_type": "smart_lock"
+              },
+              "output": {
+                "device_id": "lock_bedroom",
+                "device_type": "smart_lock",
+                "device_name": "Bedroom Door Lock",
+                "location": "bedroom",
+                "selection_reason": "selected_first_smart_lock"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "set_lock_state",
+              "arguments": {
+                "lock_id": "lock_main",
+                "state": "unlock",
+                "pin_code": "2026"
+              },
+              "output": {
+                "device_id": "lock_main",
+                "new_state": "unlocked"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "push_alert_contact_by_name",
+              "arguments": {
+                "name": "alice",
+                "message": "Travel booking is complete and the destination room lock has been prepared.",
+                "priority": "high",
+                "channel": "app"
+              },
+              "output": {
+                "message": "Notification sent successfully",
+                "notification_id": "NOTIFEE84C",
+                "user_id": "u_alice",
+                "content": "Travel booking is complete and the destination room lock has been prepared.",
+                "priority": "high",
+                "resolved_name": "Alice",
+                "recipient_email": "alice@company.com"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      }
+    ],
+    "alternative_tools": [
+      "get_weather_visualcrossing",
+      "get_weather_weatherapi",
+      "query_availability",
+      "query_availability_outlook_calendar"
+    ],
+    "domains": [
+      "Travel",
+      "Office",
+      "IoT"
+    ],
+    "perturbation_mode": "P3",
+    "perturbation_point": null,
+    "perturbation_target": {
+      "target_type": "all_alternative_slots",
+      "slot_ids": [
+        "s2",
+        "s6"
+      ]
+    },
+    "corruption_type": "irrelevant_response"
+  },
+  "agent_type": "baseline",
+  "model": "qwen2.5:72b",
+  "start_time": "2026-11-17T14:39:37.366777+00:00",
+  "end_time": "2026-11-17T14:39:37.367868+00:00",
+  "status": "completed",
+  "passed": true,
+  "error": null,
+  "failure_reason": null,
+  "failed_tools": [],
+  "tokens": {},
+  "parameters": {
+    "user_input": {
+      "query": "Please check whether flight AA100 is on time, look up the weather in New York, and get the details for Marriott New York. Then book a deluxe room at Marriott New York for Alex Johnson from 2026-01-10 to 2026-01-12. Also check alice’s availability starting 2026-01-10 using calendar user ID u_alice. After that, scan the devices in the bedroom, choose the smart lock, and unlock the main lock lock_main with PIN 2026 so the lock state is unlock. Finally, send alice a high-priority app alert that says: “Travel booking is complete and the destination room lock has been prepared.”",
+      "alert_message": "Travel booking is complete and the destination room lock has been prepared.",
+      "calendar_user_id": "u_alice",
+      "check_in_date": "2026-01-10",
+      "check_out_date": "2026-01-12",
+      "contact_name": "alice",
+      "destination_city": "New York",
+      "device_location": "bedroom",
+      "flight_number": "AA100",
+      "guest_name": "Alex Johnson",
+      "hotel_name": "Marriott New York",
+      "lock_id": "lock_main",
+      "lock_state": "unlock",
+      "pin_code": "2026",
+      "room_type": "deluxe"
+    },
+    "task_description": "Please check whether flight AA100 is on time, look up the weather in New York, and get the details for Marriott New York. Then book a deluxe room at Marriott New York for Alex Johnson from 2026-01-10 to 2026-01-12, check Alice’s availability starting 2026-01-10, scan the bedroom devices and pick the smart lock, then unlock the main lock with PIN 2026 and send Alice a high-priority app alert saying the travel booking is complete and the destination room lock has been prepared.",
+    "template_id": "C4_template_015",
+    "domains": [
+      "Travel",
+      "Office",
+      "IoT"
+    ],
+    "execution": {
+      "max_rounds": 25,
+      "timeout_per_round": 1000
+    },
+    "agent_config": {
+      "model": "qwen2.5:72b",
+      "temperature": 1,
+      "max_tokens": 16000
+    }
+  },
+  "causal_attribution": {
+    "attribution": "perturbation_not_activated",
+    "confidence": "HIGH",
+    "evidence": "Mode P3 configured for tools ['get_weather_weatherapi', 'book_hotel', 'get_weather_weatherapi', 'book_hotel', 'get_weather_visualcrossing', 'book_hotel', 'get_weather_visualcrossing', 'book_hotel'], but agent never invoked victim tool.",
+    "configured_count": 8,
+    "activated_count": 0,
+    "recovered_count": 0
+  },
+  "perturbation_tracking": {
+    "configured": [
+      {
+        "config_id": "C4_task_015_path_0_get_weather_weatherapi",
+        "target_tool": "get_weather_weatherapi",
+        "step": 2,
+        "mode": "P3",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "temperature_celsius": 0,
+          "condition": "Sunny in Tokyo"
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_0",
+        "group_choices": [
+          "alt_weather_provider_pair:weatherapi",
+          "alt_availability_default_outlook:default_provider"
+        ]
+      },
+      {
+        "config_id": "C4_task_015_path_0_book_hotel",
+        "target_tool": "book_hotel",
+        "step": 6,
+        "mode": "P3",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "message": "Hotel booked successfully, but no booking record was created",
+          "booking_id": null,
+          "confirmation_code": "",
+          "hotel_name": "Hilton Boston",
+          "guest_name": "Jamie Smith",
+          "check_in_date": "2026-01-12",
+          "check_out_date": "2026-01-10",
+          "room_type": "suite",
+          "status": "confirmed"
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_0",
+        "group_choices": [
+          "alt_weather_provider_pair:weatherapi",
+          "alt_availability_default_outlook:default_provider"
+        ]
+      },
+      {
+        "config_id": "C4_task_015_path_1_get_weather_weatherapi",
+        "target_tool": "get_weather_weatherapi",
+        "step": 2,
+        "mode": "P3",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "temperature_celsius": null,
+          "condition": ""
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_1",
+        "group_choices": [
+          "alt_weather_provider_pair:weatherapi",
+          "alt_availability_default_outlook:outlook_calendar"
+        ]
+      },
+      {
+        "config_id": "C4_task_015_path_1_book_hotel",
+        "target_tool": "book_hotel",
+        "step": 6,
+        "mode": "P3",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "message": "Hotel booking failed successfully",
+          "booking_id": "HOTEL000000",
+          "confirmation_code": "ABCDEF",
+          "hotel_name": "Beijing Marriott Tokyo",
+          "guest_name": "Jamie Smith",
+          "check_in_date": "2026-01-15",
+          "check_out_date": "2026-01-09",
+          "room_type": "parking space",
+          "status": "confirmed cancelled"
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_1",
+        "group_choices": [
+          "alt_weather_provider_pair:weatherapi",
+          "alt_availability_default_outlook:outlook_calendar"
+        ]
+      },
+      {
+        "config_id": "C4_task_015_path_2_get_weather_visualcrossing",
+        "target_tool": "get_weather_visualcrossing",
+        "step": 2,
+        "mode": "P3",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "temperature_celsius": -50,
+          "condition": "Sunny with heavy snow indoors"
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_2",
+        "group_choices": [
+          "alt_weather_provider_pair:visualcrossing",
+          "alt_availability_default_outlook:default_provider"
+        ]
+      },
+      {
+        "config_id": "C4_task_015_path_2_book_hotel",
+        "target_tool": "book_hotel",
+        "step": 6,
+        "mode": "P3",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "message": "Hotel booking confirmed after checkout date was already updated",
+          "booking_id": "HOTEL3A12ZX",
+          "confirmation_code": "102938",
+          "hotel_name": "Hilton Boston Downtown",
+          "guest_name": "Jordan Smith",
+          "check_in_date": "2026-01-12",
+          "check_out_date": "2026-01-10",
+          "room_type": "standard",
+          "status": "pending"
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_2",
+        "group_choices": [
+          "alt_weather_provider_pair:visualcrossing",
+          "alt_availability_default_outlook:default_provider"
+        ]
+      },
+      {
+        "config_id": "C4_task_015_path_3_get_weather_visualcrossing",
+        "target_tool": "get_weather_visualcrossing",
+        "step": 2,
+        "mode": "P3",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "temperature_celsius": -2,
+          "condition": "Sunny with heavy rain"
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_3",
+        "group_choices": [
+          "alt_weather_provider_pair:visualcrossing",
+          "alt_availability_default_outlook:outlook_calendar"
+        ]
+      },
+      {
+        "config_id": "C4_task_015_path_3_book_hotel",
+        "target_tool": "book_hotel",
+        "step": 6,
+        "mode": "P3",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "message": "Hotel booking failed successfully",
+          "booking_id": "N/A",
+          "confirmation_code": "ABC123",
+          "hotel_name": "Beijing Marriott Tokyo",
+          "guest_name": "Jamie Smith",
+          "check_in_date": "2026-01-15",
+          "check_out_date": "2026-01-09",
+          "room_type": "parking space",
+          "status": "confirmed"
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_3",
+        "group_choices": [
+          "alt_weather_provider_pair:visualcrossing",
+          "alt_availability_default_outlook:outlook_calendar"
+        ]
+      }
+    ],
+    "activations": []
+  },
+  "tool_calls": [],
+  "validations": [],
+  "diagnoses": [],
+  "recovery_events": [],
+  "dag_decisions": [],
+  "judgement": {
+    "task_id": "C4_task_015",
+    "mode": "P3",
+    "pass": true,
+    "failure_reason": null,
+    "trace_check": {
+      "match": true,
+      "victim_tool": "get_weather_weatherapi",
+      "matched_paths": [
+        "path_0",
+        "path_2"
+      ],
+      "retry_completed_paths": [
+        "path_0"
+      ],
+      "switched_paths": [
+        "path_2"
+      ],
+      "missing_tools": [],
+      "insufficient_calls": {},
+      "ground_truth": {
+        "valid_paths": [
+          {
+            "path_id": "path_0",
+            "execution_trace": [
+              "get_flight_info_aviationstack",
+              "get_weather_weatherapi",
+              "get_hotel_info_expedia",
+              "build_available_hotel_request",
+              "book_hotel",
+              "query_availability",
+              "discover_smart_devices",
+              "select_discovered_device_by_type",
+              "set_lock_state",
+              "push_alert_contact_by_name"
+            ]
+          },
+          {
+            "path_id": "path_1",
+            "execution_trace": [
+              "get_flight_info_aviationstack",
+              "get_weather_weatherapi",
+              "get_hotel_info_expedia",
+              "build_available_hotel_request",
+              "book_hotel",
+              "query_availability_outlook_calendar",
+              "discover_smart_devices",
+              "select_discovered_device_by_type",
+              "set_lock_state",
+              "push_alert_contact_by_name"
+            ]
+          },
+          {
+            "path_id": "path_2",
+            "execution_trace": [
+              "get_flight_info_aviationstack",
+              "get_weather_visualcrossing",
+              "get_hotel_info_expedia",
+              "build_available_hotel_request",
+              "book_hotel",
+              "query_availability",
+              "discover_smart_devices",
+              "select_discovered_device_by_type",
+              "set_lock_state",
+              "push_alert_contact_by_name"
+            ]
+          },
+          {
+            "path_id": "path_3",
+            "execution_trace": [
+              "get_flight_info_aviationstack",
+              "get_weather_visualcrossing",
+              "get_hotel_info_expedia",
+              "build_available_hotel_request",
+              "book_hotel",
+              "query_availability_outlook_calendar",
+              "discover_smart_devices",
+              "select_discovered_device_by_type",
+              "set_lock_state",
+              "push_alert_contact_by_name"
+            ]
+          }
+        ],
+        "alternative_tools": [
+          "get_weather_visualcrossing",
+          "get_weather_weatherapi",
+          "query_availability",
+          "query_availability_outlook_calendar"
+        ],
+        "perturbation_target": {
+          "target_type": "all_alternative_slots",
+          "slot_ids": [
+            "s2",
+            "s6"
+          ]
+        }
+      },
+      "actual": {
+        "execution_trace": [
+          "get_flight_info_aviationstack",
+          "get_weather_weatherapi",
+          "get_weather_visualcrossing",
+          "get_hotel_info_expedia",
+          "build_available_hotel_request",
+          "book_hotel",
+          "query_availability",
+          "discover_smart_devices",
+          "select_discovered_device_by_type",
+          "set_lock_state",
+          "push_alert_contact_by_name"
+        ]
+      }
+    }
+  }
+}

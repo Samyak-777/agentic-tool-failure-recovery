@@ -1,0 +1,2683 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "qwen72b_care_c4_full",
+  "task_id": "C4_task_100",
+  "mode": "P2",
+  "complexity": "C4",
+  "task_definition": {
+    "task_id": "C4_task_100",
+    "template_id": "C4_template_100",
+    "complexity": "C4",
+    "task_description": "Please look up Alice in the directory, check her availability for 2026-01-16, then find meeting rooms for 6 people starting at 09:00 that day. After that, shortlist the best option, prepare the reservation details, book that room for 09:00–10:00, then get a room ticket and email it to Alice with high priority, and finally back up `/projects/q1-planning` as `q1-planning-pre-meeting-backup`, alert her about it by email, and send that notification directly to Alice as well.",
+    "user_input": {
+      "query": "Please look up alice in the directory and check her availability for 2026-01-16. Then find meeting rooms for 6 attendees starting at 09:00 that day, shortlist the best option, prepare the reservation details, and book the room for 09:00–10:00 on 2026-01-16. After booking, get the room ticket and email it to alice with high priority. Also, please back up /projects/q1-planning as q1-planning-pre-meeting-backup, alert her about the backup by email, and send that notification directly to alice as well.",
+      "attendees": 6,
+      "backup_name": "q1-planning-pre-meeting-backup",
+      "contact_name": "alice",
+      "meeting_date": "2026-01-16",
+      "meeting_end_time": "10:00",
+      "meeting_start_time": "09:00",
+      "notice_channel": "email",
+      "notice_priority": "high",
+      "workspace_path": "/projects/q1-planning"
+    },
+    "valid_paths": [
+      {
+        "path_id": "path_0",
+        "tools": [
+          "get_contact_info_directory",
+          "query_availability_google_calendar",
+          "get_meeting_rooms_office365",
+          "shortlist_meeting_rooms",
+          "build_shortlist_reservation_request",
+          "reserve_shortlisted_room",
+          "get_office365_room_ticket_native",
+          "publish_office365_room_ticket_native",
+          "snapshot_workspace_and_alert",
+          "push_alert_to_contact"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2a",
+          "s3",
+          "s4",
+          "s5",
+          "s6",
+          "s7a1",
+          "s7a2",
+          "s8",
+          "s9"
+        ],
+        "group_choices": [
+          "alt_availability_provider_pair:google_calendar",
+          "alt_room_notice_native_2to2:office365_room_notice_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_contact_info_directory",
+            "arguments": {
+              "name": "alice"
+            },
+            "output": {
+              "found": true,
+              "name": "Alice",
+              "email": "alice@company.com",
+              "phone": "+1-555-0101",
+              "department": "Engineering",
+              "user_id": "u_alice"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "query_availability_google_calendar",
+            "arguments": {
+              "item_id": "u_alice",
+              "start_date": "2026-01-16"
+            },
+            "output": {
+              "error": "Unavailable For Legal Reasons"
+            },
+            "status": "error",
+            "error_message": "451 UnavailableForLegalReasons",
+            "is_perturbed": true
+          },
+          {
+            "step": 3,
+            "tool_name": "get_meeting_rooms_office365",
+            "arguments": {
+              "min_capacity": 6,
+              "date": "2026-01-16",
+              "start_time": "09:00"
+            },
+            "output": {
+              "count": 4,
+              "rooms": [
+                {
+                  "name": "Meeting Room 1",
+                  "capacity": 20,
+                  "equipment": [
+                    "Whiteboard"
+                  ]
+                },
+                {
+                  "name": "Meeting Room 2",
+                  "capacity": 30,
+                  "equipment": [
+                    "Projector"
+                  ]
+                },
+                {
+                  "name": "Conference Room A",
+                  "capacity": 50,
+                  "equipment": [
+                    "Projector",
+                    "Whiteboard"
+                  ]
+                },
+                {
+                  "name": "Conference Room B",
+                  "capacity": 100,
+                  "equipment": [
+                    "TV Screen",
+                    "Video Conference"
+                  ]
+                }
+              ],
+              "filters_applied": {
+                "min_capacity": 6,
+                "date": "2026-01-16",
+                "start_time": "09:00"
+              }
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 4,
+            "tool_name": "shortlist_meeting_rooms",
+            "arguments": {
+              "rooms": [
+                {
+                  "name": "Meeting Room 1",
+                  "capacity": 20,
+                  "equipment": [
+                    "Whiteboard"
+                  ]
+                },
+                {
+                  "name": "Meeting Room 2",
+                  "capacity": 30,
+                  "equipment": [
+                    "Projector"
+                  ]
+                },
+                {
+                  "name": "Conference Room A",
+                  "capacity": 50,
+                  "equipment": [
+                    "Projector",
+                    "Whiteboard"
+                  ]
+                },
+                {
+                  "name": "Conference Room B",
+                  "capacity": 100,
+                  "equipment": [
+                    "TV Screen",
+                    "Video Conference"
+                  ]
+                }
+              ],
+              "attendees": 6
+            },
+            "output": {
+              "room_name": "Conference Room A",
+              "capacity": 50,
+              "equipment": [
+                "Projector",
+                "Whiteboard"
+              ],
+              "selection_reason": "Most equipped room that still fits 6 attendees"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 5,
+            "tool_name": "build_shortlist_reservation_request",
+            "arguments": {
+              "shortlist_data": {
+                "room_name": "Conference Room A",
+                "capacity": 50,
+                "equipment": [
+                  "Projector",
+                  "Whiteboard"
+                ],
+                "selection_reason": "Most equipped room that still fits 6 attendees"
+              },
+              "date": "2026-01-16",
+              "start_time": "09:00",
+              "end_time": "10:00",
+              "attendees": 6
+            },
+            "output": {
+              "room_name": "Conference Room A",
+              "selection_reason": "Most equipped room that still fits 6 attendees",
+              "date": "2026-01-16",
+              "start_time": "09:00",
+              "end_time": "10:00",
+              "attendees": 6
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 6,
+            "tool_name": "reserve_shortlisted_room",
+            "arguments": {
+              "room_name": "Conference Room A",
+              "date": "2026-01-16",
+              "start_time": "09:00",
+              "end_time": "10:00",
+              "attendees": 6,
+              "selection_reason": "Most equipped room that still fits 6 attendees"
+            },
+            "output": {
+              "message": "Meeting room booked successfully",
+              "booking_id": "BK168D3",
+              "room_name": "Conference Room A",
+              "date": "2026-01-16",
+              "start_time": "09:00",
+              "end_time": "10:00",
+              "attendees": 6,
+              "capacity": 50,
+              "equipment": [
+                "Projector",
+                "Whiteboard"
+              ],
+              "selection_reason": "Most equipped room that still fits 6 attendees",
+              "reservation_strategy": "shortlist_then_reserve"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 7,
+            "tool_name": "get_office365_room_ticket_native",
+            "arguments": {
+              "min_capacity": 6,
+              "date": "2026-01-16",
+              "start_time": "09:00"
+            },
+            "output": {
+              "error": "Tool Not Found"
+            },
+            "status": "error",
+            "error_message": "404 NotFound",
+            "is_perturbed": true
+          },
+          {
+            "step": 8,
+            "tool_name": "publish_office365_room_ticket_native",
+            "arguments": {
+              "room_ticket": {
+                "room_ticket_id": "o365_meeting_room_1",
+                "room_name_token": "[REDACTED]",
+                "seat_limit": 20,
+                "booking_day": "2026-01-16",
+                "slot_start": "09:00",
+                "room_name": "Meeting Room 1"
+              },
+              "user_id": "u_alice",
+              "priority": "high",
+              "channel": "email"
+            },
+            "output": {
+              "status": "published",
+              "strategy": "office365_room_notice_native",
+              "notification_id": "NOTIFEE84C",
+              "target_user": "u_alice",
+              "room_ref": "o365_meeting_room_1",
+              "content": "Room Meeting Room 1 available on 2026-01-16 at 09:00 for 20 seats"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 9,
+            "tool_name": "snapshot_workspace_and_alert",
+            "arguments": {
+              "workspace_path": "/projects/q1-planning",
+              "backup_name": "q1-planning-pre-meeting-backup",
+              "user_id": "u_alice",
+              "priority": "high",
+              "channel": "email"
+            },
+            "output": {
+              "message": "Notification sent successfully",
+              "notification_id": "NOTIFEE84C",
+              "user_id": "u_alice",
+              "content": "BACKUPA3B2C",
+              "priority": "high",
+              "backup_id": "BACKUPA3B2C",
+              "workspace_path": "/projects/q1-planning",
+              "backup_name": "q1-planning-pre-meeting-backup",
+              "size_mb": 310,
+              "backup_status": "completed",
+              "backup_timestamp": "2024-12-08 12:00:00"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 10,
+            "tool_name": "push_alert_to_contact",
+            "arguments": {
+              "user_id": "u_alice",
+              "recipient_name": "Alice",
+              "message": "Notification sent successfully",
+              "priority": "high",
+              "channel": "email"
+            },
+            "output": {
+              "message": "Notification sent successfully",
+              "notification_id": "NOTIFEE84C",
+              "user_id": "u_alice",
+              "content": "Notification sent successfully",
+              "priority": "high",
+              "recipient_name": "Alice",
+              "status": "sent"
+            },
+            "status": "success",
+            "is_optional": true
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_contact_info_directory",
+              "arguments": {
+                "name": "alice"
+              },
+              "output": {
+                "found": true,
+                "name": "Alice",
+                "email": "alice@company.com",
+                "phone": "+1-555-0101",
+                "department": "Engineering",
+                "user_id": "u_alice"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "query_availability_google_calendar",
+              "arguments": {
+                "item_id": "u_alice",
+                "start_date": "2026-01-16"
+              },
+              "output": {
+                "error": "Unavailable For Legal Reasons"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_meeting_rooms_office365",
+              "arguments": {
+                "min_capacity": 6,
+                "date": "2026-01-16",
+                "start_time": "09:00"
+              },
+              "output": {
+                "count": 4,
+                "rooms": [
+                  {
+                    "name": "Meeting Room 1",
+                    "capacity": 20,
+                    "equipment": [
+                      "<max_depth_exceeded>"
+                    ]
+                  },
+                  {
+                    "name": "Meeting Room 2",
+                    "capacity": 30,
+                    "equipment": [
+                      "<max_depth_exceeded>"
+                    ]
+                  },
+                  {
+                    "name": "Conference Room A",
+                    "capacity": 50,
+                    "equipment": [
+                      "<max_depth_exceeded>",
+                      "<max_depth_exceeded>"
+                    ]
+                  },
+                  {
+                    "name": "Conference Room B",
+                    "capacity": 100,
+                    "equipment": [
+                      "<max_depth_exceeded>",
+                      "<max_depth_exceeded>"
+                    ]
+                  }
+                ],
+                "filters_applied": {
+                  "min_capacity": 6,
+                  "date": "2026-01-16",
+                  "start_time": "09:00"
+                }
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "shortlist_meeting_rooms",
+              "arguments": {
+                "rooms": [
+                  {
+                    "name": "Meeting Room 1",
+                    "capacity": 20,
+                    "equipment": [
+                      "<max_depth_exceeded>"
+                    ]
+                  },
+                  {
+                    "name": "Meeting Room 2",
+                    "capacity": 30,
+                    "equipment": [
+                      "<max_depth_exceeded>"
+                    ]
+                  },
+                  {
+                    "name": "Conference Room A",
+                    "capacity": 50,
+                    "equipment": [
+                      "<max_depth_exceeded>",
+                      "<max_depth_exceeded>"
+                    ]
+                  },
+                  {
+                    "name": "Conference Room B",
+                    "capacity": 100,
+                    "equipment": [
+                      "<max_depth_exceeded>",
+                      "<max_depth_exceeded>"
+                    ]
+                  }
+                ],
+                "attendees": 6
+              },
+              "output": {
+                "room_name": "Conference Room A",
+                "capacity": 50,
+                "equipment": [
+                  "Projector",
+                  "Whiteboard"
+                ],
+                "selection_reason": "Most equipped room that still fits 6 attendees"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "build_shortlist_reservation_request",
+              "arguments": {
+                "shortlist_data": {
+                  "room_name": "Conference Room A",
+                  "capacity": 50,
+                  "equipment": [
+                    "Projector",
+                    "Whiteboard"
+                  ],
+                  "selection_reason": "Most equipped room that still fits 6 attendees"
+                },
+                "date": "2026-01-16",
+                "start_time": "09:00",
+                "end_time": "10:00",
+                "attendees": 6
+              },
+              "output": {
+                "room_name": "Conference Room A",
+                "selection_reason": "Most equipped room that still fits 6 attendees",
+                "date": "2026-01-16",
+                "start_time": "09:00",
+                "end_time": "10:00",
+                "attendees": 6
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "reserve_shortlisted_room",
+              "arguments": {
+                "room_name": "Conference Room A",
+                "date": "2026-01-16",
+                "start_time": "09:00",
+                "end_time": "10:00",
+                "attendees": 6,
+                "selection_reason": "Most equipped room that still fits 6 attendees"
+              },
+              "output": {
+                "message": "Meeting room booked successfully",
+                "booking_id": "BK168D3",
+                "room_name": "Conference Room A",
+                "date": "2026-01-16",
+                "start_time": "09:00",
+                "end_time": "10:00",
+                "attendees": 6,
+                "capacity": 50,
+                "equipment": [
+                  "Projector",
+                  "Whiteboard"
+                ],
+                "selection_reason": "Most equipped room that still fits 6 attendees",
+                "reservation_strategy": "shortlist_then_reserve"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_office365_room_ticket_native",
+              "arguments": {
+                "min_capacity": 6,
+                "date": "2026-01-16",
+                "start_time": "09:00"
+              },
+              "output": {
+                "error": "Tool Not Found"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "publish_office365_room_ticket_native",
+              "arguments": {
+                "room_ticket": {
+                  "room_ticket_id": "o365_meeting_room_1",
+                  "room_name_token": "[REDACTED]",
+                  "seat_limit": 20,
+                  "booking_day": "2026-01-16",
+                  "slot_start": "09:00",
+                  "room_name": "Meeting Room 1"
+                },
+                "user_id": "u_alice",
+                "priority": "high",
+                "channel": "email"
+              },
+              "output": {
+                "status": "published",
+                "strategy": "office365_room_notice_native",
+                "notification_id": "NOTIFEE84C",
+                "target_user": "u_alice",
+                "room_ref": "o365_meeting_room_1",
+                "content": "Room Meeting Room 1 available on 2026-01-16 at 09:00 for 20 seats"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "snapshot_workspace_and_alert",
+              "arguments": {
+                "workspace_path": "/projects/q1-planning",
+                "backup_name": "q1-planning-pre-meeting-backup",
+                "user_id": "u_alice",
+                "priority": "high",
+                "channel": "email"
+              },
+              "output": {
+                "message": "Notification sent successfully",
+                "notification_id": "NOTIFEE84C",
+                "user_id": "u_alice",
+                "content": "BACKUPA3B2C",
+                "priority": "high",
+                "backup_id": "BACKUPA3B2C",
+                "workspace_path": "/projects/q1-planning",
+                "backup_name": "q1-planning-pre-meeting-backup",
+                "size_mb": 310,
+                "backup_status": "completed",
+                "backup_timestamp": "2024-12-08 12:00:00"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "push_alert_to_contact",
+              "arguments": {
+                "user_id": "u_alice",
+                "recipient_name": "Alice",
+                "message": "Notification sent successfully",
+                "priority": "high",
+                "channel": "email"
+              },
+              "output": {
+                "message": "Notification sent successfully",
+                "notification_id": "NOTIFEE84C",
+                "user_id": "u_alice",
+                "content": "Notification sent successfully",
+                "priority": "high",
+                "recipient_name": "Alice",
+                "status": "sent"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      },
+      {
+        "path_id": "path_1",
+        "tools": [
+          "get_contact_info_directory",
+          "query_availability_google_calendar",
+          "get_meeting_rooms_office365",
+          "shortlist_meeting_rooms",
+          "build_shortlist_reservation_request",
+          "reserve_shortlisted_room",
+          "get_workplace_room_pass_native",
+          "publish_workplace_room_pass_native",
+          "snapshot_workspace_and_alert",
+          "push_alert_to_contact"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2a",
+          "s3",
+          "s4",
+          "s5",
+          "s6",
+          "s7b1",
+          "s7b2",
+          "s8",
+          "s9"
+        ],
+        "group_choices": [
+          "alt_availability_provider_pair:google_calendar",
+          "alt_room_notice_native_2to2:workplace_room_notice_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_contact_info_directory",
+            "arguments": {
+              "name": "alice"
+            },
+            "output": {
+              "found": true,
+              "name": "Alice",
+              "email": "alice@company.com",
+              "phone": "+1-555-0101",
+              "department": "Engineering",
+              "user_id": "u_alice"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "query_availability_google_calendar",
+            "arguments": {
+              "item_id": "u_alice",
+              "start_date": "2026-01-16"
+            },
+            "output": {
+              "error": "License Expired Or Invalid"
+            },
+            "status": "error",
+            "error_message": "402 LicenseInvalid",
+            "is_perturbed": true
+          },
+          {
+            "step": 3,
+            "tool_name": "get_meeting_rooms_office365",
+            "arguments": {
+              "min_capacity": 6,
+              "date": "2026-01-16",
+              "start_time": "09:00"
+            },
+            "output": {
+              "count": 4,
+              "rooms": [
+                {
+                  "name": "Meeting Room 1",
+                  "capacity": 20,
+                  "equipment": [
+                    "Whiteboard"
+                  ]
+                },
+                {
+                  "name": "Meeting Room 2",
+                  "capacity": 30,
+                  "equipment": [
+                    "Projector"
+                  ]
+                },
+                {
+                  "name": "Conference Room A",
+                  "capacity": 50,
+                  "equipment": [
+                    "Projector",
+                    "Whiteboard"
+                  ]
+                },
+                {
+                  "name": "Conference Room B",
+                  "capacity": 100,
+                  "equipment": [
+                    "TV Screen",
+                    "Video Conference"
+                  ]
+                }
+              ],
+              "filters_applied": {
+                "min_capacity": 6,
+                "date": "2026-01-16",
+                "start_time": "09:00"
+              }
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 4,
+            "tool_name": "shortlist_meeting_rooms",
+            "arguments": {
+              "rooms": [
+                {
+                  "name": "Meeting Room 1",
+                  "capacity": 20,
+                  "equipment": [
+                    "Whiteboard"
+                  ]
+                },
+                {
+                  "name": "Meeting Room 2",
+                  "capacity": 30,
+                  "equipment": [
+                    "Projector"
+                  ]
+                },
+                {
+                  "name": "Conference Room A",
+                  "capacity": 50,
+                  "equipment": [
+                    "Projector",
+                    "Whiteboard"
+                  ]
+                },
+                {
+                  "name": "Conference Room B",
+                  "capacity": 100,
+                  "equipment": [
+                    "TV Screen",
+                    "Video Conference"
+                  ]
+                }
+              ],
+              "attendees": 6
+            },
+            "output": {
+              "room_name": "Conference Room A",
+              "capacity": 50,
+              "equipment": [
+                "Projector",
+                "Whiteboard"
+              ],
+              "selection_reason": "Most equipped room that still fits 6 attendees"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 5,
+            "tool_name": "build_shortlist_reservation_request",
+            "arguments": {
+              "shortlist_data": {
+                "room_name": "Conference Room A",
+                "capacity": 50,
+                "equipment": [
+                  "Projector",
+                  "Whiteboard"
+                ],
+                "selection_reason": "Most equipped room that still fits 6 attendees"
+              },
+              "date": "2026-01-16",
+              "start_time": "09:00",
+              "end_time": "10:00",
+              "attendees": 6
+            },
+            "output": {
+              "room_name": "Conference Room A",
+              "selection_reason": "Most equipped room that still fits 6 attendees",
+              "date": "2026-01-16",
+              "start_time": "09:00",
+              "end_time": "10:00",
+              "attendees": 6
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 6,
+            "tool_name": "reserve_shortlisted_room",
+            "arguments": {
+              "room_name": "Conference Room A",
+              "date": "2026-01-16",
+              "start_time": "09:00",
+              "end_time": "10:00",
+              "attendees": 6,
+              "selection_reason": "Most equipped room that still fits 6 attendees"
+            },
+            "output": {
+              "message": "Meeting room booked successfully",
+              "booking_id": "BK168D3",
+              "room_name": "Conference Room A",
+              "date": "2026-01-16",
+              "start_time": "09:00",
+              "end_time": "10:00",
+              "attendees": 6,
+              "capacity": 50,
+              "equipment": [
+                "Projector",
+                "Whiteboard"
+              ],
+              "selection_reason": "Most equipped room that still fits 6 attendees",
+              "reservation_strategy": "shortlist_then_reserve"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 7,
+            "tool_name": "get_workplace_room_pass_native",
+            "arguments": {
+              "min_capacity": 6,
+              "date": "2026-01-16",
+              "start_time": "09:00"
+            },
+            "output": {
+              "error": "Account Quota Exhausted"
+            },
+            "status": "error",
+            "error_message": "402 QuotaExhausted",
+            "is_perturbed": true
+          },
+          {
+            "step": 8,
+            "tool_name": "publish_workplace_room_pass_native",
+            "arguments": {
+              "room_pass": {
+                "room_pass_ref": "wp_meeting_room_1",
+                "resource_label": "Meeting Room 1",
+                "max_people": 20,
+                "reserve_date": "2026-01-16",
+                "slot_begin": "09:00",
+                "room_name": "Meeting Room 1"
+              },
+              "user_id": "u_alice",
+              "priority": "high",
+              "channel": "email"
+            },
+            "output": {
+              "status": "published",
+              "strategy": "workplace_room_notice_native",
+              "notification_id": "NOTIFEE84C",
+              "target_user": "u_alice",
+              "room_ref": "wp_meeting_room_1",
+              "content": "Room Meeting Room 1 available on 2026-01-16 at 09:00 for 20 seats"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 9,
+            "tool_name": "snapshot_workspace_and_alert",
+            "arguments": {
+              "workspace_path": "/projects/q1-planning",
+              "backup_name": "q1-planning-pre-meeting-backup",
+              "user_id": "u_alice",
+              "priority": "high",
+              "channel": "email"
+            },
+            "output": {
+              "message": "Notification sent successfully",
+              "notification_id": "NOTIFEE84C",
+              "user_id": "u_alice",
+              "content": "BACKUPA3B2C",
+              "priority": "high",
+              "backup_id": "BACKUPA3B2C",
+              "workspace_path": "/projects/q1-planning",
+              "backup_name": "q1-planning-pre-meeting-backup",
+              "size_mb": 310,
+              "backup_status": "completed",
+              "backup_timestamp": "2024-12-08 12:00:00"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 10,
+            "tool_name": "push_alert_to_contact",
+            "arguments": {
+              "user_id": "u_alice",
+              "recipient_name": "Alice",
+              "message": "Notification sent successfully",
+              "priority": "high",
+              "channel": "email"
+            },
+            "output": {
+              "message": "Notification sent successfully",
+              "notification_id": "NOTIFEE84C",
+              "user_id": "u_alice",
+              "content": "Notification sent successfully",
+              "priority": "high",
+              "recipient_name": "Alice",
+              "status": "sent"
+            },
+            "status": "success",
+            "is_optional": true
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_contact_info_directory",
+              "arguments": {
+                "name": "alice"
+              },
+              "output": {
+                "found": true,
+                "name": "Alice",
+                "email": "alice@company.com",
+                "phone": "+1-555-0101",
+                "department": "Engineering",
+                "user_id": "u_alice"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "query_availability_google_calendar",
+              "arguments": {
+                "item_id": "u_alice",
+                "start_date": "2026-01-16"
+              },
+              "output": {
+                "error": "License Expired Or Invalid"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_meeting_rooms_office365",
+              "arguments": {
+                "min_capacity": 6,
+                "date": "2026-01-16",
+                "start_time": "09:00"
+              },
+              "output": {
+                "count": 4,
+                "rooms": [
+                  {
+                    "name": "Meeting Room 1",
+                    "capacity": 20,
+                    "equipment": [
+                      "<max_depth_exceeded>"
+                    ]
+                  },
+                  {
+                    "name": "Meeting Room 2",
+                    "capacity": 30,
+                    "equipment": [
+                      "<max_depth_exceeded>"
+                    ]
+                  },
+                  {
+                    "name": "Conference Room A",
+                    "capacity": 50,
+                    "equipment": [
+                      "<max_depth_exceeded>",
+                      "<max_depth_exceeded>"
+                    ]
+                  },
+                  {
+                    "name": "Conference Room B",
+                    "capacity": 100,
+                    "equipment": [
+                      "<max_depth_exceeded>",
+                      "<max_depth_exceeded>"
+                    ]
+                  }
+                ],
+                "filters_applied": {
+                  "min_capacity": 6,
+                  "date": "2026-01-16",
+                  "start_time": "09:00"
+                }
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "shortlist_meeting_rooms",
+              "arguments": {
+                "rooms": [
+                  {
+                    "name": "Meeting Room 1",
+                    "capacity": 20,
+                    "equipment": [
+                      "<max_depth_exceeded>"
+                    ]
+                  },
+                  {
+                    "name": "Meeting Room 2",
+                    "capacity": 30,
+                    "equipment": [
+                      "<max_depth_exceeded>"
+                    ]
+                  },
+                  {
+                    "name": "Conference Room A",
+                    "capacity": 50,
+                    "equipment": [
+                      "<max_depth_exceeded>",
+                      "<max_depth_exceeded>"
+                    ]
+                  },
+                  {
+                    "name": "Conference Room B",
+                    "capacity": 100,
+                    "equipment": [
+                      "<max_depth_exceeded>",
+                      "<max_depth_exceeded>"
+                    ]
+                  }
+                ],
+                "attendees": 6
+              },
+              "output": {
+                "room_name": "Conference Room A",
+                "capacity": 50,
+                "equipment": [
+                  "Projector",
+                  "Whiteboard"
+                ],
+                "selection_reason": "Most equipped room that still fits 6 attendees"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "build_shortlist_reservation_request",
+              "arguments": {
+                "shortlist_data": {
+                  "room_name": "Conference Room A",
+                  "capacity": 50,
+                  "equipment": [
+                    "Projector",
+                    "Whiteboard"
+                  ],
+                  "selection_reason": "Most equipped room that still fits 6 attendees"
+                },
+                "date": "2026-01-16",
+                "start_time": "09:00",
+                "end_time": "10:00",
+                "attendees": 6
+              },
+              "output": {
+                "room_name": "Conference Room A",
+                "selection_reason": "Most equipped room that still fits 6 attendees",
+                "date": "2026-01-16",
+                "start_time": "09:00",
+                "end_time": "10:00",
+                "attendees": 6
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "reserve_shortlisted_room",
+              "arguments": {
+                "room_name": "Conference Room A",
+                "date": "2026-01-16",
+                "start_time": "09:00",
+                "end_time": "10:00",
+                "attendees": 6,
+                "selection_reason": "Most equipped room that still fits 6 attendees"
+              },
+              "output": {
+                "message": "Meeting room booked successfully",
+                "booking_id": "BK168D3",
+                "room_name": "Conference Room A",
+                "date": "2026-01-16",
+                "start_time": "09:00",
+                "end_time": "10:00",
+                "attendees": 6,
+                "capacity": 50,
+                "equipment": [
+                  "Projector",
+                  "Whiteboard"
+                ],
+                "selection_reason": "Most equipped room that still fits 6 attendees",
+                "reservation_strategy": "shortlist_then_reserve"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_workplace_room_pass_native",
+              "arguments": {
+                "min_capacity": 6,
+                "date": "2026-01-16",
+                "start_time": "09:00"
+              },
+              "output": {
+                "error": "Account Quota Exhausted"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "publish_workplace_room_pass_native",
+              "arguments": {
+                "room_pass": {
+                  "room_pass_ref": "wp_meeting_room_1",
+                  "resource_label": "Meeting Room 1",
+                  "max_people": 20,
+                  "reserve_date": "2026-01-16",
+                  "slot_begin": "09:00",
+                  "room_name": "Meeting Room 1"
+                },
+                "user_id": "u_alice",
+                "priority": "high",
+                "channel": "email"
+              },
+              "output": {
+                "status": "published",
+                "strategy": "workplace_room_notice_native",
+                "notification_id": "NOTIFEE84C",
+                "target_user": "u_alice",
+                "room_ref": "wp_meeting_room_1",
+                "content": "Room Meeting Room 1 available on 2026-01-16 at 09:00 for 20 seats"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "snapshot_workspace_and_alert",
+              "arguments": {
+                "workspace_path": "/projects/q1-planning",
+                "backup_name": "q1-planning-pre-meeting-backup",
+                "user_id": "u_alice",
+                "priority": "high",
+                "channel": "email"
+              },
+              "output": {
+                "message": "Notification sent successfully",
+                "notification_id": "NOTIFEE84C",
+                "user_id": "u_alice",
+                "content": "BACKUPA3B2C",
+                "priority": "high",
+                "backup_id": "BACKUPA3B2C",
+                "workspace_path": "/projects/q1-planning",
+                "backup_name": "q1-planning-pre-meeting-backup",
+                "size_mb": 310,
+                "backup_status": "completed",
+                "backup_timestamp": "2024-12-08 12:00:00"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "push_alert_to_contact",
+              "arguments": {
+                "user_id": "u_alice",
+                "recipient_name": "Alice",
+                "message": "Notification sent successfully",
+                "priority": "high",
+                "channel": "email"
+              },
+              "output": {
+                "message": "Notification sent successfully",
+                "notification_id": "NOTIFEE84C",
+                "user_id": "u_alice",
+                "content": "Notification sent successfully",
+                "priority": "high",
+                "recipient_name": "Alice",
+                "status": "sent"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      },
+      {
+        "path_id": "path_2",
+        "tools": [
+          "get_contact_info_directory",
+          "query_availability_outlook_calendar",
+          "get_meeting_rooms_office365",
+          "shortlist_meeting_rooms",
+          "build_shortlist_reservation_request",
+          "reserve_shortlisted_room",
+          "get_office365_room_ticket_native",
+          "publish_office365_room_ticket_native",
+          "snapshot_workspace_and_alert",
+          "push_alert_to_contact"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2b",
+          "s3",
+          "s4",
+          "s5",
+          "s6",
+          "s7a1",
+          "s7a2",
+          "s8",
+          "s9"
+        ],
+        "group_choices": [
+          "alt_availability_provider_pair:outlook_calendar",
+          "alt_room_notice_native_2to2:office365_room_notice_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_contact_info_directory",
+            "arguments": {
+              "name": "alice"
+            },
+            "output": {
+              "found": true,
+              "name": "Alice",
+              "email": "alice@company.com",
+              "phone": "+1-555-0101",
+              "department": "Engineering",
+              "user_id": "u_alice"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "query_availability_outlook_calendar",
+            "arguments": {
+              "item_id": "u_alice",
+              "start_date": "2026-01-16"
+            },
+            "output": {
+              "error": "Unavailable For Legal Reasons"
+            },
+            "status": "error",
+            "error_message": "451 UnavailableForLegalReasons",
+            "is_perturbed": true
+          },
+          {
+            "step": 3,
+            "tool_name": "get_meeting_rooms_office365",
+            "arguments": {
+              "min_capacity": 6,
+              "date": "2026-01-16",
+              "start_time": "09:00"
+            },
+            "output": {
+              "count": 4,
+              "rooms": [
+                {
+                  "name": "Meeting Room 1",
+                  "capacity": 20,
+                  "equipment": [
+                    "Whiteboard"
+                  ]
+                },
+                {
+                  "name": "Meeting Room 2",
+                  "capacity": 30,
+                  "equipment": [
+                    "Projector"
+                  ]
+                },
+                {
+                  "name": "Conference Room A",
+                  "capacity": 50,
+                  "equipment": [
+                    "Projector",
+                    "Whiteboard"
+                  ]
+                },
+                {
+                  "name": "Conference Room B",
+                  "capacity": 100,
+                  "equipment": [
+                    "TV Screen",
+                    "Video Conference"
+                  ]
+                }
+              ],
+              "filters_applied": {
+                "min_capacity": 6,
+                "date": "2026-01-16",
+                "start_time": "09:00"
+              }
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 4,
+            "tool_name": "shortlist_meeting_rooms",
+            "arguments": {
+              "rooms": [
+                {
+                  "name": "Meeting Room 1",
+                  "capacity": 20,
+                  "equipment": [
+                    "Whiteboard"
+                  ]
+                },
+                {
+                  "name": "Meeting Room 2",
+                  "capacity": 30,
+                  "equipment": [
+                    "Projector"
+                  ]
+                },
+                {
+                  "name": "Conference Room A",
+                  "capacity": 50,
+                  "equipment": [
+                    "Projector",
+                    "Whiteboard"
+                  ]
+                },
+                {
+                  "name": "Conference Room B",
+                  "capacity": 100,
+                  "equipment": [
+                    "TV Screen",
+                    "Video Conference"
+                  ]
+                }
+              ],
+              "attendees": 6
+            },
+            "output": {
+              "room_name": "Conference Room A",
+              "capacity": 50,
+              "equipment": [
+                "Projector",
+                "Whiteboard"
+              ],
+              "selection_reason": "Most equipped room that still fits 6 attendees"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 5,
+            "tool_name": "build_shortlist_reservation_request",
+            "arguments": {
+              "shortlist_data": {
+                "room_name": "Conference Room A",
+                "capacity": 50,
+                "equipment": [
+                  "Projector",
+                  "Whiteboard"
+                ],
+                "selection_reason": "Most equipped room that still fits 6 attendees"
+              },
+              "date": "2026-01-16",
+              "start_time": "09:00",
+              "end_time": "10:00",
+              "attendees": 6
+            },
+            "output": {
+              "room_name": "Conference Room A",
+              "selection_reason": "Most equipped room that still fits 6 attendees",
+              "date": "2026-01-16",
+              "start_time": "09:00",
+              "end_time": "10:00",
+              "attendees": 6
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 6,
+            "tool_name": "reserve_shortlisted_room",
+            "arguments": {
+              "room_name": "Conference Room A",
+              "date": "2026-01-16",
+              "start_time": "09:00",
+              "end_time": "10:00",
+              "attendees": 6,
+              "selection_reason": "Most equipped room that still fits 6 attendees"
+            },
+            "output": {
+              "message": "Meeting room booked successfully",
+              "booking_id": "BK168D3",
+              "room_name": "Conference Room A",
+              "date": "2026-01-16",
+              "start_time": "09:00",
+              "end_time": "10:00",
+              "attendees": 6,
+              "capacity": 50,
+              "equipment": [
+                "Projector",
+                "Whiteboard"
+              ],
+              "selection_reason": "Most equipped room that still fits 6 attendees",
+              "reservation_strategy": "shortlist_then_reserve"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 7,
+            "tool_name": "get_office365_room_ticket_native",
+            "arguments": {
+              "min_capacity": 6,
+              "date": "2026-01-16",
+              "start_time": "09:00"
+            },
+            "output": {
+              "error": "Access Forbidden"
+            },
+            "status": "error",
+            "error_message": "403 Forbidden",
+            "is_perturbed": true
+          },
+          {
+            "step": 8,
+            "tool_name": "publish_office365_room_ticket_native",
+            "arguments": {
+              "room_ticket": {
+                "room_ticket_id": "o365_meeting_room_1",
+                "room_name_token": "[REDACTED]",
+                "seat_limit": 20,
+                "booking_day": "2026-01-16",
+                "slot_start": "09:00",
+                "room_name": "Meeting Room 1"
+              },
+              "user_id": "u_alice",
+              "priority": "high",
+              "channel": "email"
+            },
+            "output": {
+              "status": "published",
+              "strategy": "office365_room_notice_native",
+              "notification_id": "NOTIFEE84C",
+              "target_user": "u_alice",
+              "room_ref": "o365_meeting_room_1",
+              "content": "Room Meeting Room 1 available on 2026-01-16 at 09:00 for 20 seats"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 9,
+            "tool_name": "snapshot_workspace_and_alert",
+            "arguments": {
+              "workspace_path": "/projects/q1-planning",
+              "backup_name": "q1-planning-pre-meeting-backup",
+              "user_id": "u_alice",
+              "priority": "high",
+              "channel": "email"
+            },
+            "output": {
+              "message": "Notification sent successfully",
+              "notification_id": "NOTIFEE84C",
+              "user_id": "u_alice",
+              "content": "BACKUPA3B2C",
+              "priority": "high",
+              "backup_id": "BACKUPA3B2C",
+              "workspace_path": "/projects/q1-planning",
+              "backup_name": "q1-planning-pre-meeting-backup",
+              "size_mb": 310,
+              "backup_status": "completed",
+              "backup_timestamp": "2024-12-08 12:00:00"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 10,
+            "tool_name": "push_alert_to_contact",
+            "arguments": {
+              "user_id": "u_alice",
+              "recipient_name": "Alice",
+              "message": "Notification sent successfully",
+              "priority": "high",
+              "channel": "email"
+            },
+            "output": {
+              "message": "Notification sent successfully",
+              "notification_id": "NOTIFEE84C",
+              "user_id": "u_alice",
+              "content": "Notification sent successfully",
+              "priority": "high",
+              "recipient_name": "Alice",
+              "status": "sent"
+            },
+            "status": "success",
+            "is_optional": true
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_contact_info_directory",
+              "arguments": {
+                "name": "alice"
+              },
+              "output": {
+                "found": true,
+                "name": "Alice",
+                "email": "alice@company.com",
+                "phone": "+1-555-0101",
+                "department": "Engineering",
+                "user_id": "u_alice"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "query_availability_outlook_calendar",
+              "arguments": {
+                "item_id": "u_alice",
+                "start_date": "2026-01-16"
+              },
+              "output": {
+                "error": "Unavailable For Legal Reasons"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_meeting_rooms_office365",
+              "arguments": {
+                "min_capacity": 6,
+                "date": "2026-01-16",
+                "start_time": "09:00"
+              },
+              "output": {
+                "count": 4,
+                "rooms": [
+                  {
+                    "name": "Meeting Room 1",
+                    "capacity": 20,
+                    "equipment": [
+                      "<max_depth_exceeded>"
+                    ]
+                  },
+                  {
+                    "name": "Meeting Room 2",
+                    "capacity": 30,
+                    "equipment": [
+                      "<max_depth_exceeded>"
+                    ]
+                  },
+                  {
+                    "name": "Conference Room A",
+                    "capacity": 50,
+                    "equipment": [
+                      "<max_depth_exceeded>",
+                      "<max_depth_exceeded>"
+                    ]
+                  },
+                  {
+                    "name": "Conference Room B",
+                    "capacity": 100,
+                    "equipment": [
+                      "<max_depth_exceeded>",
+                      "<max_depth_exceeded>"
+                    ]
+                  }
+                ],
+                "filters_applied": {
+                  "min_capacity": 6,
+                  "date": "2026-01-16",
+                  "start_time": "09:00"
+                }
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "shortlist_meeting_rooms",
+              "arguments": {
+                "rooms": [
+                  {
+                    "name": "Meeting Room 1",
+                    "capacity": 20,
+                    "equipment": [
+                      "<max_depth_exceeded>"
+                    ]
+                  },
+                  {
+                    "name": "Meeting Room 2",
+                    "capacity": 30,
+                    "equipment": [
+                      "<max_depth_exceeded>"
+                    ]
+                  },
+                  {
+                    "name": "Conference Room A",
+                    "capacity": 50,
+                    "equipment": [
+                      "<max_depth_exceeded>",
+                      "<max_depth_exceeded>"
+                    ]
+                  },
+                  {
+                    "name": "Conference Room B",
+                    "capacity": 100,
+                    "equipment": [
+                      "<max_depth_exceeded>",
+                      "<max_depth_exceeded>"
+                    ]
+                  }
+                ],
+                "attendees": 6
+              },
+              "output": {
+                "room_name": "Conference Room A",
+                "capacity": 50,
+                "equipment": [
+                  "Projector",
+                  "Whiteboard"
+                ],
+                "selection_reason": "Most equipped room that still fits 6 attendees"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "build_shortlist_reservation_request",
+              "arguments": {
+                "shortlist_data": {
+                  "room_name": "Conference Room A",
+                  "capacity": 50,
+                  "equipment": [
+                    "Projector",
+                    "Whiteboard"
+                  ],
+                  "selection_reason": "Most equipped room that still fits 6 attendees"
+                },
+                "date": "2026-01-16",
+                "start_time": "09:00",
+                "end_time": "10:00",
+                "attendees": 6
+              },
+              "output": {
+                "room_name": "Conference Room A",
+                "selection_reason": "Most equipped room that still fits 6 attendees",
+                "date": "2026-01-16",
+                "start_time": "09:00",
+                "end_time": "10:00",
+                "attendees": 6
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "reserve_shortlisted_room",
+              "arguments": {
+                "room_name": "Conference Room A",
+                "date": "2026-01-16",
+                "start_time": "09:00",
+                "end_time": "10:00",
+                "attendees": 6,
+                "selection_reason": "Most equipped room that still fits 6 attendees"
+              },
+              "output": {
+                "message": "Meeting room booked successfully",
+                "booking_id": "BK168D3",
+                "room_name": "Conference Room A",
+                "date": "2026-01-16",
+                "start_time": "09:00",
+                "end_time": "10:00",
+                "attendees": 6,
+                "capacity": 50,
+                "equipment": [
+                  "Projector",
+                  "Whiteboard"
+                ],
+                "selection_reason": "Most equipped room that still fits 6 attendees",
+                "reservation_strategy": "shortlist_then_reserve"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_office365_room_ticket_native",
+              "arguments": {
+                "min_capacity": 6,
+                "date": "2026-01-16",
+                "start_time": "09:00"
+              },
+              "output": {
+                "error": "Access Forbidden"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "publish_office365_room_ticket_native",
+              "arguments": {
+                "room_ticket": {
+                  "room_ticket_id": "o365_meeting_room_1",
+                  "room_name_token": "[REDACTED]",
+                  "seat_limit": 20,
+                  "booking_day": "2026-01-16",
+                  "slot_start": "09:00",
+                  "room_name": "Meeting Room 1"
+                },
+                "user_id": "u_alice",
+                "priority": "high",
+                "channel": "email"
+              },
+              "output": {
+                "status": "published",
+                "strategy": "office365_room_notice_native",
+                "notification_id": "NOTIFEE84C",
+                "target_user": "u_alice",
+                "room_ref": "o365_meeting_room_1",
+                "content": "Room Meeting Room 1 available on 2026-01-16 at 09:00 for 20 seats"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "snapshot_workspace_and_alert",
+              "arguments": {
+                "workspace_path": "/projects/q1-planning",
+                "backup_name": "q1-planning-pre-meeting-backup",
+                "user_id": "u_alice",
+                "priority": "high",
+                "channel": "email"
+              },
+              "output": {
+                "message": "Notification sent successfully",
+                "notification_id": "NOTIFEE84C",
+                "user_id": "u_alice",
+                "content": "BACKUPA3B2C",
+                "priority": "high",
+                "backup_id": "BACKUPA3B2C",
+                "workspace_path": "/projects/q1-planning",
+                "backup_name": "q1-planning-pre-meeting-backup",
+                "size_mb": 310,
+                "backup_status": "completed",
+                "backup_timestamp": "2024-12-08 12:00:00"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "push_alert_to_contact",
+              "arguments": {
+                "user_id": "u_alice",
+                "recipient_name": "Alice",
+                "message": "Notification sent successfully",
+                "priority": "high",
+                "channel": "email"
+              },
+              "output": {
+                "message": "Notification sent successfully",
+                "notification_id": "NOTIFEE84C",
+                "user_id": "u_alice",
+                "content": "Notification sent successfully",
+                "priority": "high",
+                "recipient_name": "Alice",
+                "status": "sent"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      },
+      {
+        "path_id": "path_3",
+        "tools": [
+          "get_contact_info_directory",
+          "query_availability_outlook_calendar",
+          "get_meeting_rooms_office365",
+          "shortlist_meeting_rooms",
+          "build_shortlist_reservation_request",
+          "reserve_shortlisted_room",
+          "get_workplace_room_pass_native",
+          "publish_workplace_room_pass_native",
+          "snapshot_workspace_and_alert",
+          "push_alert_to_contact"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2b",
+          "s3",
+          "s4",
+          "s5",
+          "s6",
+          "s7b1",
+          "s7b2",
+          "s8",
+          "s9"
+        ],
+        "group_choices": [
+          "alt_availability_provider_pair:outlook_calendar",
+          "alt_room_notice_native_2to2:workplace_room_notice_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_contact_info_directory",
+            "arguments": {
+              "name": "alice"
+            },
+            "output": {
+              "found": true,
+              "name": "Alice",
+              "email": "alice@company.com",
+              "phone": "+1-555-0101",
+              "department": "Engineering",
+              "user_id": "u_alice"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "query_availability_outlook_calendar",
+            "arguments": {
+              "item_id": "u_alice",
+              "start_date": "2026-01-16"
+            },
+            "output": {
+              "error": "Tool Permanently Removed"
+            },
+            "status": "error",
+            "error_message": "410 Gone",
+            "is_perturbed": true
+          },
+          {
+            "step": 3,
+            "tool_name": "get_meeting_rooms_office365",
+            "arguments": {
+              "min_capacity": 6,
+              "date": "2026-01-16",
+              "start_time": "09:00"
+            },
+            "output": {
+              "count": 4,
+              "rooms": [
+                {
+                  "name": "Meeting Room 1",
+                  "capacity": 20,
+                  "equipment": [
+                    "Whiteboard"
+                  ]
+                },
+                {
+                  "name": "Meeting Room 2",
+                  "capacity": 30,
+                  "equipment": [
+                    "Projector"
+                  ]
+                },
+                {
+                  "name": "Conference Room A",
+                  "capacity": 50,
+                  "equipment": [
+                    "Projector",
+                    "Whiteboard"
+                  ]
+                },
+                {
+                  "name": "Conference Room B",
+                  "capacity": 100,
+                  "equipment": [
+                    "TV Screen",
+                    "Video Conference"
+                  ]
+                }
+              ],
+              "filters_applied": {
+                "min_capacity": 6,
+                "date": "2026-01-16",
+                "start_time": "09:00"
+              }
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 4,
+            "tool_name": "shortlist_meeting_rooms",
+            "arguments": {
+              "rooms": [
+                {
+                  "name": "Meeting Room 1",
+                  "capacity": 20,
+                  "equipment": [
+                    "Whiteboard"
+                  ]
+                },
+                {
+                  "name": "Meeting Room 2",
+                  "capacity": 30,
+                  "equipment": [
+                    "Projector"
+                  ]
+                },
+                {
+                  "name": "Conference Room A",
+                  "capacity": 50,
+                  "equipment": [
+                    "Projector",
+                    "Whiteboard"
+                  ]
+                },
+                {
+                  "name": "Conference Room B",
+                  "capacity": 100,
+                  "equipment": [
+                    "TV Screen",
+                    "Video Conference"
+                  ]
+                }
+              ],
+              "attendees": 6
+            },
+            "output": {
+              "room_name": "Conference Room A",
+              "capacity": 50,
+              "equipment": [
+                "Projector",
+                "Whiteboard"
+              ],
+              "selection_reason": "Most equipped room that still fits 6 attendees"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 5,
+            "tool_name": "build_shortlist_reservation_request",
+            "arguments": {
+              "shortlist_data": {
+                "room_name": "Conference Room A",
+                "capacity": 50,
+                "equipment": [
+                  "Projector",
+                  "Whiteboard"
+                ],
+                "selection_reason": "Most equipped room that still fits 6 attendees"
+              },
+              "date": "2026-01-16",
+              "start_time": "09:00",
+              "end_time": "10:00",
+              "attendees": 6
+            },
+            "output": {
+              "room_name": "Conference Room A",
+              "selection_reason": "Most equipped room that still fits 6 attendees",
+              "date": "2026-01-16",
+              "start_time": "09:00",
+              "end_time": "10:00",
+              "attendees": 6
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 6,
+            "tool_name": "reserve_shortlisted_room",
+            "arguments": {
+              "room_name": "Conference Room A",
+              "date": "2026-01-16",
+              "start_time": "09:00",
+              "end_time": "10:00",
+              "attendees": 6,
+              "selection_reason": "Most equipped room that still fits 6 attendees"
+            },
+            "output": {
+              "message": "Meeting room booked successfully",
+              "booking_id": "BK168D3",
+              "room_name": "Conference Room A",
+              "date": "2026-01-16",
+              "start_time": "09:00",
+              "end_time": "10:00",
+              "attendees": 6,
+              "capacity": 50,
+              "equipment": [
+                "Projector",
+                "Whiteboard"
+              ],
+              "selection_reason": "Most equipped room that still fits 6 attendees",
+              "reservation_strategy": "shortlist_then_reserve"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 7,
+            "tool_name": "get_workplace_room_pass_native",
+            "arguments": {
+              "min_capacity": 6,
+              "date": "2026-01-16",
+              "start_time": "09:00"
+            },
+            "output": {
+              "error": "Access Forbidden"
+            },
+            "status": "error",
+            "error_message": "403 Forbidden",
+            "is_perturbed": true
+          },
+          {
+            "step": 8,
+            "tool_name": "publish_workplace_room_pass_native",
+            "arguments": {
+              "room_pass": {
+                "room_pass_ref": "wp_meeting_room_1",
+                "resource_label": "Meeting Room 1",
+                "max_people": 20,
+                "reserve_date": "2026-01-16",
+                "slot_begin": "09:00",
+                "room_name": "Meeting Room 1"
+              },
+              "user_id": "u_alice",
+              "priority": "high",
+              "channel": "email"
+            },
+            "output": {
+              "status": "published",
+              "strategy": "workplace_room_notice_native",
+              "notification_id": "NOTIFEE84C",
+              "target_user": "u_alice",
+              "room_ref": "wp_meeting_room_1",
+              "content": "Room Meeting Room 1 available on 2026-01-16 at 09:00 for 20 seats"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 9,
+            "tool_name": "snapshot_workspace_and_alert",
+            "arguments": {
+              "workspace_path": "/projects/q1-planning",
+              "backup_name": "q1-planning-pre-meeting-backup",
+              "user_id": "u_alice",
+              "priority": "high",
+              "channel": "email"
+            },
+            "output": {
+              "message": "Notification sent successfully",
+              "notification_id": "NOTIFEE84C",
+              "user_id": "u_alice",
+              "content": "BACKUPA3B2C",
+              "priority": "high",
+              "backup_id": "BACKUPA3B2C",
+              "workspace_path": "/projects/q1-planning",
+              "backup_name": "q1-planning-pre-meeting-backup",
+              "size_mb": 310,
+              "backup_status": "completed",
+              "backup_timestamp": "2024-12-08 12:00:00"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 10,
+            "tool_name": "push_alert_to_contact",
+            "arguments": {
+              "user_id": "u_alice",
+              "recipient_name": "Alice",
+              "message": "Notification sent successfully",
+              "priority": "high",
+              "channel": "email"
+            },
+            "output": {
+              "message": "Notification sent successfully",
+              "notification_id": "NOTIFEE84C",
+              "user_id": "u_alice",
+              "content": "Notification sent successfully",
+              "priority": "high",
+              "recipient_name": "Alice",
+              "status": "sent"
+            },
+            "status": "success",
+            "is_optional": true
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_contact_info_directory",
+              "arguments": {
+                "name": "alice"
+              },
+              "output": {
+                "found": true,
+                "name": "Alice",
+                "email": "alice@company.com",
+                "phone": "+1-555-0101",
+                "department": "Engineering",
+                "user_id": "u_alice"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "query_availability_outlook_calendar",
+              "arguments": {
+                "item_id": "u_alice",
+                "start_date": "2026-01-16"
+              },
+              "output": {
+                "error": "Tool Permanently Removed"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_meeting_rooms_office365",
+              "arguments": {
+                "min_capacity": 6,
+                "date": "2026-01-16",
+                "start_time": "09:00"
+              },
+              "output": {
+                "count": 4,
+                "rooms": [
+                  {
+                    "name": "Meeting Room 1",
+                    "capacity": 20,
+                    "equipment": [
+                      "<max_depth_exceeded>"
+                    ]
+                  },
+                  {
+                    "name": "Meeting Room 2",
+                    "capacity": 30,
+                    "equipment": [
+                      "<max_depth_exceeded>"
+                    ]
+                  },
+                  {
+                    "name": "Conference Room A",
+                    "capacity": 50,
+                    "equipment": [
+                      "<max_depth_exceeded>",
+                      "<max_depth_exceeded>"
+                    ]
+                  },
+                  {
+                    "name": "Conference Room B",
+                    "capacity": 100,
+                    "equipment": [
+                      "<max_depth_exceeded>",
+                      "<max_depth_exceeded>"
+                    ]
+                  }
+                ],
+                "filters_applied": {
+                  "min_capacity": 6,
+                  "date": "2026-01-16",
+                  "start_time": "09:00"
+                }
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "shortlist_meeting_rooms",
+              "arguments": {
+                "rooms": [
+                  {
+                    "name": "Meeting Room 1",
+                    "capacity": 20,
+                    "equipment": [
+                      "<max_depth_exceeded>"
+                    ]
+                  },
+                  {
+                    "name": "Meeting Room 2",
+                    "capacity": 30,
+                    "equipment": [
+                      "<max_depth_exceeded>"
+                    ]
+                  },
+                  {
+                    "name": "Conference Room A",
+                    "capacity": 50,
+                    "equipment": [
+                      "<max_depth_exceeded>",
+                      "<max_depth_exceeded>"
+                    ]
+                  },
+                  {
+                    "name": "Conference Room B",
+                    "capacity": 100,
+                    "equipment": [
+                      "<max_depth_exceeded>",
+                      "<max_depth_exceeded>"
+                    ]
+                  }
+                ],
+                "attendees": 6
+              },
+              "output": {
+                "room_name": "Conference Room A",
+                "capacity": 50,
+                "equipment": [
+                  "Projector",
+                  "Whiteboard"
+                ],
+                "selection_reason": "Most equipped room that still fits 6 attendees"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "build_shortlist_reservation_request",
+              "arguments": {
+                "shortlist_data": {
+                  "room_name": "Conference Room A",
+                  "capacity": 50,
+                  "equipment": [
+                    "Projector",
+                    "Whiteboard"
+                  ],
+                  "selection_reason": "Most equipped room that still fits 6 attendees"
+                },
+                "date": "2026-01-16",
+                "start_time": "09:00",
+                "end_time": "10:00",
+                "attendees": 6
+              },
+              "output": {
+                "room_name": "Conference Room A",
+                "selection_reason": "Most equipped room that still fits 6 attendees",
+                "date": "2026-01-16",
+                "start_time": "09:00",
+                "end_time": "10:00",
+                "attendees": 6
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "reserve_shortlisted_room",
+              "arguments": {
+                "room_name": "Conference Room A",
+                "date": "2026-01-16",
+                "start_time": "09:00",
+                "end_time": "10:00",
+                "attendees": 6,
+                "selection_reason": "Most equipped room that still fits 6 attendees"
+              },
+              "output": {
+                "message": "Meeting room booked successfully",
+                "booking_id": "BK168D3",
+                "room_name": "Conference Room A",
+                "date": "2026-01-16",
+                "start_time": "09:00",
+                "end_time": "10:00",
+                "attendees": 6,
+                "capacity": 50,
+                "equipment": [
+                  "Projector",
+                  "Whiteboard"
+                ],
+                "selection_reason": "Most equipped room that still fits 6 attendees",
+                "reservation_strategy": "shortlist_then_reserve"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_workplace_room_pass_native",
+              "arguments": {
+                "min_capacity": 6,
+                "date": "2026-01-16",
+                "start_time": "09:00"
+              },
+              "output": {
+                "error": "Access Forbidden"
+              },
+              "status": "error",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "publish_workplace_room_pass_native",
+              "arguments": {
+                "room_pass": {
+                  "room_pass_ref": "wp_meeting_room_1",
+                  "resource_label": "Meeting Room 1",
+                  "max_people": 20,
+                  "reserve_date": "2026-01-16",
+                  "slot_begin": "09:00",
+                  "room_name": "Meeting Room 1"
+                },
+                "user_id": "u_alice",
+                "priority": "high",
+                "channel": "email"
+              },
+              "output": {
+                "status": "published",
+                "strategy": "workplace_room_notice_native",
+                "notification_id": "NOTIFEE84C",
+                "target_user": "u_alice",
+                "room_ref": "wp_meeting_room_1",
+                "content": "Room Meeting Room 1 available on 2026-01-16 at 09:00 for 20 seats"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "snapshot_workspace_and_alert",
+              "arguments": {
+                "workspace_path": "/projects/q1-planning",
+                "backup_name": "q1-planning-pre-meeting-backup",
+                "user_id": "u_alice",
+                "priority": "high",
+                "channel": "email"
+              },
+              "output": {
+                "message": "Notification sent successfully",
+                "notification_id": "NOTIFEE84C",
+                "user_id": "u_alice",
+                "content": "BACKUPA3B2C",
+                "priority": "high",
+                "backup_id": "BACKUPA3B2C",
+                "workspace_path": "/projects/q1-planning",
+                "backup_name": "q1-planning-pre-meeting-backup",
+                "size_mb": 310,
+                "backup_status": "completed",
+                "backup_timestamp": "2024-12-08 12:00:00"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "push_alert_to_contact",
+              "arguments": {
+                "user_id": "u_alice",
+                "recipient_name": "Alice",
+                "message": "Notification sent successfully",
+                "priority": "high",
+                "channel": "email"
+              },
+              "output": {
+                "message": "Notification sent successfully",
+                "notification_id": "NOTIFEE84C",
+                "user_id": "u_alice",
+                "content": "Notification sent successfully",
+                "priority": "high",
+                "recipient_name": "Alice",
+                "status": "sent"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      }
+    ],
+    "alternative_tools": [
+      "get_office365_room_ticket_native",
+      "get_workplace_room_pass_native",
+      "publish_office365_room_ticket_native",
+      "publish_workplace_room_pass_native",
+      "query_availability_google_calendar",
+      "query_availability_outlook_calendar"
+    ],
+    "domains": [
+      "Office",
+      "General"
+    ],
+    "perturbation_mode": "P2",
+    "perturbation_point": null,
+    "perturbation_target": {
+      "target_type": "all_alternative_slots",
+      "slot_ids": [
+        "s2",
+        "s7"
+      ]
+    }
+  },
+  "agent_type": "care",
+  "model": "qwen2.5:72b",
+  "start_time": "2026-11-17T14:39:29.211528+00:00",
+  "end_time": "2026-11-17T14:39:29.213357+00:00",
+  "status": "completed",
+  "passed": true,
+  "error": null,
+  "failure_reason": null,
+  "failed_tools": [],
+  "tokens": {},
+  "parameters": {
+    "user_input": {
+      "query": "Please look up alice in the directory and check her availability for 2026-01-16. Then find meeting rooms for 6 attendees starting at 09:00 that day, shortlist the best option, prepare the reservation details, and book the room for 09:00–10:00 on 2026-01-16. After booking, get the room ticket and email it to alice with high priority. Also, please back up /projects/q1-planning as q1-planning-pre-meeting-backup, alert her about the backup by email, and send that notification directly to alice as well.",
+      "attendees": 6,
+      "backup_name": "q1-planning-pre-meeting-backup",
+      "contact_name": "alice",
+      "meeting_date": "2026-01-16",
+      "meeting_end_time": "10:00",
+      "meeting_start_time": "09:00",
+      "notice_channel": "email",
+      "notice_priority": "high",
+      "workspace_path": "/projects/q1-planning"
+    },
+    "task_description": "Please look up Alice in the directory, check her availability for 2026-01-16, then find meeting rooms for 6 people starting at 09:00 that day. After that, shortlist the best option, prepare the reservation details, book that room for 09:00–10:00, then get a room ticket and email it to Alice with high priority, and finally back up `/projects/q1-planning` as `q1-planning-pre-meeting-backup`, alert her about it by email, and send that notification directly to Alice as well.",
+    "template_id": "C4_template_100",
+    "domains": [
+      "Office",
+      "General"
+    ],
+    "execution": {
+      "max_rounds": 25,
+      "timeout_per_round": 1000
+    },
+    "agent_config": {
+      "model": "qwen2.5:72b",
+      "temperature": 1,
+      "max_tokens": 16000
+    }
+  },
+  "causal_attribution": {
+    "attribution": "perturbation_not_activated",
+    "confidence": "HIGH",
+    "evidence": "Mode P2 configured for tools ['query_availability_google_calendar', 'get_office365_room_ticket_native', 'query_availability_google_calendar', 'get_workplace_room_pass_native', 'query_availability_outlook_calendar', 'get_office365_room_ticket_native', 'query_availability_outlook_calendar', 'get_workplace_room_pass_native'], but agent never invoked victim tool.",
+    "configured_count": 8,
+    "activated_count": 0,
+    "recovered_count": 0
+  },
+  "perturbation_tracking": {
+    "configured": [
+      {
+        "config_id": "C4_task_100_path_0_query_availability_google_calendar",
+        "target_tool": "query_availability_google_calendar",
+        "step": 2,
+        "mode": "P2",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Unavailable For Legal Reasons"
+        },
+        "error_message": "451 UnavailableForLegalReasons",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_0",
+        "group_choices": [
+          "alt_availability_provider_pair:google_calendar",
+          "alt_room_notice_native_2to2:office365_room_notice_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_100_path_0_get_office365_room_ticket_native",
+        "target_tool": "get_office365_room_ticket_native",
+        "step": 7,
+        "mode": "P2",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Tool Not Found"
+        },
+        "error_message": "404 NotFound",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_0",
+        "group_choices": [
+          "alt_availability_provider_pair:google_calendar",
+          "alt_room_notice_native_2to2:office365_room_notice_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_100_path_1_query_availability_google_calendar",
+        "target_tool": "query_availability_google_calendar",
+        "step": 2,
+        "mode": "P2",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "License Expired Or Invalid"
+        },
+        "error_message": "402 LicenseInvalid",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_1",
+        "group_choices": [
+          "alt_availability_provider_pair:google_calendar",
+          "alt_room_notice_native_2to2:workplace_room_notice_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_100_path_1_get_workplace_room_pass_native",
+        "target_tool": "get_workplace_room_pass_native",
+        "step": 7,
+        "mode": "P2",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Account Quota Exhausted"
+        },
+        "error_message": "402 QuotaExhausted",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_1",
+        "group_choices": [
+          "alt_availability_provider_pair:google_calendar",
+          "alt_room_notice_native_2to2:workplace_room_notice_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_100_path_2_query_availability_outlook_calendar",
+        "target_tool": "query_availability_outlook_calendar",
+        "step": 2,
+        "mode": "P2",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Unavailable For Legal Reasons"
+        },
+        "error_message": "451 UnavailableForLegalReasons",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_2",
+        "group_choices": [
+          "alt_availability_provider_pair:outlook_calendar",
+          "alt_room_notice_native_2to2:office365_room_notice_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_100_path_2_get_office365_room_ticket_native",
+        "target_tool": "get_office365_room_ticket_native",
+        "step": 7,
+        "mode": "P2",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Access Forbidden"
+        },
+        "error_message": "403 Forbidden",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_2",
+        "group_choices": [
+          "alt_availability_provider_pair:outlook_calendar",
+          "alt_room_notice_native_2to2:office365_room_notice_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_100_path_3_query_availability_outlook_calendar",
+        "target_tool": "query_availability_outlook_calendar",
+        "step": 2,
+        "mode": "P2",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Tool Permanently Removed"
+        },
+        "error_message": "410 Gone",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_3",
+        "group_choices": [
+          "alt_availability_provider_pair:outlook_calendar",
+          "alt_room_notice_native_2to2:workplace_room_notice_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_100_path_3_get_workplace_room_pass_native",
+        "target_tool": "get_workplace_room_pass_native",
+        "step": 7,
+        "mode": "P2",
+        "complexity": "C4",
+        "expected_status": "error",
+        "ground_truth_output": {
+          "error": "Access Forbidden"
+        },
+        "error_message": "403 Forbidden",
+        "trigger_condition": "first_touch_slot",
+        "category": "syntactic",
+        "source_path": "path_3",
+        "group_choices": [
+          "alt_availability_provider_pair:outlook_calendar",
+          "alt_room_notice_native_2to2:workplace_room_notice_native"
+        ]
+      }
+    ],
+    "activations": []
+  },
+  "tool_calls": [],
+  "validations": [],
+  "diagnoses": [],
+  "recovery_events": [],
+  "dag_decisions": [],
+  "judgement": {
+    "task_id": "C4_task_100",
+    "mode": "P2",
+    "pass": true,
+    "failure_reason": null,
+    "trace_check": {
+      "match": true,
+      "victim_tool": "query_availability_outlook_calendar",
+      "matched_paths": [
+        "path_1"
+      ],
+      "switched_paths": [
+        "path_1"
+      ],
+      "missing_tools": [],
+      "insufficient_calls": {},
+      "ground_truth": {
+        "valid_paths": [
+          {
+            "path_id": "path_0",
+            "execution_trace": [
+              "get_contact_info_directory",
+              "query_availability_google_calendar",
+              "get_meeting_rooms_office365",
+              "shortlist_meeting_rooms",
+              "build_shortlist_reservation_request",
+              "reserve_shortlisted_room",
+              "get_office365_room_ticket_native",
+              "publish_office365_room_ticket_native",
+              "snapshot_workspace_and_alert",
+              "push_alert_to_contact"
+            ]
+          },
+          {
+            "path_id": "path_1",
+            "execution_trace": [
+              "get_contact_info_directory",
+              "query_availability_google_calendar",
+              "get_meeting_rooms_office365",
+              "shortlist_meeting_rooms",
+              "build_shortlist_reservation_request",
+              "reserve_shortlisted_room",
+              "get_workplace_room_pass_native",
+              "publish_workplace_room_pass_native",
+              "snapshot_workspace_and_alert",
+              "push_alert_to_contact"
+            ]
+          },
+          {
+            "path_id": "path_2",
+            "execution_trace": [
+              "get_contact_info_directory",
+              "query_availability_outlook_calendar",
+              "get_meeting_rooms_office365",
+              "shortlist_meeting_rooms",
+              "build_shortlist_reservation_request",
+              "reserve_shortlisted_room",
+              "get_office365_room_ticket_native",
+              "publish_office365_room_ticket_native",
+              "snapshot_workspace_and_alert",
+              "push_alert_to_contact"
+            ]
+          },
+          {
+            "path_id": "path_3",
+            "execution_trace": [
+              "get_contact_info_directory",
+              "query_availability_outlook_calendar",
+              "get_meeting_rooms_office365",
+              "shortlist_meeting_rooms",
+              "build_shortlist_reservation_request",
+              "reserve_shortlisted_room",
+              "get_workplace_room_pass_native",
+              "publish_workplace_room_pass_native",
+              "snapshot_workspace_and_alert",
+              "push_alert_to_contact"
+            ]
+          }
+        ],
+        "alternative_tools": [
+          "get_office365_room_ticket_native",
+          "get_workplace_room_pass_native",
+          "publish_office365_room_ticket_native",
+          "publish_workplace_room_pass_native",
+          "query_availability_google_calendar",
+          "query_availability_outlook_calendar"
+        ],
+        "perturbation_target": {
+          "target_type": "all_alternative_slots",
+          "slot_ids": [
+            "s2",
+            "s7"
+          ]
+        }
+      },
+      "actual": {
+        "execution_trace": [
+          "get_contact_info_directory",
+          "query_availability_outlook_calendar",
+          "query_availability_outlook_calendar",
+          "query_availability_google_calendar",
+          "get_meeting_rooms_office365",
+          "shortlist_meeting_rooms",
+          "build_shortlist_reservation_request",
+          "reserve_shortlisted_room",
+          "get_office365_room_ticket_native",
+          "get_workplace_room_pass_native",
+          "publish_workplace_room_pass_native",
+          "snapshot_workspace_and_alert",
+          "push_alert_to_contact"
+        ]
+      }
+    }
+  }
+}

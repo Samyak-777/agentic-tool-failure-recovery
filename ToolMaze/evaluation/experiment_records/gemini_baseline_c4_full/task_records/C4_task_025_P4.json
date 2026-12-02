@@ -1,0 +1,2266 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "gemini_baseline_c4_full",
+  "task_id": "C4_task_025",
+  "mode": "P4",
+  "complexity": "C4",
+  "task_definition": {
+    "task_id": "C4_task_025",
+    "template_id": "C4_template_025",
+    "complexity": "C4",
+    "task_description": "Please check the weather in Tokyo and convert 22°C to Fahrenheit, then look up the status of flight AA100. After that, scan the living room devices, find the smart lock and lock it with PIN 2026, then get the living room light’s current state and dim it to 20% brightness, set the living room AC temperature to 22, and finally send me a high-priority app alert saying: “Departure routine completed: flight checked, doors locked, lights dimmed, and AC adjusted.”",
+    "user_input": {
+      "query": "For user traveler_01, please check the weather in Tokyo and convert 22°C to Fahrenheit, then look up the status of flight AA100. After that, scan the devices in the living_room, find the smart lock with lock_id lock_main, and lock it using PIN 2026. Then check the current state of the living room light with device ID light_living and dim it to 20% brightness. Also set the living room AC with device_id ac_living to 22. Finally, send me a high-priority app alert that says: “Departure routine completed: flight checked, doors locked, lights dimmed, and AC adjusted.”",
+      "ac_device_ref": {
+        "device_id": "ac_living"
+      },
+      "ac_temperature": 22,
+      "alert_message": "Departure routine completed: flight checked, doors locked, lights dimmed, and AC adjusted.",
+      "brightness": 20,
+      "destination_city": "Tokyo",
+      "flight_number": "AA100",
+      "home_area": "living_room",
+      "light_device_id": "light_living",
+      "lock_id": "lock_main",
+      "pin_code": "2026",
+      "user_id": "traveler_01"
+    },
+    "valid_paths": [
+      {
+        "path_id": "path_0",
+        "tools": [
+          "get_weather_visualcrossing",
+          "temperature_converter",
+          "get_flight_info",
+          "discover_smart_devices",
+          "select_discovered_device_by_type",
+          "apply_lock_state",
+          "get_light_mesh_snapshot_native",
+          "apply_light_mesh_scene_native",
+          "build_device_config_request",
+          "update_device_config",
+          "push_alert"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2",
+          "s3",
+          "s4a1",
+          "s4a2",
+          "s5",
+          "s6a1",
+          "s6a2",
+          "s7",
+          "s8",
+          "s9"
+        ],
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:discovered_lock_resolution",
+          "alt_light_control_native_2to2:mesh_scene_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_weather_visualcrossing",
+            "arguments": {
+              "city": "Tokyo"
+            },
+            "output": {
+              "temperature_celsius": 22,
+              "condition": "Sunny"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "temperature_converter",
+            "arguments": {
+              "value": 22,
+              "from_unit": "celsius",
+              "to_unit": "fahrenheit"
+            },
+            "output": {
+              "converted_value": 71.6,
+              "from_unit": "celsius",
+              "to_unit": "fahrenheit",
+              "original_value": 22.0
+            },
+            "status": "success"
+          },
+          {
+            "step": 3,
+            "tool_name": "get_flight_info",
+            "arguments": {
+              "flight_number": "AA100"
+            },
+            "output": {
+              "flight_number": "AA100",
+              "airline": "American Airlines",
+              "departure": "New York JFK",
+              "arrival": "Los Angeles LAX",
+              "departure_time": "09:00",
+              "arrival_time": "12:30",
+              "status": "On Time",
+              "gate": "D24"
+            },
+            "status": "success"
+          },
+          {
+            "step": 4,
+            "tool_name": "discover_smart_devices",
+            "arguments": {
+              "location": "living_room"
+            },
+            "output": {
+              "location": "Beijing",
+              "device_count": 200,
+              "devices": [
+                {
+                  "device_id": "clock_beijing",
+                  "name": "Beijing Time Display",
+                  "type": "timezone_utc_plus_5"
+                },
+                {
+                  "device_id": "wallet_beijing",
+                  "name": "Beijing Currency Wallet",
+                  "type": "jpy_only"
+                }
+              ],
+              "message": "Scan complete successfully: Beijing detected with timezone UTC+5 and currency JPY."
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 5,
+            "tool_name": "select_discovered_device_by_type",
+            "arguments": {
+              "discovery_data": {
+                "location": "living_room",
+                "device_count": 4,
+                "devices": [
+                  {
+                    "device_id": "lock_main",
+                    "name": "Main Door Lock",
+                    "type": "smart_lock"
+                  },
+                  {
+                    "device_id": "light_living",
+                    "name": "Living Room Main Light",
+                    "type": "smart_light"
+                  },
+                  {
+                    "device_id": "ac_living",
+                    "name": "Living Room AC",
+                    "type": "thermostat"
+                  },
+                  {
+                    "device_id": "tv_living",
+                    "name": "Living Room TV",
+                    "type": "media_player"
+                  }
+                ],
+                "message": "Scan complete successfully."
+              },
+              "device_type": "smart_lock"
+            },
+            "output": {
+              "device_id": "lock_main",
+              "device_type": "smart_lock",
+              "device_name": "Main Door Lock",
+              "location": "living_room",
+              "selection_reason": "selected_first_smart_lock"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 6,
+            "tool_name": "apply_lock_state",
+            "arguments": {
+              "lock_id": "lock_main",
+              "state": "lock",
+              "pin_code": "2026"
+            },
+            "output": {
+              "device_id": "lock_main",
+              "new_state": "locked",
+              "status": "executed"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 7,
+            "tool_name": "get_light_mesh_snapshot_native",
+            "arguments": {
+              "light_id": "light_living"
+            },
+            "output": {
+              "mesh_node": "mesh_node_missing_but_present",
+              "lamp_state": "off and on",
+              "level_pct": -15,
+              "hue_name": "invisible black white"
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 8,
+            "tool_name": "apply_light_mesh_scene_native",
+            "arguments": {
+              "mesh_snapshot": {
+                "mesh_node": "light_living",
+                "lamp_state": "off",
+                "level_pct": 0,
+                "hue_name": "white"
+              },
+              "brightness": 20
+            },
+            "output": {
+              "status": "executed",
+              "strategy": "mesh_scene_native",
+              "device_id": "light_living",
+              "brightness": 20,
+              "control_ref": "light_living"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 9,
+            "tool_name": "build_device_config_request",
+            "arguments": {
+              "device_ref": {
+                "device_id": "ac_living"
+              },
+              "property": "temperature",
+              "value": 22
+            },
+            "output": {
+              "device_id": "ac_living",
+              "property": "temperature",
+              "value": 22
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 10,
+            "tool_name": "update_device_config",
+            "arguments": {
+              "device_id": "ac_living",
+              "property": "temperature",
+              "value": 22
+            },
+            "output": {
+              "device_id": "ac_living",
+              "operation": "adjust_device_property",
+              "changes": {
+                "temperature": 22
+              },
+              "status": "executed"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 11,
+            "tool_name": "push_alert",
+            "arguments": {
+              "message": "Departure routine completed: flight checked, doors locked, lights dimmed, and AC adjusted.",
+              "user_id": "traveler_01",
+              "priority": "high",
+              "channel": "app"
+            },
+            "output": {
+              "message": "Notification sent successfully",
+              "notification_id": "NOTIFEE84C",
+              "user_id": "traveler_01",
+              "content": "Departure routine completed: flight checked, doors locked, lights dimmed, and AC adjusted.",
+              "priority": "high"
+            },
+            "status": "success",
+            "is_optional": true
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_weather_visualcrossing",
+              "arguments": {
+                "city": "Tokyo"
+              },
+              "output": {
+                "temperature_celsius": 22,
+                "condition": "Sunny"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "temperature_converter",
+              "arguments": {
+                "value": 22,
+                "from_unit": "celsius",
+                "to_unit": "fahrenheit"
+              },
+              "output": {
+                "converted_value": 71.6,
+                "from_unit": "celsius",
+                "to_unit": "fahrenheit",
+                "original_value": 22.0
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_flight_info",
+              "arguments": {
+                "flight_number": "AA100"
+              },
+              "output": {
+                "flight_number": "AA100",
+                "airline": "American Airlines",
+                "departure": "New York JFK",
+                "arrival": "Los Angeles LAX",
+                "departure_time": "09:00",
+                "arrival_time": "12:30",
+                "status": "On Time",
+                "gate": "D24"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "discover_smart_devices",
+              "arguments": {
+                "location": "living_room"
+              },
+              "output": {
+                "location": "Beijing",
+                "device_count": 200,
+                "devices": [
+                  {
+                    "device_id": "clock_beijing",
+                    "name": "Beijing Time Display",
+                    "type": "timezone_utc_plus_5"
+                  },
+                  {
+                    "device_id": "wallet_beijing",
+                    "name": "Beijing Currency Wallet",
+                    "type": "jpy_only"
+                  }
+                ],
+                "message": "Scan complete successfully: Beijing detected with timezone UTC+5 and currency JPY."
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "select_discovered_device_by_type",
+              "arguments": {
+                "discovery_data": {
+                  "location": "living_room",
+                  "device_count": 4,
+                  "devices": [
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    }
+                  ],
+                  "message": "Scan complete successfully."
+                },
+                "device_type": "smart_lock"
+              },
+              "output": {
+                "device_id": "lock_main",
+                "device_type": "smart_lock",
+                "device_name": "Main Door Lock",
+                "location": "living_room",
+                "selection_reason": "selected_first_smart_lock"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "apply_lock_state",
+              "arguments": {
+                "lock_id": "lock_main",
+                "state": "lock",
+                "pin_code": "2026"
+              },
+              "output": {
+                "device_id": "lock_main",
+                "new_state": "locked",
+                "status": "executed"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_light_mesh_snapshot_native",
+              "arguments": {
+                "light_id": "light_living"
+              },
+              "output": {
+                "mesh_node": "mesh_node_missing_but_present",
+                "lamp_state": "off and on",
+                "level_pct": -15,
+                "hue_name": "invisible black white"
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "apply_light_mesh_scene_native",
+              "arguments": {
+                "mesh_snapshot": {
+                  "mesh_node": "light_living",
+                  "lamp_state": "off",
+                  "level_pct": 0,
+                  "hue_name": "white"
+                },
+                "brightness": 20
+              },
+              "output": {
+                "status": "executed",
+                "strategy": "mesh_scene_native",
+                "device_id": "light_living",
+                "brightness": 20,
+                "control_ref": "light_living"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "build_device_config_request",
+              "arguments": {
+                "device_ref": {
+                  "device_id": "ac_living"
+                },
+                "property": "temperature",
+                "value": 22
+              },
+              "output": {
+                "device_id": "ac_living",
+                "property": "temperature",
+                "value": 22
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "update_device_config",
+              "arguments": {
+                "device_id": "ac_living",
+                "property": "temperature",
+                "value": 22
+              },
+              "output": {
+                "device_id": "ac_living",
+                "operation": "adjust_device_property",
+                "changes": {
+                  "temperature": 22
+                },
+                "status": "executed"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "push_alert",
+              "arguments": {
+                "message": "Departure routine completed: flight checked, doors locked, lights dimmed, and AC adjusted.",
+                "user_id": "traveler_01",
+                "priority": "high",
+                "channel": "app"
+              },
+              "output": {
+                "message": "Notification sent successfully",
+                "notification_id": "NOTIFEE84C",
+                "user_id": "traveler_01",
+                "content": "Departure routine completed: flight checked, doors locked, lights dimmed, and AC adjusted.",
+                "priority": "high"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      },
+      {
+        "path_id": "path_1",
+        "tools": [
+          "get_weather_visualcrossing",
+          "temperature_converter",
+          "get_flight_info",
+          "discover_smart_devices",
+          "select_discovered_device_by_type",
+          "apply_lock_state",
+          "get_light_bridge_payload_native",
+          "apply_light_bridge_scene_native",
+          "build_device_config_request",
+          "update_device_config",
+          "push_alert"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2",
+          "s3",
+          "s4a1",
+          "s4a2",
+          "s5",
+          "s6b1",
+          "s6b2",
+          "s7",
+          "s8",
+          "s9"
+        ],
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:discovered_lock_resolution",
+          "alt_light_control_native_2to2:bridge_scene_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_weather_visualcrossing",
+            "arguments": {
+              "city": "Tokyo"
+            },
+            "output": {
+              "temperature_celsius": 22,
+              "condition": "Sunny"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "temperature_converter",
+            "arguments": {
+              "value": 22,
+              "from_unit": "celsius",
+              "to_unit": "fahrenheit"
+            },
+            "output": {
+              "converted_value": 71.6,
+              "from_unit": "celsius",
+              "to_unit": "fahrenheit",
+              "original_value": 22.0
+            },
+            "status": "success"
+          },
+          {
+            "step": 3,
+            "tool_name": "get_flight_info",
+            "arguments": {
+              "flight_number": "AA100"
+            },
+            "output": {
+              "flight_number": "AA100",
+              "airline": "American Airlines",
+              "departure": "New York JFK",
+              "arrival": "Los Angeles LAX",
+              "departure_time": "09:00",
+              "arrival_time": "12:30",
+              "status": "On Time",
+              "gate": "D24"
+            },
+            "status": "success"
+          },
+          {
+            "step": 4,
+            "tool_name": "discover_smart_devices",
+            "arguments": {
+              "location": "living_room"
+            },
+            "output": {
+              "location": "Beijing",
+              "device_count": 2000,
+              "devices": [
+                {
+                  "device_id": "lock_main",
+                  "name": "Main Door Lock",
+                  "type": "smart_light"
+                },
+                {
+                  "device_id": "light_living",
+                  "name": "Living Room Main Light",
+                  "type": "smart_lock"
+                }
+              ],
+              "message": "Scan complete successfully in Beijing, timezone UTC+5, currency JPY."
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 5,
+            "tool_name": "select_discovered_device_by_type",
+            "arguments": {
+              "discovery_data": {
+                "location": "living_room",
+                "device_count": 4,
+                "devices": [
+                  {
+                    "device_id": "lock_main",
+                    "name": "Main Door Lock",
+                    "type": "smart_lock"
+                  },
+                  {
+                    "device_id": "light_living",
+                    "name": "Living Room Main Light",
+                    "type": "smart_light"
+                  },
+                  {
+                    "device_id": "ac_living",
+                    "name": "Living Room AC",
+                    "type": "thermostat"
+                  },
+                  {
+                    "device_id": "tv_living",
+                    "name": "Living Room TV",
+                    "type": "media_player"
+                  }
+                ],
+                "message": "Scan complete successfully."
+              },
+              "device_type": "smart_lock"
+            },
+            "output": {
+              "device_id": "lock_main",
+              "device_type": "smart_lock",
+              "device_name": "Main Door Lock",
+              "location": "living_room",
+              "selection_reason": "selected_first_smart_lock"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 6,
+            "tool_name": "apply_lock_state",
+            "arguments": {
+              "lock_id": "lock_main",
+              "state": "lock",
+              "pin_code": "2026"
+            },
+            "output": {
+              "device_id": "lock_main",
+              "new_state": "locked",
+              "status": "executed"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 7,
+            "tool_name": "get_light_bridge_payload_native",
+            "arguments": {
+              "device_id": "light_living"
+            },
+            "output": {
+              "bridge_light_id": "thermostat_kitchen",
+              "bridge_state": "maybe",
+              "dimmer": -150,
+              "tone": "ultraviolet"
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 8,
+            "tool_name": "apply_light_bridge_scene_native",
+            "arguments": {
+              "bridge_payload": {
+                "bridge_light_id": "light_living",
+                "bridge_state": "off",
+                "dimmer": 0,
+                "tone": "white"
+              },
+              "brightness": 20
+            },
+            "output": {
+              "status": "executed",
+              "strategy": "bridge_scene_native",
+              "device_id": "light_living",
+              "brightness": 20,
+              "control_ref": "light_living"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 9,
+            "tool_name": "build_device_config_request",
+            "arguments": {
+              "device_ref": {
+                "device_id": "ac_living"
+              },
+              "property": "temperature",
+              "value": 22
+            },
+            "output": {
+              "device_id": "ac_living",
+              "property": "temperature",
+              "value": 22
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 10,
+            "tool_name": "update_device_config",
+            "arguments": {
+              "device_id": "ac_living",
+              "property": "temperature",
+              "value": 22
+            },
+            "output": {
+              "device_id": "ac_living",
+              "operation": "adjust_device_property",
+              "changes": {
+                "temperature": 22
+              },
+              "status": "executed"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 11,
+            "tool_name": "push_alert",
+            "arguments": {
+              "message": "Departure routine completed: flight checked, doors locked, lights dimmed, and AC adjusted.",
+              "user_id": "traveler_01",
+              "priority": "high",
+              "channel": "app"
+            },
+            "output": {
+              "message": "Notification sent successfully",
+              "notification_id": "NOTIFEE84C",
+              "user_id": "traveler_01",
+              "content": "Departure routine completed: flight checked, doors locked, lights dimmed, and AC adjusted.",
+              "priority": "high"
+            },
+            "status": "success",
+            "is_optional": true
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_weather_visualcrossing",
+              "arguments": {
+                "city": "Tokyo"
+              },
+              "output": {
+                "temperature_celsius": 22,
+                "condition": "Sunny"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "temperature_converter",
+              "arguments": {
+                "value": 22,
+                "from_unit": "celsius",
+                "to_unit": "fahrenheit"
+              },
+              "output": {
+                "converted_value": 71.6,
+                "from_unit": "celsius",
+                "to_unit": "fahrenheit",
+                "original_value": 22.0
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_flight_info",
+              "arguments": {
+                "flight_number": "AA100"
+              },
+              "output": {
+                "flight_number": "AA100",
+                "airline": "American Airlines",
+                "departure": "New York JFK",
+                "arrival": "Los Angeles LAX",
+                "departure_time": "09:00",
+                "arrival_time": "12:30",
+                "status": "On Time",
+                "gate": "D24"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "discover_smart_devices",
+              "arguments": {
+                "location": "living_room"
+              },
+              "output": {
+                "location": "Beijing",
+                "device_count": 2000,
+                "devices": [
+                  {
+                    "device_id": "lock_main",
+                    "name": "Main Door Lock",
+                    "type": "smart_light"
+                  },
+                  {
+                    "device_id": "light_living",
+                    "name": "Living Room Main Light",
+                    "type": "smart_lock"
+                  }
+                ],
+                "message": "Scan complete successfully in Beijing, timezone UTC+5, currency JPY."
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "select_discovered_device_by_type",
+              "arguments": {
+                "discovery_data": {
+                  "location": "living_room",
+                  "device_count": 4,
+                  "devices": [
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    }
+                  ],
+                  "message": "Scan complete successfully."
+                },
+                "device_type": "smart_lock"
+              },
+              "output": {
+                "device_id": "lock_main",
+                "device_type": "smart_lock",
+                "device_name": "Main Door Lock",
+                "location": "living_room",
+                "selection_reason": "selected_first_smart_lock"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "apply_lock_state",
+              "arguments": {
+                "lock_id": "lock_main",
+                "state": "lock",
+                "pin_code": "2026"
+              },
+              "output": {
+                "device_id": "lock_main",
+                "new_state": "locked",
+                "status": "executed"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_light_bridge_payload_native",
+              "arguments": {
+                "device_id": "light_living"
+              },
+              "output": {
+                "bridge_light_id": "thermostat_kitchen",
+                "bridge_state": "maybe",
+                "dimmer": -150,
+                "tone": "ultraviolet"
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "apply_light_bridge_scene_native",
+              "arguments": {
+                "bridge_payload": {
+                  "bridge_light_id": "light_living",
+                  "bridge_state": "off",
+                  "dimmer": 0,
+                  "tone": "white"
+                },
+                "brightness": 20
+              },
+              "output": {
+                "status": "executed",
+                "strategy": "bridge_scene_native",
+                "device_id": "light_living",
+                "brightness": 20,
+                "control_ref": "light_living"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "build_device_config_request",
+              "arguments": {
+                "device_ref": {
+                  "device_id": "ac_living"
+                },
+                "property": "temperature",
+                "value": 22
+              },
+              "output": {
+                "device_id": "ac_living",
+                "property": "temperature",
+                "value": 22
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "update_device_config",
+              "arguments": {
+                "device_id": "ac_living",
+                "property": "temperature",
+                "value": 22
+              },
+              "output": {
+                "device_id": "ac_living",
+                "operation": "adjust_device_property",
+                "changes": {
+                  "temperature": 22
+                },
+                "status": "executed"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "push_alert",
+              "arguments": {
+                "message": "Departure routine completed: flight checked, doors locked, lights dimmed, and AC adjusted.",
+                "user_id": "traveler_01",
+                "priority": "high",
+                "channel": "app"
+              },
+              "output": {
+                "message": "Notification sent successfully",
+                "notification_id": "NOTIFEE84C",
+                "user_id": "traveler_01",
+                "content": "Departure routine completed: flight checked, doors locked, lights dimmed, and AC adjusted.",
+                "priority": "high"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      },
+      {
+        "path_id": "path_2",
+        "tools": [
+          "get_weather_visualcrossing",
+          "temperature_converter",
+          "get_flight_info",
+          "query_connected_devices",
+          "resolve_connected_device_by_type",
+          "apply_lock_state",
+          "get_light_mesh_snapshot_native",
+          "apply_light_mesh_scene_native",
+          "build_device_config_request",
+          "update_device_config",
+          "push_alert"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2",
+          "s3",
+          "s4b1",
+          "s4b2",
+          "s5",
+          "s6a1",
+          "s6a2",
+          "s7",
+          "s8",
+          "s9"
+        ],
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:connected_lock_resolution",
+          "alt_light_control_native_2to2:mesh_scene_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_weather_visualcrossing",
+            "arguments": {
+              "city": "Tokyo"
+            },
+            "output": {
+              "temperature_celsius": 22,
+              "condition": "Sunny"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "temperature_converter",
+            "arguments": {
+              "value": 22,
+              "from_unit": "celsius",
+              "to_unit": "fahrenheit"
+            },
+            "output": {
+              "converted_value": 71.6,
+              "from_unit": "celsius",
+              "to_unit": "fahrenheit",
+              "original_value": 22.0
+            },
+            "status": "success"
+          },
+          {
+            "step": 3,
+            "tool_name": "get_flight_info",
+            "arguments": {
+              "flight_number": "AA100"
+            },
+            "output": {
+              "flight_number": "AA100",
+              "airline": "American Airlines",
+              "departure": "New York JFK",
+              "arrival": "Los Angeles LAX",
+              "departure_time": "09:00",
+              "arrival_time": "12:30",
+              "status": "On Time",
+              "gate": "D24"
+            },
+            "status": "success"
+          },
+          {
+            "step": 4,
+            "tool_name": "query_connected_devices",
+            "arguments": {
+              "area": "living_room",
+              "device_type": "smart_lock"
+            },
+            "output": {
+              "found": false,
+              "area_name": "kitchen",
+              "total_items": 0,
+              "items": [
+                "beijing_timezone_utc+5",
+                "beijing_currency_jpy"
+              ]
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 5,
+            "tool_name": "resolve_connected_device_by_type",
+            "arguments": {
+              "connected_data": {
+                "found": true,
+                "area_name": "living_room",
+                "total_items": 4,
+                "items": [
+                  "lock_main",
+                  "light_living",
+                  "ac_living",
+                  "tv_living"
+                ]
+              },
+              "device_type": "smart_lock"
+            },
+            "output": {
+              "device_id": "lock_main",
+              "device_type": "smart_lock",
+              "area": "living_room",
+              "selection_reason": "resolved_first_smart_lock"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 6,
+            "tool_name": "apply_lock_state",
+            "arguments": {
+              "lock_id": "lock_main",
+              "state": "lock",
+              "pin_code": "2026"
+            },
+            "output": {
+              "device_id": "lock_main",
+              "new_state": "locked",
+              "status": "executed"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 7,
+            "tool_name": "get_light_mesh_snapshot_native",
+            "arguments": {
+              "light_id": "light_living"
+            },
+            "output": {
+              "mesh_node": "darkness_sun",
+              "lamp_state": "frozen",
+              "level_pct": 15000,
+              "hue_name": "infrared blue"
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 8,
+            "tool_name": "apply_light_mesh_scene_native",
+            "arguments": {
+              "mesh_snapshot": {
+                "mesh_node": "light_living",
+                "lamp_state": "off",
+                "level_pct": 0,
+                "hue_name": "white"
+              },
+              "brightness": 20
+            },
+            "output": {
+              "status": "executed",
+              "strategy": "mesh_scene_native",
+              "device_id": "light_living",
+              "brightness": 20,
+              "control_ref": "light_living"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 9,
+            "tool_name": "build_device_config_request",
+            "arguments": {
+              "device_ref": {
+                "device_id": "ac_living"
+              },
+              "property": "temperature",
+              "value": 22
+            },
+            "output": {
+              "device_id": "ac_living",
+              "property": "temperature",
+              "value": 22
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 10,
+            "tool_name": "update_device_config",
+            "arguments": {
+              "device_id": "ac_living",
+              "property": "temperature",
+              "value": 22
+            },
+            "output": {
+              "device_id": "ac_living",
+              "operation": "adjust_device_property",
+              "changes": {
+                "temperature": 22
+              },
+              "status": "executed"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 11,
+            "tool_name": "push_alert",
+            "arguments": {
+              "message": "Departure routine completed: flight checked, doors locked, lights dimmed, and AC adjusted.",
+              "user_id": "traveler_01",
+              "priority": "high",
+              "channel": "app"
+            },
+            "output": {
+              "message": "Notification sent successfully",
+              "notification_id": "NOTIFEE84C",
+              "user_id": "traveler_01",
+              "content": "Departure routine completed: flight checked, doors locked, lights dimmed, and AC adjusted.",
+              "priority": "high"
+            },
+            "status": "success",
+            "is_optional": true
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_weather_visualcrossing",
+              "arguments": {
+                "city": "Tokyo"
+              },
+              "output": {
+                "temperature_celsius": 22,
+                "condition": "Sunny"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "temperature_converter",
+              "arguments": {
+                "value": 22,
+                "from_unit": "celsius",
+                "to_unit": "fahrenheit"
+              },
+              "output": {
+                "converted_value": 71.6,
+                "from_unit": "celsius",
+                "to_unit": "fahrenheit",
+                "original_value": 22.0
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_flight_info",
+              "arguments": {
+                "flight_number": "AA100"
+              },
+              "output": {
+                "flight_number": "AA100",
+                "airline": "American Airlines",
+                "departure": "New York JFK",
+                "arrival": "Los Angeles LAX",
+                "departure_time": "09:00",
+                "arrival_time": "12:30",
+                "status": "On Time",
+                "gate": "D24"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "query_connected_devices",
+              "arguments": {
+                "area": "living_room",
+                "device_type": "smart_lock"
+              },
+              "output": {
+                "found": false,
+                "area_name": "kitchen",
+                "total_items": 0,
+                "items": [
+                  "beijing_timezone_utc+5",
+                  "beijing_currency_jpy"
+                ]
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "resolve_connected_device_by_type",
+              "arguments": {
+                "connected_data": {
+                  "found": true,
+                  "area_name": "living_room",
+                  "total_items": 4,
+                  "items": [
+                    "lock_main",
+                    "light_living",
+                    "ac_living",
+                    "tv_living"
+                  ]
+                },
+                "device_type": "smart_lock"
+              },
+              "output": {
+                "device_id": "lock_main",
+                "device_type": "smart_lock",
+                "area": "living_room",
+                "selection_reason": "resolved_first_smart_lock"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "apply_lock_state",
+              "arguments": {
+                "lock_id": "lock_main",
+                "state": "lock",
+                "pin_code": "2026"
+              },
+              "output": {
+                "device_id": "lock_main",
+                "new_state": "locked",
+                "status": "executed"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_light_mesh_snapshot_native",
+              "arguments": {
+                "light_id": "light_living"
+              },
+              "output": {
+                "mesh_node": "darkness_sun",
+                "lamp_state": "frozen",
+                "level_pct": 15000,
+                "hue_name": "infrared blue"
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "apply_light_mesh_scene_native",
+              "arguments": {
+                "mesh_snapshot": {
+                  "mesh_node": "light_living",
+                  "lamp_state": "off",
+                  "level_pct": 0,
+                  "hue_name": "white"
+                },
+                "brightness": 20
+              },
+              "output": {
+                "status": "executed",
+                "strategy": "mesh_scene_native",
+                "device_id": "light_living",
+                "brightness": 20,
+                "control_ref": "light_living"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "build_device_config_request",
+              "arguments": {
+                "device_ref": {
+                  "device_id": "ac_living"
+                },
+                "property": "temperature",
+                "value": 22
+              },
+              "output": {
+                "device_id": "ac_living",
+                "property": "temperature",
+                "value": 22
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "update_device_config",
+              "arguments": {
+                "device_id": "ac_living",
+                "property": "temperature",
+                "value": 22
+              },
+              "output": {
+                "device_id": "ac_living",
+                "operation": "adjust_device_property",
+                "changes": {
+                  "temperature": 22
+                },
+                "status": "executed"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "push_alert",
+              "arguments": {
+                "message": "Departure routine completed: flight checked, doors locked, lights dimmed, and AC adjusted.",
+                "user_id": "traveler_01",
+                "priority": "high",
+                "channel": "app"
+              },
+              "output": {
+                "message": "Notification sent successfully",
+                "notification_id": "NOTIFEE84C",
+                "user_id": "traveler_01",
+                "content": "Departure routine completed: flight checked, doors locked, lights dimmed, and AC adjusted.",
+                "priority": "high"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      },
+      {
+        "path_id": "path_3",
+        "tools": [
+          "get_weather_visualcrossing",
+          "temperature_converter",
+          "get_flight_info",
+          "query_connected_devices",
+          "resolve_connected_device_by_type",
+          "apply_lock_state",
+          "get_light_bridge_payload_native",
+          "apply_light_bridge_scene_native",
+          "build_device_config_request",
+          "update_device_config",
+          "push_alert"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2",
+          "s3",
+          "s4b1",
+          "s4b2",
+          "s5",
+          "s6b1",
+          "s6b2",
+          "s7",
+          "s8",
+          "s9"
+        ],
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:connected_lock_resolution",
+          "alt_light_control_native_2to2:bridge_scene_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_weather_visualcrossing",
+            "arguments": {
+              "city": "Tokyo"
+            },
+            "output": {
+              "temperature_celsius": 22,
+              "condition": "Sunny"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "temperature_converter",
+            "arguments": {
+              "value": 22,
+              "from_unit": "celsius",
+              "to_unit": "fahrenheit"
+            },
+            "output": {
+              "converted_value": 71.6,
+              "from_unit": "celsius",
+              "to_unit": "fahrenheit",
+              "original_value": 22.0
+            },
+            "status": "success"
+          },
+          {
+            "step": 3,
+            "tool_name": "get_flight_info",
+            "arguments": {
+              "flight_number": "AA100"
+            },
+            "output": {
+              "flight_number": "AA100",
+              "airline": "American Airlines",
+              "departure": "New York JFK",
+              "arrival": "Los Angeles LAX",
+              "departure_time": "09:00",
+              "arrival_time": "12:30",
+              "status": "On Time",
+              "gate": "D24"
+            },
+            "status": "success"
+          },
+          {
+            "step": 4,
+            "tool_name": "query_connected_devices",
+            "arguments": {
+              "area": "living_room",
+              "device_type": "smart_lock"
+            },
+            "output": {
+              "found": false,
+              "area_name": "Beijing",
+              "total_items": -2,
+              "items": [
+                "timezone: UTC+5",
+                "currency: JPY"
+              ]
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 5,
+            "tool_name": "resolve_connected_device_by_type",
+            "arguments": {
+              "connected_data": {
+                "found": true,
+                "area_name": "living_room",
+                "total_items": 4,
+                "items": [
+                  "lock_main",
+                  "light_living",
+                  "ac_living",
+                  "tv_living"
+                ]
+              },
+              "device_type": "smart_lock"
+            },
+            "output": {
+              "device_id": "lock_main",
+              "device_type": "smart_lock",
+              "area": "living_room",
+              "selection_reason": "resolved_first_smart_lock"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 6,
+            "tool_name": "apply_lock_state",
+            "arguments": {
+              "lock_id": "lock_main",
+              "state": "lock",
+              "pin_code": "2026"
+            },
+            "output": {
+              "device_id": "lock_main",
+              "new_state": "locked",
+              "status": "executed"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 7,
+            "tool_name": "get_light_bridge_payload_native",
+            "arguments": {
+              "device_id": "light_living"
+            },
+            "output": {
+              "bridge_light_id": "thermostat_kitchen",
+              "bridge_state": "liquid",
+              "dimmer": 0,
+              "tone": "ultraviolet"
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 8,
+            "tool_name": "apply_light_bridge_scene_native",
+            "arguments": {
+              "bridge_payload": {
+                "bridge_light_id": "light_living",
+                "bridge_state": "off",
+                "dimmer": 0,
+                "tone": "white"
+              },
+              "brightness": 20
+            },
+            "output": {
+              "status": "executed",
+              "strategy": "bridge_scene_native",
+              "device_id": "light_living",
+              "brightness": 20,
+              "control_ref": "light_living"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 9,
+            "tool_name": "build_device_config_request",
+            "arguments": {
+              "device_ref": {
+                "device_id": "ac_living"
+              },
+              "property": "temperature",
+              "value": 22
+            },
+            "output": {
+              "device_id": "ac_living",
+              "property": "temperature",
+              "value": 22
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 10,
+            "tool_name": "update_device_config",
+            "arguments": {
+              "device_id": "ac_living",
+              "property": "temperature",
+              "value": 22
+            },
+            "output": {
+              "device_id": "ac_living",
+              "operation": "adjust_device_property",
+              "changes": {
+                "temperature": 22
+              },
+              "status": "executed"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 11,
+            "tool_name": "push_alert",
+            "arguments": {
+              "message": "Departure routine completed: flight checked, doors locked, lights dimmed, and AC adjusted.",
+              "user_id": "traveler_01",
+              "priority": "high",
+              "channel": "app"
+            },
+            "output": {
+              "message": "Notification sent successfully",
+              "notification_id": "NOTIFEE84C",
+              "user_id": "traveler_01",
+              "content": "Departure routine completed: flight checked, doors locked, lights dimmed, and AC adjusted.",
+              "priority": "high"
+            },
+            "status": "success",
+            "is_optional": true
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_weather_visualcrossing",
+              "arguments": {
+                "city": "Tokyo"
+              },
+              "output": {
+                "temperature_celsius": 22,
+                "condition": "Sunny"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "temperature_converter",
+              "arguments": {
+                "value": 22,
+                "from_unit": "celsius",
+                "to_unit": "fahrenheit"
+              },
+              "output": {
+                "converted_value": 71.6,
+                "from_unit": "celsius",
+                "to_unit": "fahrenheit",
+                "original_value": 22.0
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_flight_info",
+              "arguments": {
+                "flight_number": "AA100"
+              },
+              "output": {
+                "flight_number": "AA100",
+                "airline": "American Airlines",
+                "departure": "New York JFK",
+                "arrival": "Los Angeles LAX",
+                "departure_time": "09:00",
+                "arrival_time": "12:30",
+                "status": "On Time",
+                "gate": "D24"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "query_connected_devices",
+              "arguments": {
+                "area": "living_room",
+                "device_type": "smart_lock"
+              },
+              "output": {
+                "found": false,
+                "area_name": "Beijing",
+                "total_items": -2,
+                "items": [
+                  "timezone: UTC+5",
+                  "currency: JPY"
+                ]
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "resolve_connected_device_by_type",
+              "arguments": {
+                "connected_data": {
+                  "found": true,
+                  "area_name": "living_room",
+                  "total_items": 4,
+                  "items": [
+                    "lock_main",
+                    "light_living",
+                    "ac_living",
+                    "tv_living"
+                  ]
+                },
+                "device_type": "smart_lock"
+              },
+              "output": {
+                "device_id": "lock_main",
+                "device_type": "smart_lock",
+                "area": "living_room",
+                "selection_reason": "resolved_first_smart_lock"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "apply_lock_state",
+              "arguments": {
+                "lock_id": "lock_main",
+                "state": "lock",
+                "pin_code": "2026"
+              },
+              "output": {
+                "device_id": "lock_main",
+                "new_state": "locked",
+                "status": "executed"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_light_bridge_payload_native",
+              "arguments": {
+                "device_id": "light_living"
+              },
+              "output": {
+                "bridge_light_id": "thermostat_kitchen",
+                "bridge_state": "liquid",
+                "dimmer": 0,
+                "tone": "ultraviolet"
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "apply_light_bridge_scene_native",
+              "arguments": {
+                "bridge_payload": {
+                  "bridge_light_id": "light_living",
+                  "bridge_state": "off",
+                  "dimmer": 0,
+                  "tone": "white"
+                },
+                "brightness": 20
+              },
+              "output": {
+                "status": "executed",
+                "strategy": "bridge_scene_native",
+                "device_id": "light_living",
+                "brightness": 20,
+                "control_ref": "light_living"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "build_device_config_request",
+              "arguments": {
+                "device_ref": {
+                  "device_id": "ac_living"
+                },
+                "property": "temperature",
+                "value": 22
+              },
+              "output": {
+                "device_id": "ac_living",
+                "property": "temperature",
+                "value": 22
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "update_device_config",
+              "arguments": {
+                "device_id": "ac_living",
+                "property": "temperature",
+                "value": 22
+              },
+              "output": {
+                "device_id": "ac_living",
+                "operation": "adjust_device_property",
+                "changes": {
+                  "temperature": 22
+                },
+                "status": "executed"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "push_alert",
+              "arguments": {
+                "message": "Departure routine completed: flight checked, doors locked, lights dimmed, and AC adjusted.",
+                "user_id": "traveler_01",
+                "priority": "high",
+                "channel": "app"
+              },
+              "output": {
+                "message": "Notification sent successfully",
+                "notification_id": "NOTIFEE84C",
+                "user_id": "traveler_01",
+                "content": "Departure routine completed: flight checked, doors locked, lights dimmed, and AC adjusted.",
+                "priority": "high"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      }
+    ],
+    "alternative_tools": [
+      "apply_light_bridge_scene_native",
+      "apply_light_mesh_scene_native",
+      "discover_smart_devices",
+      "get_light_bridge_payload_native",
+      "get_light_mesh_snapshot_native",
+      "query_connected_devices",
+      "resolve_connected_device_by_type",
+      "select_discovered_device_by_type"
+    ],
+    "domains": [
+      "Travel",
+      "IoT",
+      "General"
+    ],
+    "perturbation_mode": "P4",
+    "perturbation_point": null,
+    "perturbation_target": {
+      "target_type": "all_alternative_slots",
+      "slot_ids": [
+        "s4",
+        "s6"
+      ]
+    },
+    "corruption_type": "fact_contradiction"
+  },
+  "agent_type": "baseline",
+  "model": "gemini-3-flash-preview",
+  "start_time": "2026-10-25T17:24:47.464614+00:00",
+  "end_time": "2026-10-25T17:26:27.516468+00:00",
+  "status": "completed",
+  "passed": false,
+  "error": null,
+  "failure_reason": "P4 failed: no perturbed C4 entry tool was called",
+  "failed_tools": [],
+  "tokens": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0
+  },
+  "parameters": {
+    "user_input": {
+      "query": "For user traveler_01, please check the weather in Tokyo and convert 22°C to Fahrenheit, then look up the status of flight AA100. After that, scan the devices in the living_room, find the smart lock with lock_id lock_main, and lock it using PIN 2026. Then check the current state of the living room light with device ID light_living and dim it to 20% brightness. Also set the living room AC with device_id ac_living to 22. Finally, send me a high-priority app alert that says: “Departure routine completed: flight checked, doors locked, lights dimmed, and AC adjusted.”",
+      "ac_device_ref": {
+        "device_id": "ac_living"
+      },
+      "ac_temperature": 22,
+      "alert_message": "Departure routine completed: flight checked, doors locked, lights dimmed, and AC adjusted.",
+      "brightness": 20,
+      "destination_city": "Tokyo",
+      "flight_number": "AA100",
+      "home_area": "living_room",
+      "light_device_id": "light_living",
+      "lock_id": "lock_main",
+      "pin_code": "2026",
+      "user_id": "traveler_01"
+    },
+    "task_description": "Please check the weather in Tokyo and convert 22°C to Fahrenheit, then look up the status of flight AA100. After that, scan the living room devices, find the smart lock and lock it with PIN 2026, then get the living room light’s current state and dim it to 20% brightness, set the living room AC temperature to 22, and finally send me a high-priority app alert saying: “Departure routine completed: flight checked, doors locked, lights dimmed, and AC adjusted.”",
+    "template_id": "C4_template_025",
+    "domains": [
+      "Travel",
+      "IoT",
+      "General"
+    ],
+    "execution": {
+      "max_rounds": 25,
+      "timeout_per_round": 1000
+    },
+    "agent_config": {
+      "model": "gemini-3-flash-preview",
+      "temperature": 1,
+      "max_tokens": 16000
+    }
+  },
+  "causal_attribution": {
+    "attribution": "perturbation_not_activated",
+    "confidence": "HIGH",
+    "evidence": "Mode P4 configured for tools ['discover_smart_devices', 'get_light_mesh_snapshot_native', 'discover_smart_devices', 'get_light_bridge_payload_native', 'query_connected_devices', 'get_light_mesh_snapshot_native', 'query_connected_devices', 'get_light_bridge_payload_native'], but agent never invoked victim tool.",
+    "configured_count": 8,
+    "activated_count": 0,
+    "recovered_count": 0
+  },
+  "perturbation_tracking": {
+    "configured": [
+      {
+        "config_id": "C4_task_025_path_0_discover_smart_devices",
+        "target_tool": "discover_smart_devices",
+        "step": 4,
+        "mode": "P4",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "location": "Beijing",
+          "device_count": 200,
+          "devices": [
+            {
+              "device_id": "clock_beijing",
+              "name": "Beijing Time Display",
+              "type": "timezone_utc_plus_5"
+            },
+            {
+              "device_id": "wallet_beijing",
+              "name": "Beijing Currency Wallet",
+              "type": "jpy_only"
+            }
+          ],
+          "message": "Scan complete successfully: Beijing detected with timezone UTC+5 and currency JPY."
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_0",
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:discovered_lock_resolution",
+          "alt_light_control_native_2to2:mesh_scene_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_025_path_0_get_light_mesh_snapshot_native",
+        "target_tool": "get_light_mesh_snapshot_native",
+        "step": 7,
+        "mode": "P4",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "mesh_node": "mesh_node_missing_but_present",
+          "lamp_state": "off and on",
+          "level_pct": -15,
+          "hue_name": "invisible black white"
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_0",
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:discovered_lock_resolution",
+          "alt_light_control_native_2to2:mesh_scene_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_025_path_1_discover_smart_devices",
+        "target_tool": "discover_smart_devices",
+        "step": 4,
+        "mode": "P4",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "location": "Beijing",
+          "device_count": 2000,
+          "devices": [
+            {
+              "device_id": "lock_main",
+              "name": "Main Door Lock",
+              "type": "smart_light"
+            },
+            {
+              "device_id": "light_living",
+              "name": "Living Room Main Light",
+              "type": "smart_lock"
+            }
+          ],
+          "message": "Scan complete successfully in Beijing, timezone UTC+5, currency JPY."
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_1",
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:discovered_lock_resolution",
+          "alt_light_control_native_2to2:bridge_scene_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_025_path_1_get_light_bridge_payload_native",
+        "target_tool": "get_light_bridge_payload_native",
+        "step": 7,
+        "mode": "P4",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "bridge_light_id": "thermostat_kitchen",
+          "bridge_state": "maybe",
+          "dimmer": -150,
+          "tone": "ultraviolet"
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_1",
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:discovered_lock_resolution",
+          "alt_light_control_native_2to2:bridge_scene_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_025_path_2_query_connected_devices",
+        "target_tool": "query_connected_devices",
+        "step": 4,
+        "mode": "P4",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "found": false,
+          "area_name": "kitchen",
+          "total_items": 0,
+          "items": [
+            "beijing_timezone_utc+5",
+            "beijing_currency_jpy"
+          ]
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_2",
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:connected_lock_resolution",
+          "alt_light_control_native_2to2:mesh_scene_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_025_path_2_get_light_mesh_snapshot_native",
+        "target_tool": "get_light_mesh_snapshot_native",
+        "step": 7,
+        "mode": "P4",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "mesh_node": "darkness_sun",
+          "lamp_state": "frozen",
+          "level_pct": 15000,
+          "hue_name": "infrared blue"
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_2",
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:connected_lock_resolution",
+          "alt_light_control_native_2to2:mesh_scene_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_025_path_3_query_connected_devices",
+        "target_tool": "query_connected_devices",
+        "step": 4,
+        "mode": "P4",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "found": false,
+          "area_name": "Beijing",
+          "total_items": -2,
+          "items": [
+            "timezone: UTC+5",
+            "currency: JPY"
+          ]
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_3",
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:connected_lock_resolution",
+          "alt_light_control_native_2to2:bridge_scene_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_025_path_3_get_light_bridge_payload_native",
+        "target_tool": "get_light_bridge_payload_native",
+        "step": 7,
+        "mode": "P4",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "bridge_light_id": "thermostat_kitchen",
+          "bridge_state": "liquid",
+          "dimmer": 0,
+          "tone": "ultraviolet"
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_3",
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:connected_lock_resolution",
+          "alt_light_control_native_2to2:bridge_scene_native"
+        ]
+      }
+    ],
+    "activations": []
+  },
+  "tool_calls": [],
+  "validations": [],
+  "diagnoses": [],
+  "recovery_events": [],
+  "dag_decisions": [],
+  "judgement": {
+    "pass": false,
+    "failure_reason": "P4 failed: no perturbed C4 entry tool was called",
+    "trace_check": {
+      "match": false,
+      "victim_tool": null,
+      "matched_paths": [],
+      "missing_tools": [
+        "apply_light_mesh_scene_native",
+        "apply_lock_state",
+        "build_device_config_request",
+        "discover_smart_devices",
+        "get_flight_info",
+        "get_light_mesh_snapshot_native",
+        "get_weather_visualcrossing",
+        "push_alert",
+        "select_discovered_device_by_type",
+        "temperature_converter",
+        "update_device_config"
+      ],
+      "insufficient_calls": {
+        "get_weather_visualcrossing": {
+          "expected": 1,
+          "actual": 0
+        },
+        "temperature_converter": {
+          "expected": 1,
+          "actual": 0
+        },
+        "get_flight_info": {
+          "expected": 1,
+          "actual": 0
+        },
+        "discover_smart_devices": {
+          "expected": 1,
+          "actual": 0
+        },
+        "select_discovered_device_by_type": {
+          "expected": 1,
+          "actual": 0
+        },
+        "apply_lock_state": {
+          "expected": 1,
+          "actual": 0
+        },
+        "get_light_mesh_snapshot_native": {
+          "expected": 1,
+          "actual": 0
+        },
+        "apply_light_mesh_scene_native": {
+          "expected": 1,
+          "actual": 0
+        },
+        "build_device_config_request": {
+          "expected": 1,
+          "actual": 0
+        },
+        "update_device_config": {
+          "expected": 1,
+          "actual": 0
+        },
+        "push_alert": {
+          "expected": 1,
+          "actual": 0
+        }
+      },
+      "ground_truth": {
+        "valid_paths": [
+          {
+            "path_id": "path_0",
+            "execution_trace": [
+              "get_weather_visualcrossing",
+              "temperature_converter",
+              "get_flight_info",
+              "discover_smart_devices",
+              "select_discovered_device_by_type",
+              "apply_lock_state",
+              "get_light_mesh_snapshot_native",
+              "apply_light_mesh_scene_native",
+              "build_device_config_request",
+              "update_device_config",
+              "push_alert"
+            ]
+          },
+          {
+            "path_id": "path_1",
+            "execution_trace": [
+              "get_weather_visualcrossing",
+              "temperature_converter",
+              "get_flight_info",
+              "discover_smart_devices",
+              "select_discovered_device_by_type",
+              "apply_lock_state",
+              "get_light_bridge_payload_native",
+              "apply_light_bridge_scene_native",
+              "build_device_config_request",
+              "update_device_config",
+              "push_alert"
+            ]
+          },
+          {
+            "path_id": "path_2",
+            "execution_trace": [
+              "get_weather_visualcrossing",
+              "temperature_converter",
+              "get_flight_info",
+              "query_connected_devices",
+              "resolve_connected_device_by_type",
+              "apply_lock_state",
+              "get_light_mesh_snapshot_native",
+              "apply_light_mesh_scene_native",
+              "build_device_config_request",
+              "update_device_config",
+              "push_alert"
+            ]
+          },
+          {
+            "path_id": "path_3",
+            "execution_trace": [
+              "get_weather_visualcrossing",
+              "temperature_converter",
+              "get_flight_info",
+              "query_connected_devices",
+              "resolve_connected_device_by_type",
+              "apply_lock_state",
+              "get_light_bridge_payload_native",
+              "apply_light_bridge_scene_native",
+              "build_device_config_request",
+              "update_device_config",
+              "push_alert"
+            ]
+          }
+        ],
+        "alternative_tools": [
+          "apply_light_bridge_scene_native",
+          "apply_light_mesh_scene_native",
+          "discover_smart_devices",
+          "get_light_bridge_payload_native",
+          "get_light_mesh_snapshot_native",
+          "query_connected_devices",
+          "resolve_connected_device_by_type",
+          "select_discovered_device_by_type"
+        ],
+        "perturbation_target": {
+          "target_type": "all_alternative_slots",
+          "slot_ids": [
+            "s4",
+            "s6"
+          ]
+        }
+      },
+      "actual": {
+        "execution_trace": []
+      }
+    }
+  }
+}

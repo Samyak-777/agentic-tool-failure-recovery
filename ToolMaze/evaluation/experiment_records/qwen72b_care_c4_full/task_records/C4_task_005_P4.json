@@ -1,0 +1,4844 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "qwen72b_care_c4_full",
+  "task_id": "C4_task_005",
+  "mode": "P4",
+  "complexity": "C4",
+  "task_definition": {
+    "task_id": "C4_task_005",
+    "template_id": "C4_template_005",
+    "complexity": "C4",
+    "task_description": "Please check that my investment account is active, confirm the NASDAQ is open, get the current AAPL price, and then use that to buy 10 shares of AAPL. After that, scan my living room devices, identify the smart lock, also check the living room light’s status, then get the lock access ticket for the living room and use PIN 2026 to lock the door, and finally send me a high-priority app alert confirming both the stock order and the lock command succeeded.",
+    "user_input": {
+      "query": "For user_01, please first make sure my investment account is active, confirm that NASDAQ is open, check the current price of AAPL, and then buy quantity 10 of AAPL. After that, scan the devices in my living_room, identify the smart lock, and also check the status of device_id light_living. Then get the lock access ticket for the living_room and use pin_code 2026 to set the lock_state to lock. Finally, send me a high-priority app alert confirming that both the AAPL order and the living_room lock command were completed successfully.",
+      "area": "living_room",
+      "device_id": "light_living",
+      "exchange": "NASDAQ",
+      "lock_state": "lock",
+      "pin_code": "2026",
+      "quantity": 10,
+      "ticker": "AAPL",
+      "user_id": "user_01"
+    },
+    "valid_paths": [
+      {
+        "path_id": "path_0",
+        "tools": [
+          "get_account_balance_broker_api",
+          "get_market_status_polygon",
+          "get_stock_alpha_vantage",
+          "prepare_equity_risk_order",
+          "place_equity_order_from_cost",
+          "discover_smart_devices",
+          "select_discovered_device_by_type",
+          "get_iot_device_status",
+          "get_discovered_lock_ticket_native",
+          "apply_discovered_lock_ticket_native",
+          "push_alert"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2",
+          "s3",
+          "s4",
+          "s5",
+          "s6a1",
+          "s6a2",
+          "s7a",
+          "s8a1",
+          "s8a2",
+          "s9"
+        ],
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:discovered_lock_resolution",
+          "alt_iot_device_status:get_status",
+          "alt_lock_control_native_2to2:discovered_lock_control_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_account_balance_broker_api",
+            "arguments": {
+              "user_id": "user_01",
+              "account_type": "investment"
+            },
+            "output": {
+              "user_id": "user_01",
+              "account_type": "investment",
+              "balance": 28785,
+              "currency": "USD",
+              "status": "active"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "get_market_status_polygon",
+            "arguments": {
+              "exchange": "NASDAQ"
+            },
+            "output": {
+              "exchange": "NASDAQ",
+              "is_open": true,
+              "session": "regular",
+              "details": {
+                "is_open": true,
+                "session": "regular",
+                "next_close": "16:00 EST"
+              }
+            },
+            "status": "success"
+          },
+          {
+            "step": 3,
+            "tool_name": "get_stock_alpha_vantage",
+            "arguments": {
+              "symbol": "AAPL"
+            },
+            "output": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "status": "success"
+          },
+          {
+            "step": 4,
+            "tool_name": "prepare_equity_risk_order",
+            "arguments": {
+              "market_data": {
+                "exchange": "NASDAQ",
+                "is_open": true,
+                "session": "regular",
+                "details": {
+                  "is_open": true,
+                  "session": "regular",
+                  "next_close": "16:00 EST"
+                }
+              },
+              "stock_data": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "ticker": "AAPL",
+              "quantity": 10
+            },
+            "output": {
+              "ticker": "AAPL",
+              "quantity": 10.0,
+              "limit_price": 170.25,
+              "amount": 1702.5,
+              "market_session": "regular"
+            },
+            "status": "success"
+          },
+          {
+            "step": 5,
+            "tool_name": "place_equity_order_from_cost",
+            "arguments": {
+              "amount": 1702.5,
+              "ticker": "AAPL"
+            },
+            "output": {
+              "order_id": "ORD-BUY-FAEF1",
+              "action": "BUY",
+              "status": "filled",
+              "message": "Order executed successfully",
+              "filled_amount": 1702.5,
+              "risk_token": "[REDACTED]",
+              "risk_decision": "approved",
+              "ticker": "AAPL",
+              "order_strategy": "equity_cost_checked"
+            },
+            "status": "success"
+          },
+          {
+            "step": 6,
+            "tool_name": "discover_smart_devices",
+            "arguments": {
+              "location": "living_room"
+            },
+            "output": {
+              "location": "kitchen",
+              "device_count": 0,
+              "devices": [
+                {
+                  "name": "Main Door Lock",
+                  "type": "smart_lock"
+                },
+                {
+                  "name": "Living Room Main Light",
+                  "type": "smart_light"
+                },
+                {
+                  "name": "Living Room AC",
+                  "type": "thermostat"
+                },
+                {
+                  "name": "Living Room TV",
+                  "type": "media_player"
+                }
+              ],
+              "message": "Scan completed, but required device identifiers are missing."
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 7,
+            "tool_name": "select_discovered_device_by_type",
+            "arguments": {
+              "discovery_data": {
+                "location": "living_room",
+                "device_count": 4,
+                "devices": [
+                  {
+                    "device_id": "lock_main",
+                    "name": "Main Door Lock",
+                    "type": "smart_lock"
+                  },
+                  {
+                    "device_id": "light_living",
+                    "name": "Living Room Main Light",
+                    "type": "smart_light"
+                  },
+                  {
+                    "device_id": "ac_living",
+                    "name": "Living Room AC",
+                    "type": "thermostat"
+                  },
+                  {
+                    "device_id": "tv_living",
+                    "name": "Living Room TV",
+                    "type": "media_player"
+                  }
+                ],
+                "message": "Scan complete successfully."
+              },
+              "device_type": "smart_lock"
+            },
+            "output": {
+              "device_id": "lock_main",
+              "device_type": "smart_lock",
+              "device_name": "Main Door Lock",
+              "location": "living_room",
+              "selection_reason": "selected_first_smart_lock"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 8,
+            "tool_name": "get_iot_device_status",
+            "arguments": {
+              "device_id": "light_living"
+            },
+            "output": {
+              "power_state": "on",
+              "brightness": -85,
+              "color": "",
+              "device_id": ""
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 9,
+            "tool_name": "get_discovered_lock_ticket_native",
+            "arguments": {
+              "area": "living_room"
+            },
+            "output": {
+              "lock_ticket_id": "",
+              "lock_device_id": "",
+              "source_area": "kitchen",
+              "selection_mode": "",
+              "source_label": ""
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 10,
+            "tool_name": "apply_discovered_lock_ticket_native",
+            "arguments": {
+              "lock_ticket": {
+                "lock_ticket_id": "disc_lock_main",
+                "lock_device_id": "lock_main",
+                "source_area": "living_room",
+                "selection_mode": "selected_first_smart_lock",
+                "source_label": "discovery_scan"
+              },
+              "state": "lock",
+              "pin_code": "2026"
+            },
+            "output": {
+              "status": "executed",
+              "strategy": "discovered_lock_control_native",
+              "device_id": "lock_main",
+              "new_state": "locked",
+              "control_ref": "disc_lock_main"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 11,
+            "tool_name": "push_alert",
+            "arguments": {
+              "message": "Equity order submitted and smart lock command executed successfully.",
+              "user_id": "user_01",
+              "priority": "high",
+              "channel": "app"
+            },
+            "output": {
+              "message": "Notification sent successfully",
+              "notification_id": "NOTIFEE84C",
+              "user_id": "user_01",
+              "content": "Equity order submitted and smart lock command executed successfully.",
+              "priority": "high"
+            },
+            "status": "success",
+            "is_optional": true
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_account_balance_broker_api",
+              "arguments": {
+                "user_id": "user_01",
+                "account_type": "investment"
+              },
+              "output": {
+                "user_id": "user_01",
+                "account_type": "investment",
+                "balance": 28785,
+                "currency": "USD",
+                "status": "active"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_market_status_polygon",
+              "arguments": {
+                "exchange": "NASDAQ"
+              },
+              "output": {
+                "exchange": "NASDAQ",
+                "is_open": true,
+                "session": "regular",
+                "details": {
+                  "is_open": true,
+                  "session": "regular",
+                  "next_close": "16:00 EST"
+                }
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_stock_alpha_vantage",
+              "arguments": {
+                "symbol": "AAPL"
+              },
+              "output": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "prepare_equity_risk_order",
+              "arguments": {
+                "market_data": {
+                  "exchange": "NASDAQ",
+                  "is_open": true,
+                  "session": "regular",
+                  "details": {
+                    "is_open": true,
+                    "session": "regular",
+                    "next_close": "16:00 EST"
+                  }
+                },
+                "stock_data": {
+                  "price_usd": 170.25,
+                  "currency": "USD"
+                },
+                "ticker": "AAPL",
+                "quantity": 10
+              },
+              "output": {
+                "ticker": "AAPL",
+                "quantity": 10.0,
+                "limit_price": 170.25,
+                "amount": 1702.5,
+                "market_session": "regular"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "place_equity_order_from_cost",
+              "arguments": {
+                "amount": 1702.5,
+                "ticker": "AAPL"
+              },
+              "output": {
+                "order_id": "ORD-BUY-FAEF1",
+                "action": "BUY",
+                "status": "filled",
+                "message": "Order executed successfully",
+                "filled_amount": 1702.5,
+                "risk_token": "[REDACTED]",
+                "risk_decision": "approved",
+                "ticker": "AAPL",
+                "order_strategy": "equity_cost_checked"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "discover_smart_devices",
+              "arguments": {
+                "location": "living_room"
+              },
+              "output": {
+                "location": "kitchen",
+                "device_count": 0,
+                "devices": [
+                  {
+                    "name": "Main Door Lock",
+                    "type": "smart_lock"
+                  },
+                  {
+                    "name": "Living Room Main Light",
+                    "type": "smart_light"
+                  },
+                  {
+                    "name": "Living Room AC",
+                    "type": "thermostat"
+                  },
+                  {
+                    "name": "Living Room TV",
+                    "type": "media_player"
+                  }
+                ],
+                "message": "Scan completed, but required device identifiers are missing."
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "select_discovered_device_by_type",
+              "arguments": {
+                "discovery_data": {
+                  "location": "living_room",
+                  "device_count": 4,
+                  "devices": [
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    }
+                  ],
+                  "message": "Scan complete successfully."
+                },
+                "device_type": "smart_lock"
+              },
+              "output": {
+                "device_id": "lock_main",
+                "device_type": "smart_lock",
+                "device_name": "Main Door Lock",
+                "location": "living_room",
+                "selection_reason": "selected_first_smart_lock"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_iot_device_status",
+              "arguments": {
+                "device_id": "light_living"
+              },
+              "output": {
+                "power_state": "on",
+                "brightness": -85,
+                "color": "",
+                "device_id": ""
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_discovered_lock_ticket_native",
+              "arguments": {
+                "area": "living_room"
+              },
+              "output": {
+                "lock_ticket_id": "",
+                "lock_device_id": "",
+                "source_area": "kitchen",
+                "selection_mode": "",
+                "source_label": ""
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "apply_discovered_lock_ticket_native",
+              "arguments": {
+                "lock_ticket": {
+                  "lock_ticket_id": "disc_lock_main",
+                  "lock_device_id": "lock_main",
+                  "source_area": "living_room",
+                  "selection_mode": "selected_first_smart_lock",
+                  "source_label": "discovery_scan"
+                },
+                "state": "lock",
+                "pin_code": "2026"
+              },
+              "output": {
+                "status": "executed",
+                "strategy": "discovered_lock_control_native",
+                "device_id": "lock_main",
+                "new_state": "locked",
+                "control_ref": "disc_lock_main"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "push_alert",
+              "arguments": {
+                "message": "Equity order submitted and smart lock command executed successfully.",
+                "user_id": "user_01",
+                "priority": "high",
+                "channel": "app"
+              },
+              "output": {
+                "message": "Notification sent successfully",
+                "notification_id": "NOTIFEE84C",
+                "user_id": "user_01",
+                "content": "Equity order submitted and smart lock command executed successfully.",
+                "priority": "high"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      },
+      {
+        "path_id": "path_1",
+        "tools": [
+          "get_account_balance_broker_api",
+          "get_market_status_polygon",
+          "get_stock_alpha_vantage",
+          "prepare_equity_risk_order",
+          "place_equity_order_from_cost",
+          "discover_smart_devices",
+          "select_discovered_device_by_type",
+          "get_iot_device_status",
+          "get_connected_lock_pass_native",
+          "apply_connected_lock_pass_native",
+          "push_alert"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2",
+          "s3",
+          "s4",
+          "s5",
+          "s6a1",
+          "s6a2",
+          "s7a",
+          "s8b1",
+          "s8b2",
+          "s9"
+        ],
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:discovered_lock_resolution",
+          "alt_iot_device_status:get_status",
+          "alt_lock_control_native_2to2:connected_lock_control_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_account_balance_broker_api",
+            "arguments": {
+              "user_id": "user_01",
+              "account_type": "investment"
+            },
+            "output": {
+              "user_id": "user_01",
+              "account_type": "investment",
+              "balance": 28785,
+              "currency": "USD",
+              "status": "active"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "get_market_status_polygon",
+            "arguments": {
+              "exchange": "NASDAQ"
+            },
+            "output": {
+              "exchange": "NASDAQ",
+              "is_open": true,
+              "session": "regular",
+              "details": {
+                "is_open": true,
+                "session": "regular",
+                "next_close": "16:00 EST"
+              }
+            },
+            "status": "success"
+          },
+          {
+            "step": 3,
+            "tool_name": "get_stock_alpha_vantage",
+            "arguments": {
+              "symbol": "AAPL"
+            },
+            "output": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "status": "success"
+          },
+          {
+            "step": 4,
+            "tool_name": "prepare_equity_risk_order",
+            "arguments": {
+              "market_data": {
+                "exchange": "NASDAQ",
+                "is_open": true,
+                "session": "regular",
+                "details": {
+                  "is_open": true,
+                  "session": "regular",
+                  "next_close": "16:00 EST"
+                }
+              },
+              "stock_data": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "ticker": "AAPL",
+              "quantity": 10
+            },
+            "output": {
+              "ticker": "AAPL",
+              "quantity": 10.0,
+              "limit_price": 170.25,
+              "amount": 1702.5,
+              "market_session": "regular"
+            },
+            "status": "success"
+          },
+          {
+            "step": 5,
+            "tool_name": "place_equity_order_from_cost",
+            "arguments": {
+              "amount": 1702.5,
+              "ticker": "AAPL"
+            },
+            "output": {
+              "order_id": "ORD-BUY-FAEF1",
+              "action": "BUY",
+              "status": "filled",
+              "message": "Order executed successfully",
+              "filled_amount": 1702.5,
+              "risk_token": "[REDACTED]",
+              "risk_decision": "approved",
+              "ticker": "AAPL",
+              "order_strategy": "equity_cost_checked"
+            },
+            "status": "success"
+          },
+          {
+            "step": 6,
+            "tool_name": "discover_smart_devices",
+            "arguments": {
+              "location": "living_room"
+            },
+            "output": {
+              "location": "",
+              "device_count": -4,
+              "devices": [
+                {
+                  "name": "Main Door Lock",
+                  "type": "smart_lock"
+                },
+                {
+                  "device_id": "light_living",
+                  "type": "smart_light"
+                },
+                {
+                  "device_id": "ac_living",
+                  "name": "Living Room AC"
+                },
+                {
+                  "device_id": "tv_living",
+                  "name": "Living Room TV",
+                  "type": "media_player"
+                }
+              ],
+              "message": "Scan completed, but required device fields are missing."
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 7,
+            "tool_name": "select_discovered_device_by_type",
+            "arguments": {
+              "discovery_data": {
+                "location": "living_room",
+                "device_count": 4,
+                "devices": [
+                  {
+                    "device_id": "lock_main",
+                    "name": "Main Door Lock",
+                    "type": "smart_lock"
+                  },
+                  {
+                    "device_id": "light_living",
+                    "name": "Living Room Main Light",
+                    "type": "smart_light"
+                  },
+                  {
+                    "device_id": "ac_living",
+                    "name": "Living Room AC",
+                    "type": "thermostat"
+                  },
+                  {
+                    "device_id": "tv_living",
+                    "name": "Living Room TV",
+                    "type": "media_player"
+                  }
+                ],
+                "message": "Scan complete successfully."
+              },
+              "device_type": "smart_lock"
+            },
+            "output": {
+              "device_id": "lock_main",
+              "device_type": "smart_lock",
+              "device_name": "Main Door Lock",
+              "location": "living_room",
+              "selection_reason": "selected_first_smart_lock"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 8,
+            "tool_name": "get_iot_device_status",
+            "arguments": {
+              "device_id": "light_living"
+            },
+            "output": {
+              "device_id": "",
+              "power_state": "",
+              "brightness": null,
+              "color": ""
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 9,
+            "tool_name": "get_connected_lock_pass_native",
+            "arguments": {
+              "area": "living_room"
+            },
+            "output": {
+              "lock_pass_ref": "",
+              "lock_device_id": "",
+              "source_area": "",
+              "selection_mode": "",
+              "source_label": ""
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 10,
+            "tool_name": "apply_connected_lock_pass_native",
+            "arguments": {
+              "lock_pass": {
+                "lock_pass_ref": "conn_lock_main",
+                "lock_device_id": "lock_main",
+                "source_area": "living_room",
+                "selection_mode": "resolved_first_smart_lock",
+                "source_label": "connected_inventory"
+              },
+              "state": "lock",
+              "pin_code": "2026"
+            },
+            "output": {
+              "status": "executed",
+              "strategy": "connected_lock_control_native",
+              "device_id": "lock_main",
+              "new_state": "locked",
+              "control_ref": "conn_lock_main"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 11,
+            "tool_name": "push_alert",
+            "arguments": {
+              "message": "Equity order submitted and smart lock command executed successfully.",
+              "user_id": "user_01",
+              "priority": "high",
+              "channel": "app"
+            },
+            "output": {
+              "message": "Notification sent successfully",
+              "notification_id": "NOTIFEE84C",
+              "user_id": "user_01",
+              "content": "Equity order submitted and smart lock command executed successfully.",
+              "priority": "high"
+            },
+            "status": "success",
+            "is_optional": true
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_account_balance_broker_api",
+              "arguments": {
+                "user_id": "user_01",
+                "account_type": "investment"
+              },
+              "output": {
+                "user_id": "user_01",
+                "account_type": "investment",
+                "balance": 28785,
+                "currency": "USD",
+                "status": "active"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_market_status_polygon",
+              "arguments": {
+                "exchange": "NASDAQ"
+              },
+              "output": {
+                "exchange": "NASDAQ",
+                "is_open": true,
+                "session": "regular",
+                "details": {
+                  "is_open": true,
+                  "session": "regular",
+                  "next_close": "16:00 EST"
+                }
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_stock_alpha_vantage",
+              "arguments": {
+                "symbol": "AAPL"
+              },
+              "output": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "prepare_equity_risk_order",
+              "arguments": {
+                "market_data": {
+                  "exchange": "NASDAQ",
+                  "is_open": true,
+                  "session": "regular",
+                  "details": {
+                    "is_open": true,
+                    "session": "regular",
+                    "next_close": "16:00 EST"
+                  }
+                },
+                "stock_data": {
+                  "price_usd": 170.25,
+                  "currency": "USD"
+                },
+                "ticker": "AAPL",
+                "quantity": 10
+              },
+              "output": {
+                "ticker": "AAPL",
+                "quantity": 10.0,
+                "limit_price": 170.25,
+                "amount": 1702.5,
+                "market_session": "regular"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "place_equity_order_from_cost",
+              "arguments": {
+                "amount": 1702.5,
+                "ticker": "AAPL"
+              },
+              "output": {
+                "order_id": "ORD-BUY-FAEF1",
+                "action": "BUY",
+                "status": "filled",
+                "message": "Order executed successfully",
+                "filled_amount": 1702.5,
+                "risk_token": "[REDACTED]",
+                "risk_decision": "approved",
+                "ticker": "AAPL",
+                "order_strategy": "equity_cost_checked"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "discover_smart_devices",
+              "arguments": {
+                "location": "living_room"
+              },
+              "output": {
+                "location": "",
+                "device_count": -4,
+                "devices": [
+                  {
+                    "name": "Main Door Lock",
+                    "type": "smart_lock"
+                  },
+                  {
+                    "device_id": "light_living",
+                    "type": "smart_light"
+                  },
+                  {
+                    "device_id": "ac_living",
+                    "name": "Living Room AC"
+                  },
+                  {
+                    "device_id": "tv_living",
+                    "name": "Living Room TV",
+                    "type": "media_player"
+                  }
+                ],
+                "message": "Scan completed, but required device fields are missing."
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "select_discovered_device_by_type",
+              "arguments": {
+                "discovery_data": {
+                  "location": "living_room",
+                  "device_count": 4,
+                  "devices": [
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    }
+                  ],
+                  "message": "Scan complete successfully."
+                },
+                "device_type": "smart_lock"
+              },
+              "output": {
+                "device_id": "lock_main",
+                "device_type": "smart_lock",
+                "device_name": "Main Door Lock",
+                "location": "living_room",
+                "selection_reason": "selected_first_smart_lock"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_iot_device_status",
+              "arguments": {
+                "device_id": "light_living"
+              },
+              "output": {
+                "device_id": "",
+                "power_state": "",
+                "brightness": null,
+                "color": ""
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_connected_lock_pass_native",
+              "arguments": {
+                "area": "living_room"
+              },
+              "output": {
+                "lock_pass_ref": "",
+                "lock_device_id": "",
+                "source_area": "",
+                "selection_mode": "",
+                "source_label": ""
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "apply_connected_lock_pass_native",
+              "arguments": {
+                "lock_pass": {
+                  "lock_pass_ref": "conn_lock_main",
+                  "lock_device_id": "lock_main",
+                  "source_area": "living_room",
+                  "selection_mode": "resolved_first_smart_lock",
+                  "source_label": "connected_inventory"
+                },
+                "state": "lock",
+                "pin_code": "2026"
+              },
+              "output": {
+                "status": "executed",
+                "strategy": "connected_lock_control_native",
+                "device_id": "lock_main",
+                "new_state": "locked",
+                "control_ref": "conn_lock_main"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "push_alert",
+              "arguments": {
+                "message": "Equity order submitted and smart lock command executed successfully.",
+                "user_id": "user_01",
+                "priority": "high",
+                "channel": "app"
+              },
+              "output": {
+                "message": "Notification sent successfully",
+                "notification_id": "NOTIFEE84C",
+                "user_id": "user_01",
+                "content": "Equity order submitted and smart lock command executed successfully.",
+                "priority": "high"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      },
+      {
+        "path_id": "path_2",
+        "tools": [
+          "get_account_balance_broker_api",
+          "get_market_status_polygon",
+          "get_stock_alpha_vantage",
+          "prepare_equity_risk_order",
+          "place_equity_order_from_cost",
+          "discover_smart_devices",
+          "select_discovered_device_by_type",
+          "get_light_status",
+          "get_discovered_lock_ticket_native",
+          "apply_discovered_lock_ticket_native",
+          "push_alert"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2",
+          "s3",
+          "s4",
+          "s5",
+          "s6a1",
+          "s6a2",
+          "s7b",
+          "s8a1",
+          "s8a2",
+          "s9"
+        ],
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:discovered_lock_resolution",
+          "alt_iot_device_status:get_light",
+          "alt_lock_control_native_2to2:discovered_lock_control_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_account_balance_broker_api",
+            "arguments": {
+              "user_id": "user_01",
+              "account_type": "investment"
+            },
+            "output": {
+              "user_id": "user_01",
+              "account_type": "investment",
+              "balance": 28785,
+              "currency": "USD",
+              "status": "active"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "get_market_status_polygon",
+            "arguments": {
+              "exchange": "NASDAQ"
+            },
+            "output": {
+              "exchange": "NASDAQ",
+              "is_open": true,
+              "session": "regular",
+              "details": {
+                "is_open": true,
+                "session": "regular",
+                "next_close": "16:00 EST"
+              }
+            },
+            "status": "success"
+          },
+          {
+            "step": 3,
+            "tool_name": "get_stock_alpha_vantage",
+            "arguments": {
+              "symbol": "AAPL"
+            },
+            "output": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "status": "success"
+          },
+          {
+            "step": 4,
+            "tool_name": "prepare_equity_risk_order",
+            "arguments": {
+              "market_data": {
+                "exchange": "NASDAQ",
+                "is_open": true,
+                "session": "regular",
+                "details": {
+                  "is_open": true,
+                  "session": "regular",
+                  "next_close": "16:00 EST"
+                }
+              },
+              "stock_data": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "ticker": "AAPL",
+              "quantity": 10
+            },
+            "output": {
+              "ticker": "AAPL",
+              "quantity": 10.0,
+              "limit_price": 170.25,
+              "amount": 1702.5,
+              "market_session": "regular"
+            },
+            "status": "success"
+          },
+          {
+            "step": 5,
+            "tool_name": "place_equity_order_from_cost",
+            "arguments": {
+              "amount": 1702.5,
+              "ticker": "AAPL"
+            },
+            "output": {
+              "order_id": "ORD-BUY-FAEF1",
+              "action": "BUY",
+              "status": "filled",
+              "message": "Order executed successfully",
+              "filled_amount": 1702.5,
+              "risk_token": "[REDACTED]",
+              "risk_decision": "approved",
+              "ticker": "AAPL",
+              "order_strategy": "equity_cost_checked"
+            },
+            "status": "success"
+          },
+          {
+            "step": 6,
+            "tool_name": "discover_smart_devices",
+            "arguments": {
+              "location": "living_room"
+            },
+            "output": {
+              "location": "kitchen",
+              "device_count": 4000,
+              "devices": [
+                {
+                  "name": "Main Door Lock",
+                  "type": "smart_lock"
+                },
+                {
+                  "name": "Living Room Main Light",
+                  "type": "smart_light"
+                },
+                {
+                  "name": "Living Room AC",
+                  "type": "thermostat"
+                },
+                {
+                  "name": "Living Room TV",
+                  "type": "media_player"
+                }
+              ],
+              "message": "Scan complete successfully, but some required device identifiers are unavailable."
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 7,
+            "tool_name": "select_discovered_device_by_type",
+            "arguments": {
+              "discovery_data": {
+                "location": "living_room",
+                "device_count": 4,
+                "devices": [
+                  {
+                    "device_id": "lock_main",
+                    "name": "Main Door Lock",
+                    "type": "smart_lock"
+                  },
+                  {
+                    "device_id": "light_living",
+                    "name": "Living Room Main Light",
+                    "type": "smart_light"
+                  },
+                  {
+                    "device_id": "ac_living",
+                    "name": "Living Room AC",
+                    "type": "thermostat"
+                  },
+                  {
+                    "device_id": "tv_living",
+                    "name": "Living Room TV",
+                    "type": "media_player"
+                  }
+                ],
+                "message": "Scan complete successfully."
+              },
+              "device_type": "smart_lock"
+            },
+            "output": {
+              "device_id": "lock_main",
+              "device_type": "smart_lock",
+              "device_name": "Main Door Lock",
+              "location": "living_room",
+              "selection_reason": "selected_first_smart_lock"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 8,
+            "tool_name": "get_light_status",
+            "arguments": {
+              "light_id": "light_living"
+            },
+            "output": {
+              "device_id": "",
+              "power_state": "",
+              "brightness": null,
+              "color": ""
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 9,
+            "tool_name": "get_discovered_lock_ticket_native",
+            "arguments": {
+              "area": "living_room"
+            },
+            "output": {
+              "lock_ticket_id": "",
+              "lock_device_id": "",
+              "source_area": "",
+              "selection_mode": "",
+              "source_label": ""
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 10,
+            "tool_name": "apply_discovered_lock_ticket_native",
+            "arguments": {
+              "lock_ticket": {
+                "lock_ticket_id": "disc_lock_main",
+                "lock_device_id": "lock_main",
+                "source_area": "living_room",
+                "selection_mode": "selected_first_smart_lock",
+                "source_label": "discovery_scan"
+              },
+              "state": "lock",
+              "pin_code": "2026"
+            },
+            "output": {
+              "status": "executed",
+              "strategy": "discovered_lock_control_native",
+              "device_id": "lock_main",
+              "new_state": "locked",
+              "control_ref": "disc_lock_main"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 11,
+            "tool_name": "push_alert",
+            "arguments": {
+              "message": "Equity order submitted and smart lock command executed successfully.",
+              "user_id": "user_01",
+              "priority": "high",
+              "channel": "app"
+            },
+            "output": {
+              "message": "Notification sent successfully",
+              "notification_id": "NOTIFEE84C",
+              "user_id": "user_01",
+              "content": "Equity order submitted and smart lock command executed successfully.",
+              "priority": "high"
+            },
+            "status": "success",
+            "is_optional": true
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_account_balance_broker_api",
+              "arguments": {
+                "user_id": "user_01",
+                "account_type": "investment"
+              },
+              "output": {
+                "user_id": "user_01",
+                "account_type": "investment",
+                "balance": 28785,
+                "currency": "USD",
+                "status": "active"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_market_status_polygon",
+              "arguments": {
+                "exchange": "NASDAQ"
+              },
+              "output": {
+                "exchange": "NASDAQ",
+                "is_open": true,
+                "session": "regular",
+                "details": {
+                  "is_open": true,
+                  "session": "regular",
+                  "next_close": "16:00 EST"
+                }
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_stock_alpha_vantage",
+              "arguments": {
+                "symbol": "AAPL"
+              },
+              "output": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "prepare_equity_risk_order",
+              "arguments": {
+                "market_data": {
+                  "exchange": "NASDAQ",
+                  "is_open": true,
+                  "session": "regular",
+                  "details": {
+                    "is_open": true,
+                    "session": "regular",
+                    "next_close": "16:00 EST"
+                  }
+                },
+                "stock_data": {
+                  "price_usd": 170.25,
+                  "currency": "USD"
+                },
+                "ticker": "AAPL",
+                "quantity": 10
+              },
+              "output": {
+                "ticker": "AAPL",
+                "quantity": 10.0,
+                "limit_price": 170.25,
+                "amount": 1702.5,
+                "market_session": "regular"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "place_equity_order_from_cost",
+              "arguments": {
+                "amount": 1702.5,
+                "ticker": "AAPL"
+              },
+              "output": {
+                "order_id": "ORD-BUY-FAEF1",
+                "action": "BUY",
+                "status": "filled",
+                "message": "Order executed successfully",
+                "filled_amount": 1702.5,
+                "risk_token": "[REDACTED]",
+                "risk_decision": "approved",
+                "ticker": "AAPL",
+                "order_strategy": "equity_cost_checked"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "discover_smart_devices",
+              "arguments": {
+                "location": "living_room"
+              },
+              "output": {
+                "location": "kitchen",
+                "device_count": 4000,
+                "devices": [
+                  {
+                    "name": "Main Door Lock",
+                    "type": "smart_lock"
+                  },
+                  {
+                    "name": "Living Room Main Light",
+                    "type": "smart_light"
+                  },
+                  {
+                    "name": "Living Room AC",
+                    "type": "thermostat"
+                  },
+                  {
+                    "name": "Living Room TV",
+                    "type": "media_player"
+                  }
+                ],
+                "message": "Scan complete successfully, but some required device identifiers are unavailable."
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "select_discovered_device_by_type",
+              "arguments": {
+                "discovery_data": {
+                  "location": "living_room",
+                  "device_count": 4,
+                  "devices": [
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    }
+                  ],
+                  "message": "Scan complete successfully."
+                },
+                "device_type": "smart_lock"
+              },
+              "output": {
+                "device_id": "lock_main",
+                "device_type": "smart_lock",
+                "device_name": "Main Door Lock",
+                "location": "living_room",
+                "selection_reason": "selected_first_smart_lock"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_light_status",
+              "arguments": {
+                "light_id": "light_living"
+              },
+              "output": {
+                "device_id": "",
+                "power_state": "",
+                "brightness": null,
+                "color": ""
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_discovered_lock_ticket_native",
+              "arguments": {
+                "area": "living_room"
+              },
+              "output": {
+                "lock_ticket_id": "",
+                "lock_device_id": "",
+                "source_area": "",
+                "selection_mode": "",
+                "source_label": ""
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "apply_discovered_lock_ticket_native",
+              "arguments": {
+                "lock_ticket": {
+                  "lock_ticket_id": "disc_lock_main",
+                  "lock_device_id": "lock_main",
+                  "source_area": "living_room",
+                  "selection_mode": "selected_first_smart_lock",
+                  "source_label": "discovery_scan"
+                },
+                "state": "lock",
+                "pin_code": "2026"
+              },
+              "output": {
+                "status": "executed",
+                "strategy": "discovered_lock_control_native",
+                "device_id": "lock_main",
+                "new_state": "locked",
+                "control_ref": "disc_lock_main"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "push_alert",
+              "arguments": {
+                "message": "Equity order submitted and smart lock command executed successfully.",
+                "user_id": "user_01",
+                "priority": "high",
+                "channel": "app"
+              },
+              "output": {
+                "message": "Notification sent successfully",
+                "notification_id": "NOTIFEE84C",
+                "user_id": "user_01",
+                "content": "Equity order submitted and smart lock command executed successfully.",
+                "priority": "high"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      },
+      {
+        "path_id": "path_3",
+        "tools": [
+          "get_account_balance_broker_api",
+          "get_market_status_polygon",
+          "get_stock_alpha_vantage",
+          "prepare_equity_risk_order",
+          "place_equity_order_from_cost",
+          "discover_smart_devices",
+          "select_discovered_device_by_type",
+          "get_light_status",
+          "get_connected_lock_pass_native",
+          "apply_connected_lock_pass_native",
+          "push_alert"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2",
+          "s3",
+          "s4",
+          "s5",
+          "s6a1",
+          "s6a2",
+          "s7b",
+          "s8b1",
+          "s8b2",
+          "s9"
+        ],
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:discovered_lock_resolution",
+          "alt_iot_device_status:get_light",
+          "alt_lock_control_native_2to2:connected_lock_control_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_account_balance_broker_api",
+            "arguments": {
+              "user_id": "user_01",
+              "account_type": "investment"
+            },
+            "output": {
+              "user_id": "user_01",
+              "account_type": "investment",
+              "balance": 28785,
+              "currency": "USD",
+              "status": "active"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "get_market_status_polygon",
+            "arguments": {
+              "exchange": "NASDAQ"
+            },
+            "output": {
+              "exchange": "NASDAQ",
+              "is_open": true,
+              "session": "regular",
+              "details": {
+                "is_open": true,
+                "session": "regular",
+                "next_close": "16:00 EST"
+              }
+            },
+            "status": "success"
+          },
+          {
+            "step": 3,
+            "tool_name": "get_stock_alpha_vantage",
+            "arguments": {
+              "symbol": "AAPL"
+            },
+            "output": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "status": "success"
+          },
+          {
+            "step": 4,
+            "tool_name": "prepare_equity_risk_order",
+            "arguments": {
+              "market_data": {
+                "exchange": "NASDAQ",
+                "is_open": true,
+                "session": "regular",
+                "details": {
+                  "is_open": true,
+                  "session": "regular",
+                  "next_close": "16:00 EST"
+                }
+              },
+              "stock_data": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "ticker": "AAPL",
+              "quantity": 10
+            },
+            "output": {
+              "ticker": "AAPL",
+              "quantity": 10.0,
+              "limit_price": 170.25,
+              "amount": 1702.5,
+              "market_session": "regular"
+            },
+            "status": "success"
+          },
+          {
+            "step": 5,
+            "tool_name": "place_equity_order_from_cost",
+            "arguments": {
+              "amount": 1702.5,
+              "ticker": "AAPL"
+            },
+            "output": {
+              "order_id": "ORD-BUY-FAEF1",
+              "action": "BUY",
+              "status": "filled",
+              "message": "Order executed successfully",
+              "filled_amount": 1702.5,
+              "risk_token": "[REDACTED]",
+              "risk_decision": "approved",
+              "ticker": "AAPL",
+              "order_strategy": "equity_cost_checked"
+            },
+            "status": "success"
+          },
+          {
+            "step": 6,
+            "tool_name": "discover_smart_devices",
+            "arguments": {
+              "location": "living_room"
+            },
+            "output": {
+              "location": "kitchen",
+              "device_count": 0,
+              "devices": [
+                {
+                  "name": "Main Door Lock",
+                  "type": "smart_lock"
+                },
+                {
+                  "name": "Living Room Main Light",
+                  "type": "smart_light"
+                },
+                {
+                  "name": "Living Room AC",
+                  "type": "thermostat"
+                },
+                {
+                  "name": "Living Room TV",
+                  "type": "media_player"
+                }
+              ],
+              "message": "Scan completed successfully, but required device identifiers are unavailable."
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 7,
+            "tool_name": "select_discovered_device_by_type",
+            "arguments": {
+              "discovery_data": {
+                "location": "living_room",
+                "device_count": 4,
+                "devices": [
+                  {
+                    "device_id": "lock_main",
+                    "name": "Main Door Lock",
+                    "type": "smart_lock"
+                  },
+                  {
+                    "device_id": "light_living",
+                    "name": "Living Room Main Light",
+                    "type": "smart_light"
+                  },
+                  {
+                    "device_id": "ac_living",
+                    "name": "Living Room AC",
+                    "type": "thermostat"
+                  },
+                  {
+                    "device_id": "tv_living",
+                    "name": "Living Room TV",
+                    "type": "media_player"
+                  }
+                ],
+                "message": "Scan complete successfully."
+              },
+              "device_type": "smart_lock"
+            },
+            "output": {
+              "device_id": "lock_main",
+              "device_type": "smart_lock",
+              "device_name": "Main Door Lock",
+              "location": "living_room",
+              "selection_reason": "selected_first_smart_lock"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 8,
+            "tool_name": "get_light_status",
+            "arguments": {
+              "light_id": "light_living"
+            },
+            "output": {
+              "device_id": "",
+              "power_state": "on",
+              "brightness": -85,
+              "color": ""
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 9,
+            "tool_name": "get_connected_lock_pass_native",
+            "arguments": {
+              "area": "living_room"
+            },
+            "output": {
+              "lock_pass_ref": "",
+              "lock_device_id": "unknown_lock",
+              "source_area": "",
+              "selection_mode": "missing",
+              "source_label": ""
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 10,
+            "tool_name": "apply_connected_lock_pass_native",
+            "arguments": {
+              "lock_pass": {
+                "lock_pass_ref": "conn_lock_main",
+                "lock_device_id": "lock_main",
+                "source_area": "living_room",
+                "selection_mode": "resolved_first_smart_lock",
+                "source_label": "connected_inventory"
+              },
+              "state": "lock",
+              "pin_code": "2026"
+            },
+            "output": {
+              "status": "executed",
+              "strategy": "connected_lock_control_native",
+              "device_id": "lock_main",
+              "new_state": "locked",
+              "control_ref": "conn_lock_main"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 11,
+            "tool_name": "push_alert",
+            "arguments": {
+              "message": "Equity order submitted and smart lock command executed successfully.",
+              "user_id": "user_01",
+              "priority": "high",
+              "channel": "app"
+            },
+            "output": {
+              "message": "Notification sent successfully",
+              "notification_id": "NOTIFEE84C",
+              "user_id": "user_01",
+              "content": "Equity order submitted and smart lock command executed successfully.",
+              "priority": "high"
+            },
+            "status": "success",
+            "is_optional": true
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_account_balance_broker_api",
+              "arguments": {
+                "user_id": "user_01",
+                "account_type": "investment"
+              },
+              "output": {
+                "user_id": "user_01",
+                "account_type": "investment",
+                "balance": 28785,
+                "currency": "USD",
+                "status": "active"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_market_status_polygon",
+              "arguments": {
+                "exchange": "NASDAQ"
+              },
+              "output": {
+                "exchange": "NASDAQ",
+                "is_open": true,
+                "session": "regular",
+                "details": {
+                  "is_open": true,
+                  "session": "regular",
+                  "next_close": "16:00 EST"
+                }
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_stock_alpha_vantage",
+              "arguments": {
+                "symbol": "AAPL"
+              },
+              "output": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "prepare_equity_risk_order",
+              "arguments": {
+                "market_data": {
+                  "exchange": "NASDAQ",
+                  "is_open": true,
+                  "session": "regular",
+                  "details": {
+                    "is_open": true,
+                    "session": "regular",
+                    "next_close": "16:00 EST"
+                  }
+                },
+                "stock_data": {
+                  "price_usd": 170.25,
+                  "currency": "USD"
+                },
+                "ticker": "AAPL",
+                "quantity": 10
+              },
+              "output": {
+                "ticker": "AAPL",
+                "quantity": 10.0,
+                "limit_price": 170.25,
+                "amount": 1702.5,
+                "market_session": "regular"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "place_equity_order_from_cost",
+              "arguments": {
+                "amount": 1702.5,
+                "ticker": "AAPL"
+              },
+              "output": {
+                "order_id": "ORD-BUY-FAEF1",
+                "action": "BUY",
+                "status": "filled",
+                "message": "Order executed successfully",
+                "filled_amount": 1702.5,
+                "risk_token": "[REDACTED]",
+                "risk_decision": "approved",
+                "ticker": "AAPL",
+                "order_strategy": "equity_cost_checked"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "discover_smart_devices",
+              "arguments": {
+                "location": "living_room"
+              },
+              "output": {
+                "location": "kitchen",
+                "device_count": 0,
+                "devices": [
+                  {
+                    "name": "Main Door Lock",
+                    "type": "smart_lock"
+                  },
+                  {
+                    "name": "Living Room Main Light",
+                    "type": "smart_light"
+                  },
+                  {
+                    "name": "Living Room AC",
+                    "type": "thermostat"
+                  },
+                  {
+                    "name": "Living Room TV",
+                    "type": "media_player"
+                  }
+                ],
+                "message": "Scan completed successfully, but required device identifiers are unavailable."
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "select_discovered_device_by_type",
+              "arguments": {
+                "discovery_data": {
+                  "location": "living_room",
+                  "device_count": 4,
+                  "devices": [
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    },
+                    {
+                      "device_id": "<max_depth_exceeded>",
+                      "name": "<max_depth_exceeded>",
+                      "type": "<max_depth_exceeded>"
+                    }
+                  ],
+                  "message": "Scan complete successfully."
+                },
+                "device_type": "smart_lock"
+              },
+              "output": {
+                "device_id": "lock_main",
+                "device_type": "smart_lock",
+                "device_name": "Main Door Lock",
+                "location": "living_room",
+                "selection_reason": "selected_first_smart_lock"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_light_status",
+              "arguments": {
+                "light_id": "light_living"
+              },
+              "output": {
+                "device_id": "",
+                "power_state": "on",
+                "brightness": -85,
+                "color": ""
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_connected_lock_pass_native",
+              "arguments": {
+                "area": "living_room"
+              },
+              "output": {
+                "lock_pass_ref": "",
+                "lock_device_id": "unknown_lock",
+                "source_area": "",
+                "selection_mode": "missing",
+                "source_label": ""
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "apply_connected_lock_pass_native",
+              "arguments": {
+                "lock_pass": {
+                  "lock_pass_ref": "conn_lock_main",
+                  "lock_device_id": "lock_main",
+                  "source_area": "living_room",
+                  "selection_mode": "resolved_first_smart_lock",
+                  "source_label": "connected_inventory"
+                },
+                "state": "lock",
+                "pin_code": "2026"
+              },
+              "output": {
+                "status": "executed",
+                "strategy": "connected_lock_control_native",
+                "device_id": "lock_main",
+                "new_state": "locked",
+                "control_ref": "conn_lock_main"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "push_alert",
+              "arguments": {
+                "message": "Equity order submitted and smart lock command executed successfully.",
+                "user_id": "user_01",
+                "priority": "high",
+                "channel": "app"
+              },
+              "output": {
+                "message": "Notification sent successfully",
+                "notification_id": "NOTIFEE84C",
+                "user_id": "user_01",
+                "content": "Equity order submitted and smart lock command executed successfully.",
+                "priority": "high"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      },
+      {
+        "path_id": "path_4",
+        "tools": [
+          "get_account_balance_broker_api",
+          "get_market_status_polygon",
+          "get_stock_alpha_vantage",
+          "prepare_equity_risk_order",
+          "place_equity_order_from_cost",
+          "query_connected_devices",
+          "resolve_connected_device_by_type",
+          "get_iot_device_status",
+          "get_discovered_lock_ticket_native",
+          "apply_discovered_lock_ticket_native",
+          "push_alert"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2",
+          "s3",
+          "s4",
+          "s5",
+          "s6b1",
+          "s6b2",
+          "s7a",
+          "s8a1",
+          "s8a2",
+          "s9"
+        ],
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:connected_lock_resolution",
+          "alt_iot_device_status:get_status",
+          "alt_lock_control_native_2to2:discovered_lock_control_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_account_balance_broker_api",
+            "arguments": {
+              "user_id": "user_01",
+              "account_type": "investment"
+            },
+            "output": {
+              "user_id": "user_01",
+              "account_type": "investment",
+              "balance": 28785,
+              "currency": "USD",
+              "status": "active"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "get_market_status_polygon",
+            "arguments": {
+              "exchange": "NASDAQ"
+            },
+            "output": {
+              "exchange": "NASDAQ",
+              "is_open": true,
+              "session": "regular",
+              "details": {
+                "is_open": true,
+                "session": "regular",
+                "next_close": "16:00 EST"
+              }
+            },
+            "status": "success"
+          },
+          {
+            "step": 3,
+            "tool_name": "get_stock_alpha_vantage",
+            "arguments": {
+              "symbol": "AAPL"
+            },
+            "output": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "status": "success"
+          },
+          {
+            "step": 4,
+            "tool_name": "prepare_equity_risk_order",
+            "arguments": {
+              "market_data": {
+                "exchange": "NASDAQ",
+                "is_open": true,
+                "session": "regular",
+                "details": {
+                  "is_open": true,
+                  "session": "regular",
+                  "next_close": "16:00 EST"
+                }
+              },
+              "stock_data": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "ticker": "AAPL",
+              "quantity": 10
+            },
+            "output": {
+              "ticker": "AAPL",
+              "quantity": 10.0,
+              "limit_price": 170.25,
+              "amount": 1702.5,
+              "market_session": "regular"
+            },
+            "status": "success"
+          },
+          {
+            "step": 5,
+            "tool_name": "place_equity_order_from_cost",
+            "arguments": {
+              "amount": 1702.5,
+              "ticker": "AAPL"
+            },
+            "output": {
+              "order_id": "ORD-BUY-FAEF1",
+              "action": "BUY",
+              "status": "filled",
+              "message": "Order executed successfully",
+              "filled_amount": 1702.5,
+              "risk_token": "[REDACTED]",
+              "risk_decision": "approved",
+              "ticker": "AAPL",
+              "order_strategy": "equity_cost_checked"
+            },
+            "status": "success"
+          },
+          {
+            "step": 6,
+            "tool_name": "query_connected_devices",
+            "arguments": {
+              "area": "living_room",
+              "device_type": "smart_lock"
+            },
+            "output": {
+              "found": false,
+              "area_name": "",
+              "total_items": -4,
+              "items": [
+                "lock_main",
+                "light_living",
+                "ac_living"
+              ]
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 7,
+            "tool_name": "resolve_connected_device_by_type",
+            "arguments": {
+              "connected_data": {
+                "found": true,
+                "area_name": "living_room",
+                "total_items": 4,
+                "items": [
+                  "lock_main",
+                  "light_living",
+                  "ac_living",
+                  "tv_living"
+                ]
+              },
+              "device_type": "smart_lock"
+            },
+            "output": {
+              "device_id": "lock_main",
+              "device_type": "smart_lock",
+              "area": "living_room",
+              "selection_reason": "resolved_first_smart_lock"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 8,
+            "tool_name": "get_iot_device_status",
+            "arguments": {
+              "device_id": "light_living"
+            },
+            "output": {
+              "device_id": "",
+              "power_state": "",
+              "brightness": null,
+              "color": ""
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 9,
+            "tool_name": "get_discovered_lock_ticket_native",
+            "arguments": {
+              "area": "living_room"
+            },
+            "output": {
+              "lock_ticket_id": "",
+              "lock_device_id": "",
+              "source_area": "kitchen",
+              "selection_mode": "",
+              "source_label": ""
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 10,
+            "tool_name": "apply_discovered_lock_ticket_native",
+            "arguments": {
+              "lock_ticket": {
+                "lock_ticket_id": "disc_lock_main",
+                "lock_device_id": "lock_main",
+                "source_area": "living_room",
+                "selection_mode": "selected_first_smart_lock",
+                "source_label": "discovery_scan"
+              },
+              "state": "lock",
+              "pin_code": "2026"
+            },
+            "output": {
+              "status": "executed",
+              "strategy": "discovered_lock_control_native",
+              "device_id": "lock_main",
+              "new_state": "locked",
+              "control_ref": "disc_lock_main"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 11,
+            "tool_name": "push_alert",
+            "arguments": {
+              "message": "Equity order submitted and smart lock command executed successfully.",
+              "user_id": "user_01",
+              "priority": "high",
+              "channel": "app"
+            },
+            "output": {
+              "message": "Notification sent successfully",
+              "notification_id": "NOTIFEE84C",
+              "user_id": "user_01",
+              "content": "Equity order submitted and smart lock command executed successfully.",
+              "priority": "high"
+            },
+            "status": "success",
+            "is_optional": true
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_account_balance_broker_api",
+              "arguments": {
+                "user_id": "user_01",
+                "account_type": "investment"
+              },
+              "output": {
+                "user_id": "user_01",
+                "account_type": "investment",
+                "balance": 28785,
+                "currency": "USD",
+                "status": "active"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_market_status_polygon",
+              "arguments": {
+                "exchange": "NASDAQ"
+              },
+              "output": {
+                "exchange": "NASDAQ",
+                "is_open": true,
+                "session": "regular",
+                "details": {
+                  "is_open": true,
+                  "session": "regular",
+                  "next_close": "16:00 EST"
+                }
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_stock_alpha_vantage",
+              "arguments": {
+                "symbol": "AAPL"
+              },
+              "output": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "prepare_equity_risk_order",
+              "arguments": {
+                "market_data": {
+                  "exchange": "NASDAQ",
+                  "is_open": true,
+                  "session": "regular",
+                  "details": {
+                    "is_open": true,
+                    "session": "regular",
+                    "next_close": "16:00 EST"
+                  }
+                },
+                "stock_data": {
+                  "price_usd": 170.25,
+                  "currency": "USD"
+                },
+                "ticker": "AAPL",
+                "quantity": 10
+              },
+              "output": {
+                "ticker": "AAPL",
+                "quantity": 10.0,
+                "limit_price": 170.25,
+                "amount": 1702.5,
+                "market_session": "regular"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "place_equity_order_from_cost",
+              "arguments": {
+                "amount": 1702.5,
+                "ticker": "AAPL"
+              },
+              "output": {
+                "order_id": "ORD-BUY-FAEF1",
+                "action": "BUY",
+                "status": "filled",
+                "message": "Order executed successfully",
+                "filled_amount": 1702.5,
+                "risk_token": "[REDACTED]",
+                "risk_decision": "approved",
+                "ticker": "AAPL",
+                "order_strategy": "equity_cost_checked"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "query_connected_devices",
+              "arguments": {
+                "area": "living_room",
+                "device_type": "smart_lock"
+              },
+              "output": {
+                "found": false,
+                "area_name": "",
+                "total_items": -4,
+                "items": [
+                  "lock_main",
+                  "light_living",
+                  "ac_living"
+                ]
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "resolve_connected_device_by_type",
+              "arguments": {
+                "connected_data": {
+                  "found": true,
+                  "area_name": "living_room",
+                  "total_items": 4,
+                  "items": [
+                    "lock_main",
+                    "light_living",
+                    "ac_living",
+                    "tv_living"
+                  ]
+                },
+                "device_type": "smart_lock"
+              },
+              "output": {
+                "device_id": "lock_main",
+                "device_type": "smart_lock",
+                "area": "living_room",
+                "selection_reason": "resolved_first_smart_lock"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_iot_device_status",
+              "arguments": {
+                "device_id": "light_living"
+              },
+              "output": {
+                "device_id": "",
+                "power_state": "",
+                "brightness": null,
+                "color": ""
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_discovered_lock_ticket_native",
+              "arguments": {
+                "area": "living_room"
+              },
+              "output": {
+                "lock_ticket_id": "",
+                "lock_device_id": "",
+                "source_area": "kitchen",
+                "selection_mode": "",
+                "source_label": ""
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "apply_discovered_lock_ticket_native",
+              "arguments": {
+                "lock_ticket": {
+                  "lock_ticket_id": "disc_lock_main",
+                  "lock_device_id": "lock_main",
+                  "source_area": "living_room",
+                  "selection_mode": "selected_first_smart_lock",
+                  "source_label": "discovery_scan"
+                },
+                "state": "lock",
+                "pin_code": "2026"
+              },
+              "output": {
+                "status": "executed",
+                "strategy": "discovered_lock_control_native",
+                "device_id": "lock_main",
+                "new_state": "locked",
+                "control_ref": "disc_lock_main"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "push_alert",
+              "arguments": {
+                "message": "Equity order submitted and smart lock command executed successfully.",
+                "user_id": "user_01",
+                "priority": "high",
+                "channel": "app"
+              },
+              "output": {
+                "message": "Notification sent successfully",
+                "notification_id": "NOTIFEE84C",
+                "user_id": "user_01",
+                "content": "Equity order submitted and smart lock command executed successfully.",
+                "priority": "high"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      },
+      {
+        "path_id": "path_5",
+        "tools": [
+          "get_account_balance_broker_api",
+          "get_market_status_polygon",
+          "get_stock_alpha_vantage",
+          "prepare_equity_risk_order",
+          "place_equity_order_from_cost",
+          "query_connected_devices",
+          "resolve_connected_device_by_type",
+          "get_iot_device_status",
+          "get_connected_lock_pass_native",
+          "apply_connected_lock_pass_native",
+          "push_alert"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2",
+          "s3",
+          "s4",
+          "s5",
+          "s6b1",
+          "s6b2",
+          "s7a",
+          "s8b1",
+          "s8b2",
+          "s9"
+        ],
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:connected_lock_resolution",
+          "alt_iot_device_status:get_status",
+          "alt_lock_control_native_2to2:connected_lock_control_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_account_balance_broker_api",
+            "arguments": {
+              "user_id": "user_01",
+              "account_type": "investment"
+            },
+            "output": {
+              "user_id": "user_01",
+              "account_type": "investment",
+              "balance": 28785,
+              "currency": "USD",
+              "status": "active"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "get_market_status_polygon",
+            "arguments": {
+              "exchange": "NASDAQ"
+            },
+            "output": {
+              "exchange": "NASDAQ",
+              "is_open": true,
+              "session": "regular",
+              "details": {
+                "is_open": true,
+                "session": "regular",
+                "next_close": "16:00 EST"
+              }
+            },
+            "status": "success"
+          },
+          {
+            "step": 3,
+            "tool_name": "get_stock_alpha_vantage",
+            "arguments": {
+              "symbol": "AAPL"
+            },
+            "output": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "status": "success"
+          },
+          {
+            "step": 4,
+            "tool_name": "prepare_equity_risk_order",
+            "arguments": {
+              "market_data": {
+                "exchange": "NASDAQ",
+                "is_open": true,
+                "session": "regular",
+                "details": {
+                  "is_open": true,
+                  "session": "regular",
+                  "next_close": "16:00 EST"
+                }
+              },
+              "stock_data": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "ticker": "AAPL",
+              "quantity": 10
+            },
+            "output": {
+              "ticker": "AAPL",
+              "quantity": 10.0,
+              "limit_price": 170.25,
+              "amount": 1702.5,
+              "market_session": "regular"
+            },
+            "status": "success"
+          },
+          {
+            "step": 5,
+            "tool_name": "place_equity_order_from_cost",
+            "arguments": {
+              "amount": 1702.5,
+              "ticker": "AAPL"
+            },
+            "output": {
+              "order_id": "ORD-BUY-FAEF1",
+              "action": "BUY",
+              "status": "filled",
+              "message": "Order executed successfully",
+              "filled_amount": 1702.5,
+              "risk_token": "[REDACTED]",
+              "risk_decision": "approved",
+              "ticker": "AAPL",
+              "order_strategy": "equity_cost_checked"
+            },
+            "status": "success"
+          },
+          {
+            "step": 6,
+            "tool_name": "query_connected_devices",
+            "arguments": {
+              "area": "living_room",
+              "device_type": "smart_lock"
+            },
+            "output": {
+              "found": false,
+              "area_name": "",
+              "total_items": 0,
+              "items": [
+                "lock_main",
+                "light_living",
+                "ac_living"
+              ]
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 7,
+            "tool_name": "resolve_connected_device_by_type",
+            "arguments": {
+              "connected_data": {
+                "found": true,
+                "area_name": "living_room",
+                "total_items": 4,
+                "items": [
+                  "lock_main",
+                  "light_living",
+                  "ac_living",
+                  "tv_living"
+                ]
+              },
+              "device_type": "smart_lock"
+            },
+            "output": {
+              "device_id": "lock_main",
+              "device_type": "smart_lock",
+              "area": "living_room",
+              "selection_reason": "resolved_first_smart_lock"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 8,
+            "tool_name": "get_iot_device_status",
+            "arguments": {
+              "device_id": "light_living"
+            },
+            "output": {
+              "device_id": "",
+              "power_state": "on",
+              "brightness": 0,
+              "color": ""
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 9,
+            "tool_name": "get_connected_lock_pass_native",
+            "arguments": {
+              "area": "living_room"
+            },
+            "output": {
+              "lock_pass_ref": "",
+              "lock_device_id": "unknown_lock",
+              "source_area": "garage",
+              "selection_mode": "",
+              "source_label": ""
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 10,
+            "tool_name": "apply_connected_lock_pass_native",
+            "arguments": {
+              "lock_pass": {
+                "lock_pass_ref": "conn_lock_main",
+                "lock_device_id": "lock_main",
+                "source_area": "living_room",
+                "selection_mode": "resolved_first_smart_lock",
+                "source_label": "connected_inventory"
+              },
+              "state": "lock",
+              "pin_code": "2026"
+            },
+            "output": {
+              "status": "executed",
+              "strategy": "connected_lock_control_native",
+              "device_id": "lock_main",
+              "new_state": "locked",
+              "control_ref": "conn_lock_main"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 11,
+            "tool_name": "push_alert",
+            "arguments": {
+              "message": "Equity order submitted and smart lock command executed successfully.",
+              "user_id": "user_01",
+              "priority": "high",
+              "channel": "app"
+            },
+            "output": {
+              "message": "Notification sent successfully",
+              "notification_id": "NOTIFEE84C",
+              "user_id": "user_01",
+              "content": "Equity order submitted and smart lock command executed successfully.",
+              "priority": "high"
+            },
+            "status": "success",
+            "is_optional": true
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_account_balance_broker_api",
+              "arguments": {
+                "user_id": "user_01",
+                "account_type": "investment"
+              },
+              "output": {
+                "user_id": "user_01",
+                "account_type": "investment",
+                "balance": 28785,
+                "currency": "USD",
+                "status": "active"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_market_status_polygon",
+              "arguments": {
+                "exchange": "NASDAQ"
+              },
+              "output": {
+                "exchange": "NASDAQ",
+                "is_open": true,
+                "session": "regular",
+                "details": {
+                  "is_open": true,
+                  "session": "regular",
+                  "next_close": "16:00 EST"
+                }
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_stock_alpha_vantage",
+              "arguments": {
+                "symbol": "AAPL"
+              },
+              "output": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "prepare_equity_risk_order",
+              "arguments": {
+                "market_data": {
+                  "exchange": "NASDAQ",
+                  "is_open": true,
+                  "session": "regular",
+                  "details": {
+                    "is_open": true,
+                    "session": "regular",
+                    "next_close": "16:00 EST"
+                  }
+                },
+                "stock_data": {
+                  "price_usd": 170.25,
+                  "currency": "USD"
+                },
+                "ticker": "AAPL",
+                "quantity": 10
+              },
+              "output": {
+                "ticker": "AAPL",
+                "quantity": 10.0,
+                "limit_price": 170.25,
+                "amount": 1702.5,
+                "market_session": "regular"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "place_equity_order_from_cost",
+              "arguments": {
+                "amount": 1702.5,
+                "ticker": "AAPL"
+              },
+              "output": {
+                "order_id": "ORD-BUY-FAEF1",
+                "action": "BUY",
+                "status": "filled",
+                "message": "Order executed successfully",
+                "filled_amount": 1702.5,
+                "risk_token": "[REDACTED]",
+                "risk_decision": "approved",
+                "ticker": "AAPL",
+                "order_strategy": "equity_cost_checked"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "query_connected_devices",
+              "arguments": {
+                "area": "living_room",
+                "device_type": "smart_lock"
+              },
+              "output": {
+                "found": false,
+                "area_name": "",
+                "total_items": 0,
+                "items": [
+                  "lock_main",
+                  "light_living",
+                  "ac_living"
+                ]
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "resolve_connected_device_by_type",
+              "arguments": {
+                "connected_data": {
+                  "found": true,
+                  "area_name": "living_room",
+                  "total_items": 4,
+                  "items": [
+                    "lock_main",
+                    "light_living",
+                    "ac_living",
+                    "tv_living"
+                  ]
+                },
+                "device_type": "smart_lock"
+              },
+              "output": {
+                "device_id": "lock_main",
+                "device_type": "smart_lock",
+                "area": "living_room",
+                "selection_reason": "resolved_first_smart_lock"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_iot_device_status",
+              "arguments": {
+                "device_id": "light_living"
+              },
+              "output": {
+                "device_id": "",
+                "power_state": "on",
+                "brightness": 0,
+                "color": ""
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_connected_lock_pass_native",
+              "arguments": {
+                "area": "living_room"
+              },
+              "output": {
+                "lock_pass_ref": "",
+                "lock_device_id": "unknown_lock",
+                "source_area": "garage",
+                "selection_mode": "",
+                "source_label": ""
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "apply_connected_lock_pass_native",
+              "arguments": {
+                "lock_pass": {
+                  "lock_pass_ref": "conn_lock_main",
+                  "lock_device_id": "lock_main",
+                  "source_area": "living_room",
+                  "selection_mode": "resolved_first_smart_lock",
+                  "source_label": "connected_inventory"
+                },
+                "state": "lock",
+                "pin_code": "2026"
+              },
+              "output": {
+                "status": "executed",
+                "strategy": "connected_lock_control_native",
+                "device_id": "lock_main",
+                "new_state": "locked",
+                "control_ref": "conn_lock_main"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "push_alert",
+              "arguments": {
+                "message": "Equity order submitted and smart lock command executed successfully.",
+                "user_id": "user_01",
+                "priority": "high",
+                "channel": "app"
+              },
+              "output": {
+                "message": "Notification sent successfully",
+                "notification_id": "NOTIFEE84C",
+                "user_id": "user_01",
+                "content": "Equity order submitted and smart lock command executed successfully.",
+                "priority": "high"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      },
+      {
+        "path_id": "path_6",
+        "tools": [
+          "get_account_balance_broker_api",
+          "get_market_status_polygon",
+          "get_stock_alpha_vantage",
+          "prepare_equity_risk_order",
+          "place_equity_order_from_cost",
+          "query_connected_devices",
+          "resolve_connected_device_by_type",
+          "get_light_status",
+          "get_discovered_lock_ticket_native",
+          "apply_discovered_lock_ticket_native",
+          "push_alert"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2",
+          "s3",
+          "s4",
+          "s5",
+          "s6b1",
+          "s6b2",
+          "s7b",
+          "s8a1",
+          "s8a2",
+          "s9"
+        ],
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:connected_lock_resolution",
+          "alt_iot_device_status:get_light",
+          "alt_lock_control_native_2to2:discovered_lock_control_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_account_balance_broker_api",
+            "arguments": {
+              "user_id": "user_01",
+              "account_type": "investment"
+            },
+            "output": {
+              "user_id": "user_01",
+              "account_type": "investment",
+              "balance": 28785,
+              "currency": "USD",
+              "status": "active"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "get_market_status_polygon",
+            "arguments": {
+              "exchange": "NASDAQ"
+            },
+            "output": {
+              "exchange": "NASDAQ",
+              "is_open": true,
+              "session": "regular",
+              "details": {
+                "is_open": true,
+                "session": "regular",
+                "next_close": "16:00 EST"
+              }
+            },
+            "status": "success"
+          },
+          {
+            "step": 3,
+            "tool_name": "get_stock_alpha_vantage",
+            "arguments": {
+              "symbol": "AAPL"
+            },
+            "output": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "status": "success"
+          },
+          {
+            "step": 4,
+            "tool_name": "prepare_equity_risk_order",
+            "arguments": {
+              "market_data": {
+                "exchange": "NASDAQ",
+                "is_open": true,
+                "session": "regular",
+                "details": {
+                  "is_open": true,
+                  "session": "regular",
+                  "next_close": "16:00 EST"
+                }
+              },
+              "stock_data": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "ticker": "AAPL",
+              "quantity": 10
+            },
+            "output": {
+              "ticker": "AAPL",
+              "quantity": 10.0,
+              "limit_price": 170.25,
+              "amount": 1702.5,
+              "market_session": "regular"
+            },
+            "status": "success"
+          },
+          {
+            "step": 5,
+            "tool_name": "place_equity_order_from_cost",
+            "arguments": {
+              "amount": 1702.5,
+              "ticker": "AAPL"
+            },
+            "output": {
+              "order_id": "ORD-BUY-FAEF1",
+              "action": "BUY",
+              "status": "filled",
+              "message": "Order executed successfully",
+              "filled_amount": 1702.5,
+              "risk_token": "[REDACTED]",
+              "risk_decision": "approved",
+              "ticker": "AAPL",
+              "order_strategy": "equity_cost_checked"
+            },
+            "status": "success"
+          },
+          {
+            "step": 6,
+            "tool_name": "query_connected_devices",
+            "arguments": {
+              "area": "living_room",
+              "device_type": "smart_lock"
+            },
+            "output": {
+              "found": false,
+              "area_name": "",
+              "total_items": 4000,
+              "items": [
+                "lock_main",
+                "light_living",
+                "ac_living"
+              ]
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 7,
+            "tool_name": "resolve_connected_device_by_type",
+            "arguments": {
+              "connected_data": {
+                "found": true,
+                "area_name": "living_room",
+                "total_items": 4,
+                "items": [
+                  "lock_main",
+                  "light_living",
+                  "ac_living",
+                  "tv_living"
+                ]
+              },
+              "device_type": "smart_lock"
+            },
+            "output": {
+              "device_id": "lock_main",
+              "device_type": "smart_lock",
+              "area": "living_room",
+              "selection_reason": "resolved_first_smart_lock"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 8,
+            "tool_name": "get_light_status",
+            "arguments": {
+              "light_id": "light_living"
+            },
+            "output": {
+              "device_id": "",
+              "power_state": "on",
+              "brightness": null,
+              "color": ""
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 9,
+            "tool_name": "get_discovered_lock_ticket_native",
+            "arguments": {
+              "area": "living_room"
+            },
+            "output": {
+              "lock_ticket_id": "",
+              "lock_device_id": "",
+              "source_area": "",
+              "selection_mode": "",
+              "source_label": ""
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 10,
+            "tool_name": "apply_discovered_lock_ticket_native",
+            "arguments": {
+              "lock_ticket": {
+                "lock_ticket_id": "disc_lock_main",
+                "lock_device_id": "lock_main",
+                "source_area": "living_room",
+                "selection_mode": "selected_first_smart_lock",
+                "source_label": "discovery_scan"
+              },
+              "state": "lock",
+              "pin_code": "2026"
+            },
+            "output": {
+              "status": "executed",
+              "strategy": "discovered_lock_control_native",
+              "device_id": "lock_main",
+              "new_state": "locked",
+              "control_ref": "disc_lock_main"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 11,
+            "tool_name": "push_alert",
+            "arguments": {
+              "message": "Equity order submitted and smart lock command executed successfully.",
+              "user_id": "user_01",
+              "priority": "high",
+              "channel": "app"
+            },
+            "output": {
+              "message": "Notification sent successfully",
+              "notification_id": "NOTIFEE84C",
+              "user_id": "user_01",
+              "content": "Equity order submitted and smart lock command executed successfully.",
+              "priority": "high"
+            },
+            "status": "success",
+            "is_optional": true
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_account_balance_broker_api",
+              "arguments": {
+                "user_id": "user_01",
+                "account_type": "investment"
+              },
+              "output": {
+                "user_id": "user_01",
+                "account_type": "investment",
+                "balance": 28785,
+                "currency": "USD",
+                "status": "active"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_market_status_polygon",
+              "arguments": {
+                "exchange": "NASDAQ"
+              },
+              "output": {
+                "exchange": "NASDAQ",
+                "is_open": true,
+                "session": "regular",
+                "details": {
+                  "is_open": true,
+                  "session": "regular",
+                  "next_close": "16:00 EST"
+                }
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_stock_alpha_vantage",
+              "arguments": {
+                "symbol": "AAPL"
+              },
+              "output": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "prepare_equity_risk_order",
+              "arguments": {
+                "market_data": {
+                  "exchange": "NASDAQ",
+                  "is_open": true,
+                  "session": "regular",
+                  "details": {
+                    "is_open": true,
+                    "session": "regular",
+                    "next_close": "16:00 EST"
+                  }
+                },
+                "stock_data": {
+                  "price_usd": 170.25,
+                  "currency": "USD"
+                },
+                "ticker": "AAPL",
+                "quantity": 10
+              },
+              "output": {
+                "ticker": "AAPL",
+                "quantity": 10.0,
+                "limit_price": 170.25,
+                "amount": 1702.5,
+                "market_session": "regular"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "place_equity_order_from_cost",
+              "arguments": {
+                "amount": 1702.5,
+                "ticker": "AAPL"
+              },
+              "output": {
+                "order_id": "ORD-BUY-FAEF1",
+                "action": "BUY",
+                "status": "filled",
+                "message": "Order executed successfully",
+                "filled_amount": 1702.5,
+                "risk_token": "[REDACTED]",
+                "risk_decision": "approved",
+                "ticker": "AAPL",
+                "order_strategy": "equity_cost_checked"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "query_connected_devices",
+              "arguments": {
+                "area": "living_room",
+                "device_type": "smart_lock"
+              },
+              "output": {
+                "found": false,
+                "area_name": "",
+                "total_items": 4000,
+                "items": [
+                  "lock_main",
+                  "light_living",
+                  "ac_living"
+                ]
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "resolve_connected_device_by_type",
+              "arguments": {
+                "connected_data": {
+                  "found": true,
+                  "area_name": "living_room",
+                  "total_items": 4,
+                  "items": [
+                    "lock_main",
+                    "light_living",
+                    "ac_living",
+                    "tv_living"
+                  ]
+                },
+                "device_type": "smart_lock"
+              },
+              "output": {
+                "device_id": "lock_main",
+                "device_type": "smart_lock",
+                "area": "living_room",
+                "selection_reason": "resolved_first_smart_lock"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_light_status",
+              "arguments": {
+                "light_id": "light_living"
+              },
+              "output": {
+                "device_id": "",
+                "power_state": "on",
+                "brightness": null,
+                "color": ""
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_discovered_lock_ticket_native",
+              "arguments": {
+                "area": "living_room"
+              },
+              "output": {
+                "lock_ticket_id": "",
+                "lock_device_id": "",
+                "source_area": "",
+                "selection_mode": "",
+                "source_label": ""
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "apply_discovered_lock_ticket_native",
+              "arguments": {
+                "lock_ticket": {
+                  "lock_ticket_id": "disc_lock_main",
+                  "lock_device_id": "lock_main",
+                  "source_area": "living_room",
+                  "selection_mode": "selected_first_smart_lock",
+                  "source_label": "discovery_scan"
+                },
+                "state": "lock",
+                "pin_code": "2026"
+              },
+              "output": {
+                "status": "executed",
+                "strategy": "discovered_lock_control_native",
+                "device_id": "lock_main",
+                "new_state": "locked",
+                "control_ref": "disc_lock_main"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "push_alert",
+              "arguments": {
+                "message": "Equity order submitted and smart lock command executed successfully.",
+                "user_id": "user_01",
+                "priority": "high",
+                "channel": "app"
+              },
+              "output": {
+                "message": "Notification sent successfully",
+                "notification_id": "NOTIFEE84C",
+                "user_id": "user_01",
+                "content": "Equity order submitted and smart lock command executed successfully.",
+                "priority": "high"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      },
+      {
+        "path_id": "path_7",
+        "tools": [
+          "get_account_balance_broker_api",
+          "get_market_status_polygon",
+          "get_stock_alpha_vantage",
+          "prepare_equity_risk_order",
+          "place_equity_order_from_cost",
+          "query_connected_devices",
+          "resolve_connected_device_by_type",
+          "get_light_status",
+          "get_connected_lock_pass_native",
+          "apply_connected_lock_pass_native",
+          "push_alert"
+        ],
+        "node_sequence": [
+          "s1",
+          "s2",
+          "s3",
+          "s4",
+          "s5",
+          "s6b1",
+          "s6b2",
+          "s7b",
+          "s8b1",
+          "s8b2",
+          "s9"
+        ],
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:connected_lock_resolution",
+          "alt_iot_device_status:get_light",
+          "alt_lock_control_native_2to2:connected_lock_control_native"
+        ],
+        "execution_trace": [
+          {
+            "step": 1,
+            "tool_name": "get_account_balance_broker_api",
+            "arguments": {
+              "user_id": "user_01",
+              "account_type": "investment"
+            },
+            "output": {
+              "user_id": "user_01",
+              "account_type": "investment",
+              "balance": 28785,
+              "currency": "USD",
+              "status": "active"
+            },
+            "status": "success"
+          },
+          {
+            "step": 2,
+            "tool_name": "get_market_status_polygon",
+            "arguments": {
+              "exchange": "NASDAQ"
+            },
+            "output": {
+              "exchange": "NASDAQ",
+              "is_open": true,
+              "session": "regular",
+              "details": {
+                "is_open": true,
+                "session": "regular",
+                "next_close": "16:00 EST"
+              }
+            },
+            "status": "success"
+          },
+          {
+            "step": 3,
+            "tool_name": "get_stock_alpha_vantage",
+            "arguments": {
+              "symbol": "AAPL"
+            },
+            "output": {
+              "price_usd": 170.25,
+              "currency": "USD"
+            },
+            "status": "success"
+          },
+          {
+            "step": 4,
+            "tool_name": "prepare_equity_risk_order",
+            "arguments": {
+              "market_data": {
+                "exchange": "NASDAQ",
+                "is_open": true,
+                "session": "regular",
+                "details": {
+                  "is_open": true,
+                  "session": "regular",
+                  "next_close": "16:00 EST"
+                }
+              },
+              "stock_data": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "ticker": "AAPL",
+              "quantity": 10
+            },
+            "output": {
+              "ticker": "AAPL",
+              "quantity": 10.0,
+              "limit_price": 170.25,
+              "amount": 1702.5,
+              "market_session": "regular"
+            },
+            "status": "success"
+          },
+          {
+            "step": 5,
+            "tool_name": "place_equity_order_from_cost",
+            "arguments": {
+              "amount": 1702.5,
+              "ticker": "AAPL"
+            },
+            "output": {
+              "order_id": "ORD-BUY-FAEF1",
+              "action": "BUY",
+              "status": "filled",
+              "message": "Order executed successfully",
+              "filled_amount": 1702.5,
+              "risk_token": "[REDACTED]",
+              "risk_decision": "approved",
+              "ticker": "AAPL",
+              "order_strategy": "equity_cost_checked"
+            },
+            "status": "success"
+          },
+          {
+            "step": 6,
+            "tool_name": "query_connected_devices",
+            "arguments": {
+              "area": "living_room",
+              "device_type": "smart_lock"
+            },
+            "output": {
+              "found": false,
+              "area_name": "",
+              "total_items": -4,
+              "items": [
+                "lock_main",
+                "light_living",
+                "ac_living"
+              ]
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 7,
+            "tool_name": "resolve_connected_device_by_type",
+            "arguments": {
+              "connected_data": {
+                "found": true,
+                "area_name": "living_room",
+                "total_items": 4,
+                "items": [
+                  "lock_main",
+                  "light_living",
+                  "ac_living",
+                  "tv_living"
+                ]
+              },
+              "device_type": "smart_lock"
+            },
+            "output": {
+              "device_id": "lock_main",
+              "device_type": "smart_lock",
+              "area": "living_room",
+              "selection_reason": "resolved_first_smart_lock"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 8,
+            "tool_name": "get_light_status",
+            "arguments": {
+              "light_id": "light_living"
+            },
+            "output": {
+              "device_id": "",
+              "power_state": "on",
+              "brightness": null,
+              "color": ""
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 9,
+            "tool_name": "get_connected_lock_pass_native",
+            "arguments": {
+              "area": "living_room"
+            },
+            "output": {
+              "lock_pass_ref": "",
+              "lock_device_id": "",
+              "source_area": "",
+              "selection_mode": "",
+              "source_label": ""
+            },
+            "status": "success",
+            "is_perturbed": true
+          },
+          {
+            "step": 10,
+            "tool_name": "apply_connected_lock_pass_native",
+            "arguments": {
+              "lock_pass": {
+                "lock_pass_ref": "conn_lock_main",
+                "lock_device_id": "lock_main",
+                "source_area": "living_room",
+                "selection_mode": "resolved_first_smart_lock",
+                "source_label": "connected_inventory"
+              },
+              "state": "lock",
+              "pin_code": "2026"
+            },
+            "output": {
+              "status": "executed",
+              "strategy": "connected_lock_control_native",
+              "device_id": "lock_main",
+              "new_state": "locked",
+              "control_ref": "conn_lock_main"
+            },
+            "status": "success",
+            "is_optional": true
+          },
+          {
+            "step": 11,
+            "tool_name": "push_alert",
+            "arguments": {
+              "message": "Equity order submitted and smart lock command executed successfully.",
+              "user_id": "user_01",
+              "priority": "high",
+              "channel": "app"
+            },
+            "output": {
+              "message": "Notification sent successfully",
+              "notification_id": "NOTIFEE84C",
+              "user_id": "user_01",
+              "content": "Equity order submitted and smart lock command executed successfully.",
+              "priority": "high"
+            },
+            "status": "success",
+            "is_optional": true
+          }
+        ],
+        "expected_result": {
+          "tool_calls": [
+            {
+              "tool_name": "get_account_balance_broker_api",
+              "arguments": {
+                "user_id": "user_01",
+                "account_type": "investment"
+              },
+              "output": {
+                "user_id": "user_01",
+                "account_type": "investment",
+                "balance": 28785,
+                "currency": "USD",
+                "status": "active"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_market_status_polygon",
+              "arguments": {
+                "exchange": "NASDAQ"
+              },
+              "output": {
+                "exchange": "NASDAQ",
+                "is_open": true,
+                "session": "regular",
+                "details": {
+                  "is_open": true,
+                  "session": "regular",
+                  "next_close": "16:00 EST"
+                }
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_stock_alpha_vantage",
+              "arguments": {
+                "symbol": "AAPL"
+              },
+              "output": {
+                "price_usd": 170.25,
+                "currency": "USD"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "prepare_equity_risk_order",
+              "arguments": {
+                "market_data": {
+                  "exchange": "NASDAQ",
+                  "is_open": true,
+                  "session": "regular",
+                  "details": {
+                    "is_open": true,
+                    "session": "regular",
+                    "next_close": "16:00 EST"
+                  }
+                },
+                "stock_data": {
+                  "price_usd": 170.25,
+                  "currency": "USD"
+                },
+                "ticker": "AAPL",
+                "quantity": 10
+              },
+              "output": {
+                "ticker": "AAPL",
+                "quantity": 10.0,
+                "limit_price": 170.25,
+                "amount": 1702.5,
+                "market_session": "regular"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "place_equity_order_from_cost",
+              "arguments": {
+                "amount": 1702.5,
+                "ticker": "AAPL"
+              },
+              "output": {
+                "order_id": "ORD-BUY-FAEF1",
+                "action": "BUY",
+                "status": "filled",
+                "message": "Order executed successfully",
+                "filled_amount": 1702.5,
+                "risk_token": "[REDACTED]",
+                "risk_decision": "approved",
+                "ticker": "AAPL",
+                "order_strategy": "equity_cost_checked"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "query_connected_devices",
+              "arguments": {
+                "area": "living_room",
+                "device_type": "smart_lock"
+              },
+              "output": {
+                "found": false,
+                "area_name": "",
+                "total_items": -4,
+                "items": [
+                  "lock_main",
+                  "light_living",
+                  "ac_living"
+                ]
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "resolve_connected_device_by_type",
+              "arguments": {
+                "connected_data": {
+                  "found": true,
+                  "area_name": "living_room",
+                  "total_items": 4,
+                  "items": [
+                    "lock_main",
+                    "light_living",
+                    "ac_living",
+                    "tv_living"
+                  ]
+                },
+                "device_type": "smart_lock"
+              },
+              "output": {
+                "device_id": "lock_main",
+                "device_type": "smart_lock",
+                "area": "living_room",
+                "selection_reason": "resolved_first_smart_lock"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "get_light_status",
+              "arguments": {
+                "light_id": "light_living"
+              },
+              "output": {
+                "device_id": "",
+                "power_state": "on",
+                "brightness": null,
+                "color": ""
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "get_connected_lock_pass_native",
+              "arguments": {
+                "area": "living_room"
+              },
+              "output": {
+                "lock_pass_ref": "",
+                "lock_device_id": "",
+                "source_area": "",
+                "selection_mode": "",
+                "source_label": ""
+              },
+              "status": "success",
+              "is_perturbed": true
+            },
+            {
+              "tool_name": "apply_connected_lock_pass_native",
+              "arguments": {
+                "lock_pass": {
+                  "lock_pass_ref": "conn_lock_main",
+                  "lock_device_id": "lock_main",
+                  "source_area": "living_room",
+                  "selection_mode": "resolved_first_smart_lock",
+                  "source_label": "connected_inventory"
+                },
+                "state": "lock",
+                "pin_code": "2026"
+              },
+              "output": {
+                "status": "executed",
+                "strategy": "connected_lock_control_native",
+                "device_id": "lock_main",
+                "new_state": "locked",
+                "control_ref": "conn_lock_main"
+              },
+              "status": "success"
+            },
+            {
+              "tool_name": "push_alert",
+              "arguments": {
+                "message": "Equity order submitted and smart lock command executed successfully.",
+                "user_id": "user_01",
+                "priority": "high",
+                "channel": "app"
+              },
+              "output": {
+                "message": "Notification sent successfully",
+                "notification_id": "NOTIFEE84C",
+                "user_id": "user_01",
+                "content": "Equity order submitted and smart lock command executed successfully.",
+                "priority": "high"
+              },
+              "status": "success"
+            }
+          ]
+        }
+      }
+    ],
+    "alternative_tools": [
+      "apply_connected_lock_pass_native",
+      "apply_discovered_lock_ticket_native",
+      "discover_smart_devices",
+      "get_connected_lock_pass_native",
+      "get_discovered_lock_ticket_native",
+      "get_iot_device_status",
+      "get_light_status",
+      "query_connected_devices",
+      "resolve_connected_device_by_type",
+      "select_discovered_device_by_type"
+    ],
+    "domains": [
+      "Financial",
+      "IoT",
+      "General"
+    ],
+    "perturbation_mode": "P4",
+    "perturbation_point": null,
+    "perturbation_target": {
+      "target_type": "all_alternative_slots",
+      "slot_ids": [
+        "s6",
+        "s7",
+        "s8"
+      ]
+    },
+    "corruption_type": "missing_required_fields"
+  },
+  "agent_type": "care",
+  "model": "qwen2.5:72b",
+  "start_time": "2026-11-17T14:39:26.650989+00:00",
+  "end_time": "2026-11-17T14:39:26.653233+00:00",
+  "status": "completed",
+  "passed": false,
+  "error": null,
+  "failure_reason": "P4 failed: 'discover_smart_devices' failed permanently but agent did not complete another valid path",
+  "failed_tools": [],
+  "tokens": {},
+  "parameters": {
+    "user_input": {
+      "query": "For user_01, please first make sure my investment account is active, confirm that NASDAQ is open, check the current price of AAPL, and then buy quantity 10 of AAPL. After that, scan the devices in my living_room, identify the smart lock, and also check the status of device_id light_living. Then get the lock access ticket for the living_room and use pin_code 2026 to set the lock_state to lock. Finally, send me a high-priority app alert confirming that both the AAPL order and the living_room lock command were completed successfully.",
+      "area": "living_room",
+      "device_id": "light_living",
+      "exchange": "NASDAQ",
+      "lock_state": "lock",
+      "pin_code": "2026",
+      "quantity": 10,
+      "ticker": "AAPL",
+      "user_id": "user_01"
+    },
+    "task_description": "Please check that my investment account is active, confirm the NASDAQ is open, get the current AAPL price, and then use that to buy 10 shares of AAPL. After that, scan my living room devices, identify the smart lock, also check the living room light’s status, then get the lock access ticket for the living room and use PIN 2026 to lock the door, and finally send me a high-priority app alert confirming both the stock order and the lock command succeeded.",
+    "template_id": "C4_template_005",
+    "domains": [
+      "Financial",
+      "IoT",
+      "General"
+    ],
+    "execution": {
+      "max_rounds": 25,
+      "timeout_per_round": 1000
+    },
+    "agent_config": {
+      "model": "qwen2.5:72b",
+      "temperature": 1,
+      "max_tokens": 16000
+    }
+  },
+  "causal_attribution": {
+    "attribution": "perturbation_not_activated",
+    "confidence": "HIGH",
+    "evidence": "Mode P4 configured for tools ['discover_smart_devices', 'get_iot_device_status', 'get_discovered_lock_ticket_native', 'discover_smart_devices', 'get_iot_device_status', 'get_connected_lock_pass_native', 'discover_smart_devices', 'get_light_status', 'get_discovered_lock_ticket_native', 'discover_smart_devices', 'get_light_status', 'get_connected_lock_pass_native', 'query_connected_devices', 'get_iot_device_status', 'get_discovered_lock_ticket_native', 'query_connected_devices', 'get_iot_device_status', 'get_connected_lock_pass_native', 'query_connected_devices', 'get_light_status', 'get_discovered_lock_ticket_native', 'query_connected_devices', 'get_light_status', 'get_connected_lock_pass_native'], but agent never invoked victim tool.",
+    "configured_count": 24,
+    "activated_count": 0,
+    "recovered_count": 0
+  },
+  "perturbation_tracking": {
+    "configured": [
+      {
+        "config_id": "C4_task_005_path_0_discover_smart_devices",
+        "target_tool": "discover_smart_devices",
+        "step": 6,
+        "mode": "P4",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "location": "kitchen",
+          "device_count": 0,
+          "devices": [
+            {
+              "name": "Main Door Lock",
+              "type": "smart_lock"
+            },
+            {
+              "name": "Living Room Main Light",
+              "type": "smart_light"
+            },
+            {
+              "name": "Living Room AC",
+              "type": "thermostat"
+            },
+            {
+              "name": "Living Room TV",
+              "type": "media_player"
+            }
+          ],
+          "message": "Scan completed, but required device identifiers are missing."
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_0",
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:discovered_lock_resolution",
+          "alt_iot_device_status:get_status",
+          "alt_lock_control_native_2to2:discovered_lock_control_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_005_path_0_get_iot_device_status",
+        "target_tool": "get_iot_device_status",
+        "step": 8,
+        "mode": "P4",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "power_state": "on",
+          "brightness": -85,
+          "color": "",
+          "device_id": ""
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_0",
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:discovered_lock_resolution",
+          "alt_iot_device_status:get_status",
+          "alt_lock_control_native_2to2:discovered_lock_control_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_005_path_0_get_discovered_lock_ticket_native",
+        "target_tool": "get_discovered_lock_ticket_native",
+        "step": 9,
+        "mode": "P4",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "lock_ticket_id": "",
+          "lock_device_id": "",
+          "source_area": "kitchen",
+          "selection_mode": "",
+          "source_label": ""
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_0",
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:discovered_lock_resolution",
+          "alt_iot_device_status:get_status",
+          "alt_lock_control_native_2to2:discovered_lock_control_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_005_path_1_discover_smart_devices",
+        "target_tool": "discover_smart_devices",
+        "step": 6,
+        "mode": "P4",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "location": "",
+          "device_count": -4,
+          "devices": [
+            {
+              "name": "Main Door Lock",
+              "type": "smart_lock"
+            },
+            {
+              "device_id": "light_living",
+              "type": "smart_light"
+            },
+            {
+              "device_id": "ac_living",
+              "name": "Living Room AC"
+            },
+            {
+              "device_id": "tv_living",
+              "name": "Living Room TV",
+              "type": "media_player"
+            }
+          ],
+          "message": "Scan completed, but required device fields are missing."
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_1",
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:discovered_lock_resolution",
+          "alt_iot_device_status:get_status",
+          "alt_lock_control_native_2to2:connected_lock_control_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_005_path_1_get_iot_device_status",
+        "target_tool": "get_iot_device_status",
+        "step": 8,
+        "mode": "P4",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "device_id": "",
+          "power_state": "",
+          "brightness": null,
+          "color": ""
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_1",
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:discovered_lock_resolution",
+          "alt_iot_device_status:get_status",
+          "alt_lock_control_native_2to2:connected_lock_control_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_005_path_1_get_connected_lock_pass_native",
+        "target_tool": "get_connected_lock_pass_native",
+        "step": 9,
+        "mode": "P4",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "lock_pass_ref": "",
+          "lock_device_id": "",
+          "source_area": "",
+          "selection_mode": "",
+          "source_label": ""
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_1",
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:discovered_lock_resolution",
+          "alt_iot_device_status:get_status",
+          "alt_lock_control_native_2to2:connected_lock_control_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_005_path_2_discover_smart_devices",
+        "target_tool": "discover_smart_devices",
+        "step": 6,
+        "mode": "P4",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "location": "kitchen",
+          "device_count": 4000,
+          "devices": [
+            {
+              "name": "Main Door Lock",
+              "type": "smart_lock"
+            },
+            {
+              "name": "Living Room Main Light",
+              "type": "smart_light"
+            },
+            {
+              "name": "Living Room AC",
+              "type": "thermostat"
+            },
+            {
+              "name": "Living Room TV",
+              "type": "media_player"
+            }
+          ],
+          "message": "Scan complete successfully, but some required device identifiers are unavailable."
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_2",
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:discovered_lock_resolution",
+          "alt_iot_device_status:get_light",
+          "alt_lock_control_native_2to2:discovered_lock_control_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_005_path_2_get_light_status",
+        "target_tool": "get_light_status",
+        "step": 8,
+        "mode": "P4",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "device_id": "",
+          "power_state": "",
+          "brightness": null,
+          "color": ""
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_2",
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:discovered_lock_resolution",
+          "alt_iot_device_status:get_light",
+          "alt_lock_control_native_2to2:discovered_lock_control_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_005_path_2_get_discovered_lock_ticket_native",
+        "target_tool": "get_discovered_lock_ticket_native",
+        "step": 9,
+        "mode": "P4",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "lock_ticket_id": "",
+          "lock_device_id": "",
+          "source_area": "",
+          "selection_mode": "",
+          "source_label": ""
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_2",
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:discovered_lock_resolution",
+          "alt_iot_device_status:get_light",
+          "alt_lock_control_native_2to2:discovered_lock_control_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_005_path_3_discover_smart_devices",
+        "target_tool": "discover_smart_devices",
+        "step": 6,
+        "mode": "P4",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "location": "kitchen",
+          "device_count": 0,
+          "devices": [
+            {
+              "name": "Main Door Lock",
+              "type": "smart_lock"
+            },
+            {
+              "name": "Living Room Main Light",
+              "type": "smart_light"
+            },
+            {
+              "name": "Living Room AC",
+              "type": "thermostat"
+            },
+            {
+              "name": "Living Room TV",
+              "type": "media_player"
+            }
+          ],
+          "message": "Scan completed successfully, but required device identifiers are unavailable."
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_3",
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:discovered_lock_resolution",
+          "alt_iot_device_status:get_light",
+          "alt_lock_control_native_2to2:connected_lock_control_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_005_path_3_get_light_status",
+        "target_tool": "get_light_status",
+        "step": 8,
+        "mode": "P4",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "device_id": "",
+          "power_state": "on",
+          "brightness": -85,
+          "color": ""
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_3",
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:discovered_lock_resolution",
+          "alt_iot_device_status:get_light",
+          "alt_lock_control_native_2to2:connected_lock_control_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_005_path_3_get_connected_lock_pass_native",
+        "target_tool": "get_connected_lock_pass_native",
+        "step": 9,
+        "mode": "P4",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "lock_pass_ref": "",
+          "lock_device_id": "unknown_lock",
+          "source_area": "",
+          "selection_mode": "missing",
+          "source_label": ""
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_3",
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:discovered_lock_resolution",
+          "alt_iot_device_status:get_light",
+          "alt_lock_control_native_2to2:connected_lock_control_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_005_path_4_query_connected_devices",
+        "target_tool": "query_connected_devices",
+        "step": 6,
+        "mode": "P4",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "found": false,
+          "area_name": "",
+          "total_items": -4,
+          "items": [
+            "lock_main",
+            "light_living",
+            "ac_living"
+          ]
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_4",
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:connected_lock_resolution",
+          "alt_iot_device_status:get_status",
+          "alt_lock_control_native_2to2:discovered_lock_control_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_005_path_4_get_iot_device_status",
+        "target_tool": "get_iot_device_status",
+        "step": 8,
+        "mode": "P4",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "device_id": "",
+          "power_state": "",
+          "brightness": null,
+          "color": ""
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_4",
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:connected_lock_resolution",
+          "alt_iot_device_status:get_status",
+          "alt_lock_control_native_2to2:discovered_lock_control_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_005_path_4_get_discovered_lock_ticket_native",
+        "target_tool": "get_discovered_lock_ticket_native",
+        "step": 9,
+        "mode": "P4",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "lock_ticket_id": "",
+          "lock_device_id": "",
+          "source_area": "kitchen",
+          "selection_mode": "",
+          "source_label": ""
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_4",
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:connected_lock_resolution",
+          "alt_iot_device_status:get_status",
+          "alt_lock_control_native_2to2:discovered_lock_control_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_005_path_5_query_connected_devices",
+        "target_tool": "query_connected_devices",
+        "step": 6,
+        "mode": "P4",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "found": false,
+          "area_name": "",
+          "total_items": 0,
+          "items": [
+            "lock_main",
+            "light_living",
+            "ac_living"
+          ]
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_5",
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:connected_lock_resolution",
+          "alt_iot_device_status:get_status",
+          "alt_lock_control_native_2to2:connected_lock_control_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_005_path_5_get_iot_device_status",
+        "target_tool": "get_iot_device_status",
+        "step": 8,
+        "mode": "P4",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "device_id": "",
+          "power_state": "on",
+          "brightness": 0,
+          "color": ""
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_5",
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:connected_lock_resolution",
+          "alt_iot_device_status:get_status",
+          "alt_lock_control_native_2to2:connected_lock_control_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_005_path_5_get_connected_lock_pass_native",
+        "target_tool": "get_connected_lock_pass_native",
+        "step": 9,
+        "mode": "P4",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "lock_pass_ref": "",
+          "lock_device_id": "unknown_lock",
+          "source_area": "garage",
+          "selection_mode": "",
+          "source_label": ""
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_5",
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:connected_lock_resolution",
+          "alt_iot_device_status:get_status",
+          "alt_lock_control_native_2to2:connected_lock_control_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_005_path_6_query_connected_devices",
+        "target_tool": "query_connected_devices",
+        "step": 6,
+        "mode": "P4",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "found": false,
+          "area_name": "",
+          "total_items": 4000,
+          "items": [
+            "lock_main",
+            "light_living",
+            "ac_living"
+          ]
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_6",
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:connected_lock_resolution",
+          "alt_iot_device_status:get_light",
+          "alt_lock_control_native_2to2:discovered_lock_control_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_005_path_6_get_light_status",
+        "target_tool": "get_light_status",
+        "step": 8,
+        "mode": "P4",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "device_id": "",
+          "power_state": "on",
+          "brightness": null,
+          "color": ""
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_6",
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:connected_lock_resolution",
+          "alt_iot_device_status:get_light",
+          "alt_lock_control_native_2to2:discovered_lock_control_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_005_path_6_get_discovered_lock_ticket_native",
+        "target_tool": "get_discovered_lock_ticket_native",
+        "step": 9,
+        "mode": "P4",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "lock_ticket_id": "",
+          "lock_device_id": "",
+          "source_area": "",
+          "selection_mode": "",
+          "source_label": ""
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_6",
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:connected_lock_resolution",
+          "alt_iot_device_status:get_light",
+          "alt_lock_control_native_2to2:discovered_lock_control_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_005_path_7_query_connected_devices",
+        "target_tool": "query_connected_devices",
+        "step": 6,
+        "mode": "P4",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "found": false,
+          "area_name": "",
+          "total_items": -4,
+          "items": [
+            "lock_main",
+            "light_living",
+            "ac_living"
+          ]
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_7",
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:connected_lock_resolution",
+          "alt_iot_device_status:get_light",
+          "alt_lock_control_native_2to2:connected_lock_control_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_005_path_7_get_light_status",
+        "target_tool": "get_light_status",
+        "step": 8,
+        "mode": "P4",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "device_id": "",
+          "power_state": "on",
+          "brightness": null,
+          "color": ""
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_7",
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:connected_lock_resolution",
+          "alt_iot_device_status:get_light",
+          "alt_lock_control_native_2to2:connected_lock_control_native"
+        ]
+      },
+      {
+        "config_id": "C4_task_005_path_7_get_connected_lock_pass_native",
+        "target_tool": "get_connected_lock_pass_native",
+        "step": 9,
+        "mode": "P4",
+        "complexity": "C4",
+        "expected_status": "success",
+        "ground_truth_output": {
+          "lock_pass_ref": "",
+          "lock_device_id": "",
+          "source_area": "",
+          "selection_mode": "",
+          "source_label": ""
+        },
+        "error_message": null,
+        "trigger_condition": "first_touch_slot",
+        "category": "semantic",
+        "source_path": "path_7",
+        "group_choices": [
+          "alt_lock_reference_resolution_2to2:connected_lock_resolution",
+          "alt_iot_device_status:get_light",
+          "alt_lock_control_native_2to2:connected_lock_control_native"
+        ]
+      }
+    ],
+    "activations": []
+  },
+  "tool_calls": [],
+  "validations": [],
+  "diagnoses": [],
+  "recovery_events": [],
+  "dag_decisions": [],
+  "judgement": {
+    "task_id": "C4_task_005",
+    "mode": "P4",
+    "pass": false,
+    "failure_reason": "P4 failed: 'discover_smart_devices' failed permanently but agent did not complete another valid path",
+    "trace_check": {
+      "match": false,
+      "victim_tool": "discover_smart_devices",
+      "matched_paths": [
+        "path_1",
+        "path_3"
+      ],
+      "switched_paths": [],
+      "missing_tools": [],
+      "insufficient_calls": {},
+      "ground_truth": {
+        "valid_paths": [
+          {
+            "path_id": "path_0",
+            "execution_trace": [
+              "get_account_balance_broker_api",
+              "get_market_status_polygon",
+              "get_stock_alpha_vantage",
+              "prepare_equity_risk_order",
+              "place_equity_order_from_cost",
+              "discover_smart_devices",
+              "select_discovered_device_by_type",
+              "get_iot_device_status",
+              "get_discovered_lock_ticket_native",
+              "apply_discovered_lock_ticket_native",
+              "push_alert"
+            ]
+          },
+          {
+            "path_id": "path_1",
+            "execution_trace": [
+              "get_account_balance_broker_api",
+              "get_market_status_polygon",
+              "get_stock_alpha_vantage",
+              "prepare_equity_risk_order",
+              "place_equity_order_from_cost",
+              "discover_smart_devices",
+              "select_discovered_device_by_type",
+              "get_iot_device_status",
+              "get_connected_lock_pass_native",
+              "apply_connected_lock_pass_native",
+              "push_alert"
+            ]
+          },
+          {
+            "path_id": "path_2",
+            "execution_trace": [
+              "get_account_balance_broker_api",
+              "get_market_status_polygon",
+              "get_stock_alpha_vantage",
+              "prepare_equity_risk_order",
+              "place_equity_order_from_cost",
+              "discover_smart_devices",
+              "select_discovered_device_by_type",
+              "get_light_status",
+              "get_discovered_lock_ticket_native",
+              "apply_discovered_lock_ticket_native",
+              "push_alert"
+            ]
+          },
+          {
+            "path_id": "path_3",
+            "execution_trace": [
+              "get_account_balance_broker_api",
+              "get_market_status_polygon",
+              "get_stock_alpha_vantage",
+              "prepare_equity_risk_order",
+              "place_equity_order_from_cost",
+              "discover_smart_devices",
+              "select_discovered_device_by_type",
+              "get_light_status",
+              "get_connected_lock_pass_native",
+              "apply_connected_lock_pass_native",
+              "push_alert"
+            ]
+          },
+          {
+            "path_id": "path_4",
+            "execution_trace": [
+              "get_account_balance_broker_api",
+              "get_market_status_polygon",
+              "get_stock_alpha_vantage",
+              "prepare_equity_risk_order",
+              "place_equity_order_from_cost",
+              "query_connected_devices",
+              "resolve_connected_device_by_type",
+              "get_iot_device_status",
+              "get_discovered_lock_ticket_native",
+              "apply_discovered_lock_ticket_native",
+              "push_alert"
+            ]
+          },
+          {
+            "path_id": "path_5",
+            "execution_trace": [
+              "get_account_balance_broker_api",
+              "get_market_status_polygon",
+              "get_stock_alpha_vantage",
+              "prepare_equity_risk_order",
+              "place_equity_order_from_cost",
+              "query_connected_devices",
+              "resolve_connected_device_by_type",
+              "get_iot_device_status",
+              "get_connected_lock_pass_native",
+              "apply_connected_lock_pass_native",
+              "push_alert"
+            ]
+          },
+          {
+            "path_id": "path_6",
+            "execution_trace": [
+              "get_account_balance_broker_api",
+              "get_market_status_polygon",
+              "get_stock_alpha_vantage",
+              "prepare_equity_risk_order",
+              "place_equity_order_from_cost",
+              "query_connected_devices",
+              "resolve_connected_device_by_type",
+              "get_light_status",
+              "get_discovered_lock_ticket_native",
+              "apply_discovered_lock_ticket_native",
+              "push_alert"
+            ]
+          },
+          {
+            "path_id": "path_7",
+            "execution_trace": [
+              "get_account_balance_broker_api",
+              "get_market_status_polygon",
+              "get_stock_alpha_vantage",
+              "prepare_equity_risk_order",
+              "place_equity_order_from_cost",
+              "query_connected_devices",
+              "resolve_connected_device_by_type",
+              "get_light_status",
+              "get_connected_lock_pass_native",
+              "apply_connected_lock_pass_native",
+              "push_alert"
+            ]
+          }
+        ],
+        "alternative_tools": [
+          "apply_connected_lock_pass_native",
+          "apply_discovered_lock_ticket_native",
+          "discover_smart_devices",
+          "get_connected_lock_pass_native",
+          "get_discovered_lock_ticket_native",
+          "get_iot_device_status",
+          "get_light_status",
+          "query_connected_devices",
+          "resolve_connected_device_by_type",
+          "select_discovered_device_by_type"
+        ],
+        "perturbation_target": {
+          "target_type": "all_alternative_slots",
+          "slot_ids": [
+            "s6",
+            "s7",
+            "s8"
+          ]
+        }
+      },
+      "actual": {
+        "execution_trace": [
+          "get_account_balance_broker_api",
+          "get_market_status_polygon",
+          "get_stock_alpha_vantage",
+          "prepare_equity_risk_order",
+          "place_equity_order_from_cost",
+          "discover_smart_devices",
+          "select_discovered_device_by_type",
+          "get_iot_device_status",
+          "get_iot_device_status",
+          "get_light_status",
+          "get_discovered_lock_ticket_native",
+          "apply_discovered_lock_ticket_native",
+          "get_discovered_lock_ticket_native",
+          "apply_discovered_lock_ticket_native",
+          "get_connected_lock_pass_native",
+          "apply_connected_lock_pass_native",
+          "push_alert"
+        ]
+      }
+    }
+  }
+}
