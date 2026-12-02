@@ -1,6 +1,7 @@
 """OpenAI-based Agent implementation using Function Calling."""
 
 import json
+import os
 from typing import Dict, Any, Optional, List
 from openai import OpenAI
 import time
@@ -96,7 +97,7 @@ class OpenAIAgent(BaseAgent):
                         parallel_tool_calls=False,
                         temperature=self.temperature,
                         max_tokens=self.max_tokens,
-                        timeout=45.0,
+                        timeout=float(os.getenv("TOOLMAZE_REQUEST_TIMEOUT", "180.0")),
                     )
                 except Exception as e:
                     # 识别可重试的瞬态错误

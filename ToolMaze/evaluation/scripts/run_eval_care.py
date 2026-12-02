@@ -83,6 +83,9 @@ class RotatingCompletions:
         for attempt in range(self.max_retries):
             client, key_idx = self.pool.get_client_and_wait()
             try:
+                effort = os.environ.get('TOOLMAZE_REASONING_EFFORT')
+                if effort and 'reasoning_effort' not in kwargs:
+                    kwargs['reasoning_effort'] = effort
                 return client.chat.completions.create(*args, **kwargs)
             except Exception as e:
                 last_error = e

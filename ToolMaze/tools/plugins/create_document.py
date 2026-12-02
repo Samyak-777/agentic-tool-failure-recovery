@@ -6,6 +6,8 @@ Category: Action
 Domain: General
 """
 
+from datetime import datetime, timezone
+
 TOOL_NAME = "create_document"
 
 
@@ -45,4 +47,5 @@ def execute(arguments, context) -> dict:
         "title": title,
         "content_length": len(content),
         "tags": tags if tags else [],
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
