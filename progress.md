@@ -327,3 +327,347 @@
   - Modes: $P_0$ = 80% (8/10), $P_1$ = 90% (9/10), $P_2$ = 30% (3/10), $P_3$ = 70% (7/10), $P_4$ = 30% (3/10).
 - [x] **Local Synchronization**:
   - Pulled `master_50_c3_c4_comparison.json`, run summaries, manifests, and failure summaries into local `ToolMaze/evaluation/experiment_records/`.
+
+## 2026-11-04 | Phase 7: Compute Infrastructure Upgrade (New Server 10.18.3.134)
+
+### Completed
+- [x] Secured server credentials safely in local `.env` (gitignored, zero hardcoding in scripts).
+- [x] Tested SSH handshake to `samyak@10.18.3.134` — connection verified and authenticated successfully.
+- [x] Benchmarked and audited system specifications:
+  - **GPU**: NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition (97,887 MiB / ~96 GB VRAM, Driver 580.178.04, CUDA 13.0). Currently idling at 8W / 49°C, 97.7 GB VRAM completely free.
+  - **CPU**: AMD Ryzen Threadripper 7970X 32-Cores / 64 Threads (up to 5.36 GHz max frequency).
+  - **RAM**: 125 GiB DDR5 (123 GiB available).
+  - **Disk**: 3.6 TB NVMe storage with 1.1 TB available.
+  - **OS/Kernel**: Ubuntu 24.04.4 LTS (Noble Numbat), Linux kernel 7.0.0-42-generic.
+  - **Network & Access**: Full outbound connectivity verified (Hugging Face HTTP 200). Sudo access confirmed for `samyak`.
+  - **Departmental Invariant**: Strictly preserve existing GPU drivers and departmental directories as requested.
+- [x] **Passwordless Campus LAN SSH Setup**:
+  - Configured ed25519 key authentication from `10.18.3.134` to `10.18.1.16` (0.32 ms ping).
+- [x] **Full Repository & Dataset Migration**:
+  - Rsynced `agentic-tool-failure-recovery` (1.1 GB, full git history, branches, evaluation results) to `/home/samyak/toolmaze_project/agentic-tool-failure-recovery`.
+  - Rsynced `ToolMaze` datasets, perturbed tasks, templates, and loaders (175 MB) to `/home/samyak/toolmaze_project/ToolMaze`.
+  - Rsynced all helper scripts, experiment runners, and API keys (`secrets/gemini_env`).
+- [x] **Python Virtual Environment (`toolmaze`)**:
+  - Initialized isolated Python 3.12 venv at `/home/samyak/toolmaze_project/envs/toolmaze`.
+  - Installed PyTorch, CUDA runtime, and dependencies (`pyyaml`, `pydantic`, `pydantic-settings`, `openai`, `anthropic`, `google-genai`, `aiohttp`, `tqdm`, `rich`, `pytest`, `paramiko`).
+- [x] **Ollama Daemon & Model Migration**:
+  - Installed Ollama 0.40.14 into `/usr/local/bin/ollama`.
+  - Configured `/etc/systemd/system/ollama.service.d/override.conf` with `OLLAMA_NUM_PARALLEL=4`, `OLLAMA_FLASH_ATTENTION=1`, and standard storage `/usr/share/ollama/.ollama/models`.
+  - Migrated 41 GB of local models from old server (`qwen2.5:32b`, `qwen2.5:14b`, `qwen3:8b`, `llama3.1:8b`, `llama3:latest`).
+  - Tested live generation on NVIDIA RTX PRO 6000 Blackwell GPU (`"Hello from Blackwell GPU world."`, 100% GPU VRAM residency).
+- [x] **Regression & Pipeline Verification**:
+  - Executed PyTest across all 7 CARE layers on the new server:
+    - `tests/test_full_care_pipeline.py`: **14/14 PASSED** (Layers 1, 4, 5, 6, 7, Closed-Loop Agent, prerequisite checks, argument validation).
+    - `tests/test_layers_2_and_3.py`: **8/8 PASSED** (Layer 2 diagnosis, Layer 3 ToolMemory & RecoveryController, Judge).
+    - **Total: 22/22 PASSED (100% pass rate)**.
+- [x] **Shell Environment Aliases**:
+  - Updated `/home/samyak/toolmaze_project/toolmaze_env.sh` and added `toolmaze` alias to `/home/samyak/.bashrc`.
+
+## 2026-11-04 | Phase 8: ToolMaze Model Downloading & Benchmark Expansion
+
+### Completed
+- [x] Evaluated model requirements from ToolMaze paper:
+  - Local models: Qwen 2.5 family (7B, 14B, 32B), LLaMA 3.1 family (8B), Mistral (7B), Gemma 2 (9B), DeepSeek R1 (14B), Qwen 2.5 Coder (32B).
+  - API models: GPT-4o/5.5, Gemini 1.5/3.0, Claude 3.5 Sonnet, DeepSeek V3/R1.
+- [x] Confirmed 5 models pre-migrated: `qwen2.5:32b`, `qwen2.5:14b`, `qwen3:8b`, `llama3.1:8b`, `llama3:latest`.
+- [x] Configured resilient background model download pipeline `/home/samyak/toolmaze_project/download_models.sh` with persistent logging.
+- [x] Actively streaming new model weights via Ollama on the server.
+- [x] **Tailscale Remote Access Deployed & Connected**:
+  - Deployed Tailscale daemon `tailscaled` on new server.
+  - Successfully authenticated node `aipctwo` with user `samyakborkar65@gmail.com`.
+  - Assigned static Tailscale IP: `100.93.140.19`.
+  - Remote access verified: accessible from any network outside the college LAN.
+
+- [x] **Qwen 2.5 (72B) End-to-End Pipeline Verified on College Workstation**:
+  - Model: qwen2.5:72b (47 GB weights, 72 Billion dense parameters)
+  - Memory Mode: Hybrid allocation (27.8 GB in Blackwell GDDR7 VRAM, remainder in 125 GB DDR5 system RAM)
+  - Fixed client timeout and data symlinks on server (TOOLMAZE_REQUEST_TIMEOUT=240.0).
+  - Successfully executed full multi-turn evaluation (C1_task_001): 6/6 tool execution turns completed with HTTP 200, 100% semantic validation pass, and final Judge result: **PASS (TSR = 100.00%)**.
+
+
+## 2026-11-05 | Phase 9: Frontier Benchmark Execution — Qwen 2.5 (72B) & Colibrì Investigation
+
+
+
+### Completed
+
+- [x] **Qwen 2.5 (72B) Master Benchmark Launched (Option 1: Hybrid Mode)**:
+
+  - Deployed `ToolMaze/evaluation/scripts/run_qwen72b_benchmark.py` on college server.
+
+  - Configured per-request timeout `TOOLMAZE_REQUEST_TIMEOUT=300.0s` for hybrid VRAM/RAM execution.
+
+  - Active runner launched via nohup in background (`PID 1304388`, logging to `qwen72b_benchmark.log`).
+
+  - Active stage: Category C1 (25 tasks across P0–P4), child evaluation PID 1304389.
+
+  - Telemetry logging to `evaluation/experiment_records/qwen72b_care_c1_25`.
+
+- [x] **Teammate Remote Access Framework (Tailscale Machine Sharing)**:
+
+  - Configured zero-port-forwarding remote connectivity protocol using Tailscale Node Sharing.
+
+  - Enables teammate to connect securely from home to `100.93.140.19` via SSH and VS Code Remote.
+
+- [x] **Colibrì (`JustVugg/colibri`) Comprehensive Analysis**:
+
+  - Investigated architecture, mathematical MoE sparsity, and 3-tier memory hierarchy (GDDR7 VRAM → DDR5 RAM → NVMe Direct I/O).
+
+  - Documented roadmap for running frontier 227 GB `Qwen3.5-397B-A17B` and 130 GB `MiniMax-M2.7` on workstation NVMe with OpenAI-compatible API.
+
+
+
+## 2026-11-05 20:45 IST | Phase 12: Qwen 2.5 72B Master Benchmark Progress Update
+
+
+
+### Execution Telemetry & Status
+
+- **Master Process**: `PID 1304388` running `evaluation/scripts/run_qwen72b_benchmark.py` continuously in background.
+
+- **Server Health**: Uptime 1 day 10 hours, 100% operational on `10.18.3.134` (and `100.93.140.19`).
+
+- **Ollama Engine**: `qwen2.5:72b` loaded in Option 1 Hybrid Mode (27,874 MiB GDDR7 VRAM + host DDR5 RAM).
+
+- **Stage 1 (Category C1, 25 tasks)**: **COMPLETED** (5h 13m duration).
+
+  - Telemetry: `evaluation/experiment_records/qwen72b_care_c1_25`.
+
+- **Stage 2 (Category C2, 25 tasks)**: **IN PROGRESS** (Active child PID 1633835).
+
+  - Progress: **21 / 25 tasks evaluated**.
+
+  - Current Performance: **16 PASS / 21 completed (76.2% TSR)**!
+
+  - Notable Recoveries: `C2_task_002` (5/5 PASS, 100%), `C2_task_003` (5/5 PASS, 100% including Layer 1 SOV exception leak catches on P3 and P4).
+
+  - Estimated Stage 2 completion: ~21:20 IST, followed by automatic transition to Stage 3 (Category C3).
+
+
+
+- [x] **Option 1 Interleaved Orchestrator Deployed (`PID 1760945`)**:
+
+  - Script: `ToolMaze/evaluation/scripts/run_interleaved_qwen72b.py`.
+
+  - Logging: `/home/samyak/toolmaze_project/qwen72b_interleaved.log`.
+
+  - Workflow: Supervised transition once Stage 2 CARE completes $	o$ runs C1 Baseline $	o$ runs C2 Baseline $	o$ compiles C1 & C2 side-by-side tables $	o$ pairs C3 CARE/Baseline and C4 CARE/Baseline.
+
+  - Comparison tool: `ToolMaze/evaluation/scripts/compare_qwen72b_care_vs_baseline.py`.
+
+
+
+## 2026-11-06 14:55 IST | Phase 12: Frontier Benchmark Overnight Progress — Qwen 2.5 (72B) CARE vs Baseline
+
+
+
+### Completed Milestones
+
+- [x] **Category C1 (Linear Chain — 25 Tasks)**:
+
+  - Baseline (72B): **4.0% TSR (1/25)** — collapsed across all failure modes (P1=0%, P2=0%, P3=0%, P4=0%).
+
+  - CARE (72B): **20.0% TSR (5/25)** — **5.0× improvement** (+40% on P1, +40% on P3).
+
+- [x] **Category C2 (Diamond / Parallel — 25 Tasks)**:
+
+  - Baseline (72B): **52.0% TSR (13/25)** (P0=60%, P1=60%, P2=60%, P3=40%, P4=40%).
+
+  - CARE (72B): **80.0% TSR (20/25)** (P0=80%, P1=100%, P2=60%, P3=80%, P4=80%).
+
+  - **CARE Delta: +28.0% absolute improvement**.
+
+  - **Implicit Semantic Recovery (P3 & P4): 80.0% vs 40.0% (2.0× higher recovery rate)**.
+
+- [x] **Category C3 (Multi-layered DAG — 25 Tasks)**:
+
+  - CARE (72B): **76.0% TSR (19/25)**!
+
+  - 100% on P0 (5/5), 100% on P1 (5/5), 100% on P2 (5/5), 40% on P3 (2/5), 40% on P4 (2/5).
+
+- [x] **Pipeline Continuity & Recovery**:
+
+  - College server rebooted at 13:26 IST (university scheduled maintenance cycle).
+
+  - Verified Ollama daemon operational on Blackwell GPU (17.4 GB VRAM resident).
+
+  - Deployed and launched `resume_interleaved_qwen72b.py` (`PID 123385`).
+
+  - Active Stage: Category C3 Baseline (`qwen72b_baseline_c3_25`), actively evaluating C3_task_001.
+
+
+## 2026-11-06 16:00 IST | Phase 13: GPU RAM Optimization to 100% VRAM & C1 Bug Resolution
+
+### Key Breakthroughs
+- [x] **Full 100% GPU VRAM Reallocation for Qwen 2.5 (72B)**:
+  - VRAM surged to 66.7 GB free on the NVIDIA RTX PRO 6000 Blackwell Max-Q (96GB).
+  - Identified that default context (32768 tokens) forced Ollama to allocate a 44 GB KV-cache (91 GB total memory footprint), causing 26% CPU offloading.
+  - Reconfigured `qwen2.5:72b` with `PARAMETER num_ctx 8192` via a custom Modelfile.
+  - Successfully allocated **100% of the 72B model directly in GPU VRAM** (57 GB VRAM footprint, **0% CPU offload**).
+  - Benchmarked inference latency: dropped from **320+ seconds** down to **0.5s – 6s per inference turn (52× speedup)**!
+- [x] **Root Cause Resolution for Low Category C1 Scores**:
+  - Uncovered two distinct root causes behind low C1 scores:
+    1. **Client Timeout (300s)**: High afternoon contention combined with CPU offload led to `Retrying request (retry 1 of 2)` and premature drops.
+    2. **Upstream Schema Bug (`create_document`)**: Tool implementation in `create_document.py` omitted the mandatory `timestamp` field defined in `action.yaml` output schema. The deterministic validation engine strictly rejected it, causing linear chain tasks to abort.
+  - **Fixes Applied**:
+    - Patched `create_document.py` locally and on server with `"timestamp": datetime.now(timezone.utc).isoformat()`.
+    - Increased `TOOLMAZE_REQUEST_TIMEOUT` to 600.0s.
+- [x] **Resumed Interleaved Runner (`PID 154109`)**:
+  - Script: `ToolMaze/evaluation/scripts/resume_interleaved_qwen72b.py`.
+  - Active Stage: Category C3 Baseline (`qwen72b_baseline_c3_25`).
+  - Running at full 100% GPU acceleration with zero offload.
+  - Workflow: C3 Baseline $\to$ C4 CARE $\to$ C4 Baseline $\to$ Re-evaluation of C1 CARE & Baseline (with `create_document` fix) $\to$ Master Comparison Compilation.
+
+## 2026-11-06 22:00 IST | Phase 14: Qwen 2.5 (72B) 100-Task Benchmark Fully Completed (CARE vs Baseline)
+
+### Milestone Achievement: Full Master Benchmark Completed across C1–C4
+The automated interleaved orchestrator (`resume_interleaved_qwen72b.py`) finished execution of all 8 evaluation stages on the college server at 21:00 IST. Consolidated telemetry has been written to `evaluation/experiment_records/master_qwen72b_full_comparison.json`.
+
+### Category-by-Category Telemetry (25 tasks / stage)
+1. **Category $\mathcal{C}_1$ (Linear Chain — 25 tasks)**:
+   - Baseline: **24.0% TSR (6/25)** ($P_0$=100%, $P_1$=20%, $P_2$=0%, $P_3$=0%, $P_4$=0%)
+   - CARE: **60.0% TSR (15/25)** ($P_0$=100%, $P_1$=100%, $P_2$=0%, $P_3$=100%, $P_4$=0%)
+   - **Gain**: **2.5× improvement (+36.0% delta)**. CARE achieved **100% (15/15)** of all mathematically recoverable tasks in linear topology.
+2. **Category $\mathcal{C}_2$ (Parallel Branches — 25 tasks)**:
+   - Baseline: **52.0% TSR (13/25)** ($P_0$=60%, $P_1$=60%, $P_2$=60%, $P_3$=40%, $P_4$=40%)
+   - CARE: **80.0% TSR (20/25)** ($P_0$=80%, $P_1$=100%, $P_2$=60%, $P_3$=80%, $P_4$=80%)
+   - **Gain**: **+28.0% delta**. Implicit recovery doubled (80% vs 40%).
+3. **Category $\mathcal{C}_3$ (Multi-layered DAG — 25 tasks)**:
+   - Baseline: **28.0% TSR (7/25)** ($P_0$=80%, $P_1$=40%, $P_2$=20%, $P_3$=0%, $P_4$=0%)
+   - CARE: **76.0% TSR (19/25)** ($P_0$=100%, $P_1$=100%, $P_2$=100%, $P_3$=40%, $P_4$=40%)
+   - **Gain**: **2.71× improvement (+48.0% delta)**. Perfect 100% on DAG topological rerouting ($P_2$) vs 20% Baseline.
+4. **Category $\mathcal{C}_4$ (Complex Mesh — 25 tasks)**:
+   - Baseline: **36.0% TSR (9/25)** ($P_0$=100%, $P_1$=40%, $P_2$=40%, $P_3$=0%, $P_4$=0%)
+   - CARE: **64.0% TSR (16/25)** ($P_0$=80%, $P_1$=100%, $P_2$=60%, $P_3$=40%, $P_4$=40%)
+   - **Gain**: **1.78× improvement (+28.0% delta)**. Baseline completely collapsed (0%) on implicit semantic faults.
+
+### Aggregate 100-Task Benchmark Results
+- **Overall TSR**: Baseline = **35.0% (35/100)** vs CARE = **70.0% (70/100)** (**2.0× / Exactly Double**).
+- **Perturbation Recovery Rate (PRR, 80 tasks)**: Baseline = **22.5% (18/80)** vs CARE = **65.0% (52/80)** (**2.89× improvement**).
+- **Implicit Semantic Fault Recovery ($P_3+P_4$, 40 tasks)**: Baseline = **10.0% (4/40)** vs CARE = **52.5% (21/40)** (**5.25× improvement**).
+
+## 2026-11-07 22:45 IST | Phase 15: Automated VRAM Watcher & 72B Background Trigger Deployed
+
+### Completed Actions
+- [x] **Engineered Master Interleaved Runner (`run_full_interleaved_qwen72b.py`)**:
+  - Clean, standalone sequential supervisor for Qwen 2.5 (72B) CARE vs Baseline across all 4 categories ($\mathcal{C}_1$–$\mathcal{C}_4$).
+  - Built-in schema validation fixes (`create_document` timestamp), per-turn timeout (`TOOLMAZE_REQUEST_TIMEOUT=600.0s`), and automatic consolidated telemetry reporting.
+- [x] **Engineered Lightweight VRAM Watcher (`vram_watcher_72b.py`)**:
+  - Autonomous background daemon monitoring NVIDIA RTX PRO 6000 Blackwell Max-Q (96GB).
+  - Target Trigger Threshold: **$\ge 57.0$ GB free VRAM** (ensuring 100% GPU VRAM residency with zero CPU offloading).
+  - Polling interval: **30 seconds** with a 2-check stability hysteresis window (60s sustained headroom).
+  - Actions on trigger:
+    1. Verifies Ollama daemon responsiveness.
+    2. Pre-warms `qwen2.5:72b` with `num_ctx: 8192` to lock in 57 GB VRAM allocation.
+    3. Spawns `run_full_interleaved_qwen72b.py` with logging to `/home/samyak/toolmaze_project/qwen72b_experiment_live.log`.
+    4. Continuously supervises process execution and logs final telemetry.
+- [x] **Deployed & Verified Live on Server (`PID 1211213`)**:
+  - Running detached under user `samyak` via `nohup`.
+  - Log file: `/home/samyak/toolmaze_project/vram_watcher.log`.
+  - Currently active and monitoring server load (13 concurrent compute jobs from other users, 15.7 GB free VRAM).
+
+## 2026-11-13 22:30 IST | Phase 16: Server Status & Autonomous VRAM Watcher Health Check
+
+### Infrastructure & Process Telemetry
+- **Server Health**:
+  - Host: `aipctwo` (`10.18.3.134` LAN / `100.93.140.19` Tailscale).
+  - Uptime: **7 days, 9 hours, 2 minutes** (100% continuous uptime since last maintenance restart).
+  - Load average: 3.74, 4.38, 4.87.
+- **Autonomous VRAM Watcher (`vram_watcher_72b.py`)**:
+  - Process ID: **`PID 1211213`**.
+  - Elapsed Runtime: **5 days, 23 hours, 45 minutes** of uninterrupted execution.
+  - Active log: `/home/samyak/toolmaze_project/vram_watcher.log`.
+  - Status: **HEALTHY & POLLING** (every 30 seconds).
+- **GPU Resource Utilization (`nvidia-smi`)**:
+  - GPU: NVIDIA RTX PRO 6000 Blackwell Max-Q (96GB GDDR7 Workstation Edition).
+  - GPU Core Utilization: **100%**, Temperature: 86°C.
+  - VRAM Consumption: **84.8 GB used / 96 GB total (12.2 GB free VRAM)**.
+  - Active Workstation Jobs:
+    1. `PID 3364134` (`mnv`): `HiCAR-NET` CVPR training (`a0_v2g_224.py`) — 28,792 MiB (~28.8 GB), running for 5h 35m.
+    2. `PID 3748013` (`mnv`): `PatchTST` traffic forecasting (`run_longExp.py`) — 53,850 MiB (~53.8 GB), launched ~25m ago.
+- **Trigger Readiness**:
+  - Target threshold: **$\ge 57.0$ GB Free VRAM** (required for 100% GPU VRAM residency of `qwen2.5:72b` with 8k context).
+  - Watcher is safely holding trigger until jobs finish and VRAM clears, preventing premature launch or slow CPU offloading.
+
+## 2026-11-13 22:50 IST | Phase 17: Full 4,000-Task Benchmark Suite Deployed & Wired to PatchTST Watcher
+
+### Architecture & Pipeline Overview
+- [x] **Engineered Master 4,000-Task Suite (`run_qwen72b_4000_suite.py`)**:
+  - Full-dataset evaluation across all 4 topological categories ($\mathcal{C}_1, \mathcal{C}_2, \mathcal{C}_3, \mathcal{C}_4$).
+  - Evaluates all 500 tasks per category across $P_0$–$P_4$ for both **CARE** and **Baseline** agents ($500 \times 4 \times 2 = \mathbf{4,000\text{ tasks}}$).
+  - Features:
+    - Model: `qwen2.5:72b` with `num_ctx 8192` (100% GPU VRAM residency).
+    - Sequential single-worker execution to prevent VRAM fragmentation.
+    - Automatic per-task checkpointing and state resumption (`--no-resume` omitted).
+    - Category-by-category snapshot saving + consolidated output to `evaluation/experiment_records/master_qwen72b_4000_full_comparison.json`.
+- [x] **Re-deployed VRAM Watcher with PatchTST Tracking (`PID 3804112`)**:
+  - Script: `/home/samyak/toolmaze_project/agentic-tool-failure-recovery/ToolMaze/evaluation/scripts/vram_watcher_72b.py`.
+  - Arguments: `--threshold-gb 57.0 --poll-interval 30 --consecutive-checks 2 --watch-pid 3748013 --exp-log /home/samyak/toolmaze_project/qwen72b_4000_live.log`.
+  - Directly tracks `PatchTST` (`PID 3748013`). The moment PatchTST terminates and releases its 53.85 GB VRAM:
+    1. Pre-warms `qwen2.5:72b` into 100% GPU VRAM.
+    2. Spawns `run_qwen72b_4000_suite.py` in background.
+    3. Streams live execution logs to `/home/samyak/toolmaze_project/qwen72b_4000_live.log`.
+
+
+## 2026-11-14 10:30 IST | Phase 18: Active Transition Daemon Deployed for 100% GPU Dual-Worker Benchmark
+
+### Executive Summary
+- **Overnight Trigger**: At 03:26:04 AM, `PatchTST` terminated. `vram_watcher_72b.py` automatically triggered `run_qwen72b_4000_suite.py` (`PID 4151066`).
+- **Concurrent Job Dynamics**: At 03:26:03 AM, `mnv`'s automated queue supervisor (`run_larger.py`) launched `TimeMixer` (`PID 4150142`, 43.16 GB VRAM). With `HiCAR-NET` (`PID 3364134`, 28.79 GB), available VRAM was 23.6 GB. Ollama dynamically loaded `qwen2.5:72b` in hybrid 59% CPU / 41% GPU mode with 1 worker to ensure progress continued overnight.
+- **Completed Progress**: Tasks 1 through 32 across all modes $P_0$–$P_4$ (160 evaluations) successfully saved to disk in `evaluation/experiment_records/qwen72b_care_c1_full/task_records/`.
+- **Full GPU & Dual-Worker Optimization**:
+  - Upgraded `ToolMaze/evaluation/scripts/run_qwen72b_4000_suite.py` to support configurable `--max-workers` (default: 2).
+  - Engineered and deployed `ToolMaze/evaluation/scripts/transition_to_dual_gpu.py` (`PID 491799`):
+    - Polls `PID 4150142` (`TimeMixer`) and GPU VRAM every 1 second.
+    - The split second `TimeMixer` terminates:
+      1. Terminates active 1-worker hybrid run.
+      2. Unloads hybrid weights (`ollama stop qwen2.5:72b`).
+      3. Verifies free VRAM $\ge 60$ GB.
+      4. Pre-warms `qwen2.5:72b` with 8k context, locking 100% GPU VRAM residency.
+      5. Launches `run_qwen72b_4000_suite.py --max-workers 2`, resuming from task 33.
+      6. Drops turn latency by 25×–50× and accelerates remaining 4,000 tasks completion to ~12–14 hours.
+
+
+## 2026-11-14 17:55 IST | Phase 20: Full Autonomous System Stability & Self-Healing Watchdog Deployed
+
+### Hardware Safety & High-Capacity Protection Safeguards
+- **Problem Statement**: Running dense 72B parameter models with 2 concurrent workers on 100% GPU VRAM residency at 300W peak power draw over a 20+ hour continuous evaluation suite creates risks of thermal throttling, silent network/socket deadlocks, process crashes, and disk exhaustion.
+- **Solution Deployed**: Engineered and launched `ToolMaze/evaluation/scripts/system_stability_watchdog.py` (`PID 1166567`):
+  1. **Anti-Freeze & Deadlock Protection**:
+     - Heartbeat monitoring on live execution logs and task record creation.
+     - If inactivity exceeds 10 minutes (600s), the watchdog detects the freeze, cleans hung subprocesses, resets/pre-warms Ollama, and resumes the run.
+  2. **Process Liveness & Auto-Crash Recovery**:
+     - If the benchmark process dies unexpectedly, the watchdog detects the absence within 15 seconds and automatically relaunches `run_qwen72b_4000_suite.py --max-workers 2`, resuming from the last completed task record without loss of data.
+  3. **GPU Thermal Protection**:
+     - GPU currently operating at 87°C (300W / 300W cap, 79% fan speed).
+     - Watchdog triggers thermal alerts at $\ge 88.0^\circ\text{C}$ and enforces a 15s cooling pause if temperature reaches $\ge 89.5^\circ\text{C}$ to prevent thermal emergency shutdowns.
+  4. **Ollama Service Health Monitor**:
+     - Pings Ollama HTTP API every 15s; re-prewarms `qwen2.5:72b` into 100% GPU VRAM residency if Ollama resets.
+  5. **Disk & RAM Headroom Monitor**:
+     - Host RAM: **104.2 GB available** (zero OOM risk).
+     - Disk: **14.7 GB available** (our entire 4,000-task suite requires < 200 MB, giving a 75× safety buffer). Watchdog automatically cleans historical logs if free disk falls below 5 GB.
+- **Live Watchdog Telemetry (`watchdog_telemetry.log`)**:
+  - `[HEALTH OK] GPU: 87°C (300W/300W) | VRAM: 82.7G/95.6G | Host RAM: 104.2GB Free | Disk: 14.7GB Free | Ollama: UP | Benchmark: 2 proc(s): [798322, 1017045] | Inactivity: 7s`.
+
+
+## 2026-11-15 18:50 IST | Phase 21: Full 4,000-Task Benchmark Completed on Qwen 2.5 (72B) across C1–C4
+
+### Executive Summary & Master Telemetry
+- **Total Scale**: Evaluated all 4,000 tasks (4 categories $\times$ 500 tasks $\times$ 2 agents = 4,000 tasks) side-by-side under identical seeds and perturbation injections.
+- **Hardware Residency**: 100% GPU VRAM residency (55.7 GB GDDR7) with 2 concurrent workers on NVIDIA RTX PRO 6000 Blackwell Max-Q (`aipctwo`).
+- **Master Telemetry File**: `evaluation/experiment_records/master_qwen72b_4000_full_comparison.json`.
+- **Primary Metrics**:
+  - **Overall TSR**: Baseline = **34.10%** (682/2000) vs CARE = **69.80%** (1396/2000) $\implies$ **+35.70% absolute gain (2.05× overall lift)**.
+  - **Overall PRR**: Baseline = **22.94%** (367/1600) vs CARE = **64.19%** (1027/1600) $\implies$ **+41.25% absolute gain (2.80× recovery lift)**.
+  - **Recovery Cost ($\text{RC}_{\text{calls}}$)**: Baseline = **1.61** vs CARE = **2.18** additional calls on recovered tasks.
+- **Complexity Breakdown**:
+  - $\mathcal{C}_1$ (Linear Chain): Baseline TSR = 25.8% (PRR 8.5%) vs CARE TSR = 44.4% (PRR 34.5%) (Solvable TSR: 74.0% vs 43.0%).
+  - $\mathcal{C}_2$ (Parallel Branches): Baseline TSR = 52.2% (PRR 45.5%) vs CARE TSR = 87.8% (PRR 85.5%).
+  - $\mathcal{C}_3$ (Multi-layered DAG): Baseline TSR = 30.6% (PRR 19.0%) vs CARE TSR = 78.0% (PRR 73.8%) — **3.88× PRR lift**.
+  - $\mathcal{C}_4$ (Complex Mesh): Baseline TSR = 27.8% (PRR 18.8%) vs CARE TSR = 69.0% (PRR 63.0%) — **3.36× PRR lift**.
+- **Taxonomy Breakdown**:
+  - $P_0$ (Clean): Baseline 78.8% vs CARE 92.2% (1.17×).
+  - $P_1$ (Transient Explicit): Baseline 34.5% vs CARE 90.8% (2.63×).
+  - $P_2$ (Permanent Explicit): Baseline 22.0% vs CARE 59.8% (2.72×).
+  - $P_3$ (Transient Implicit): Baseline 23.5% vs CARE 62.7% (2.67×).
+  - $P_4$ (Permanent Implicit): Baseline 11.8% vs CARE 43.5% (**3.70×**).
